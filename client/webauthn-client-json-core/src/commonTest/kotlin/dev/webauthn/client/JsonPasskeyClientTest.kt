@@ -56,7 +56,7 @@ class JsonPasskeyClientTest {
         val result = jsonClient.createCredentialJson(requestJson)
 
         assertTrue(result is PasskeyResult.Success)
-        assertTrue(result.value.contains("\"type\":\"public-key\""))
+        assertTrue(result.value.contains(""""type":"public-key""""))
         assertTrue(result.value.contains("\"clientExtensionResults\":{}"))
         val decoded = codec.decodeRegistrationResponse(result.value).toValueOrThrow(::IllegalStateException)
         assertEquals(registrationResponse.credentialId.value.encoded(), decoded.credentialId.value.encoded())
@@ -101,7 +101,7 @@ class JsonPasskeyClientTest {
         val result = jsonClient.getAssertionJson(requestJson)
 
         assertTrue(result is PasskeyResult.Success)
-        assertTrue(result.value.contains("\"type\":\"public-key\""))
+        assertTrue(result.value.contains(""""type":"public-key""""))
         assertTrue(result.value.contains("\"clientExtensionResults\":{}"))
         val decoded = codec.decodeAuthenticationResponse(result.value).toValueOrThrow(::IllegalStateException)
         assertEquals(authenticationResponse.credentialId.value.encoded(), decoded.credentialId.value.encoded())
