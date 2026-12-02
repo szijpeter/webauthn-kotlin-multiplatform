@@ -36,6 +36,7 @@ fun Header(
             ) {
                 Text(
                     text = "WebAuthn Kotlin Demo",
+                    modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )

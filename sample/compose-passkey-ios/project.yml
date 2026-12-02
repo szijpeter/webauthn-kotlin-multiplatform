@@ -32,6 +32,7 @@ targets:
         EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
     preBuildScripts:
       - name: Build ComposePasskeyShared framework
+        basedOnDependencyAnalysis: false
         script: |
           set -euo pipefail
           REPO_ROOT="$SRCROOT/../.."

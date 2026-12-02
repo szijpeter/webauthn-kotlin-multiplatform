@@ -33,7 +33,9 @@ kotlin {
 
     android {
         namespace = "dev.webauthn.documentation.examples"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
         minSdk = 26
         withHostTest {}
     }
