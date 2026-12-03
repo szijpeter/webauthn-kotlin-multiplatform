@@ -25,7 +25,7 @@ kotlin {
         }
         androidMain.dependencies {
             api(project(":core:webauthn-json-api"))
-            implementation(libs.androidx.credentials)
+            api(libs.androidx.credentials)
             implementation(libs.androidx.core.ktx)
         }
         commonTest.dependencies {

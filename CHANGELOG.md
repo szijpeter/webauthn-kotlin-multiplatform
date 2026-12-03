@@ -10,6 +10,10 @@ The format is based on Keep a Changelog and this project follows coordinated pre
 
 - The Compose client and passkey sample now use Compose Multiplatform 1.13.0. Android apps using the Compose client must compile against SDK 37.1 or later. The sample also uses stable Material 3 1.13.0.
 
+### Fixed
+
+- The Android platform client now exports AndroidX Credentials, so consumers can compile calls to its public constructors with Kotlin 2.5 and warnings treated as errors.
+
 ## 0.4.0 - 2026-08-23
 
 ### Added
