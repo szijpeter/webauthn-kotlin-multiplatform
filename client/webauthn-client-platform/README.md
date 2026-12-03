@@ -61,9 +61,9 @@ flowchart LR
 ## Pitfalls and limits
 
 - This module contains the platform adapters; network and orchestration are separate concerns.
-- Android applications must include a Credential Manager provider, normally
-  `androidx.credentials:credentials-play-services-auth`, in the host application. This module owns
-  the API bridge but does not select a provider runtime.
+- The Android artifact exposes `androidx.credentials:credentials` because its public constructors
+  accept `CredentialManager`. Add a provider such as
+  `androidx.credentials:credentials-play-services-auth` to the host application.
 - Android requires an explicit `WebAuthnJsonCodec` and offers `forActivity(activity, codec)` for explicit UI ownership; the `Context` constructor retains
   automatic foreground-activity tracking for clients that outlive a screen.
 - iOS accepts a `PasskeyPresentationAnchorProvider`, including a mutable provider for apps whose
