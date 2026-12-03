@@ -12,7 +12,9 @@ kotlin {
 
     android {
         namespace = "dev.webauthn.samples.composepasskey"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
         minSdk = 30
         withHostTest {}
     }

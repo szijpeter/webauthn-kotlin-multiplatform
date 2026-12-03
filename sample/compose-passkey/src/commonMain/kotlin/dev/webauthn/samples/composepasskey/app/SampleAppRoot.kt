@@ -2,8 +2,9 @@ package dev.webauthn.samples.composepasskey.app
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -36,7 +37,10 @@ internal fun SampleAppRoot() {
     val debugLogs: DebugLogStore = koinInject()
     val sessionState by sessionStore.state.collectAsState()
     var showDebugSheet by remember { mutableStateOf(false) }
-    val debugSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val debugSheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
 
     val backStack = rememberNavBackStack(
         configuration = NavBackStackConfig,

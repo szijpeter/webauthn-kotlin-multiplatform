@@ -8,7 +8,9 @@ plugins {
 kotlin {
     android {
         namespace = "dev.webauthn.client.compose"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
         minSdk = 26
     }
     iosArm64()

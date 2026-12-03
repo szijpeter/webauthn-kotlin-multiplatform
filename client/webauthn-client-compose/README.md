@@ -15,7 +15,7 @@ The common API exports `webauthn-client-core` and `webauthn-client-flow`. Platfo
 
 Use this module when Compose should retain a platform client across recomposition and host lifecycle
 changes. The application still owns backend construction, navigation, dialogs, retry policy, and
-all visible ceremony state.
+all visible ceremony state. Android requires compile SDK 37.1 or later and supports devices on API 26 or later.
 
 ## How to use
 

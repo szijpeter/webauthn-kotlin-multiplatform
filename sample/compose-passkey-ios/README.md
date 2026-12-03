@@ -7,7 +7,7 @@ Use this sample when you want to run the passkey demo on a connected iPhone from
 ## What is included
 
 - A committed Xcode app project (`ComposePasskeyIos.xcodeproj`).
-- SwiftUI app shell that mounts Kotlin `MainViewController()` from `sample:compose-passkey`.
+- UIKit scene delegate that sets Kotlin `MainViewController()` as the window’s root view controller.
 - Build phase script that runs `:sample:compose-passkey:embedAndSignAppleFrameworkForXcode`.
 
 ## Quick run on a device with a free Apple account
@@ -31,7 +31,7 @@ open sample/compose-passkey-ios/ComposePasskeyIos.xcodeproj
 Expected result:
 - App installs and launches.
 - Compose UI renders with the `Auth` screen first (`Register` / `Sign In`).
-- Signed-in debug logs remain hidden unless the title is double-tapped.
+- Tap **Logs** in the header to open the debug sheet.
 
 Note:
 - Passkey registration and sign-in may fail with a free account when the Associated Domains entitlement or domain association is unavailable.
@@ -64,7 +64,7 @@ Expected result:
 - `Register` completes.
 - `Sign In` completes.
 - Signed-in extension demo screen is shown after successful sign-in.
-- `PasskeyDemo` logs appear in Xcode console and in the hidden in-app debug sheet (title double-tap).
+- `PasskeyDemo` logs appear in the Xcode console and in the sheet opened by **Logs**.
 
 ## Environment variables used by the shared sample
 

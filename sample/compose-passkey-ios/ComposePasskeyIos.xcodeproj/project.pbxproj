@@ -134,6 +134,7 @@
 /* Begin PBXShellScriptBuildPhase section */
 		1633DFCD213D1E4276BB792C /* Build ComposePasskeyShared framework */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
