@@ -23,6 +23,18 @@
   "platformAutomerge": true,
   "packageRules": [
     {
+      "description": "Use Google's Maven Central mirror for lookups affected by rate limiting (see #33).",
+      "matchManagers": ["gradle"],
+      "matchDatasources": ["maven"],
+      "matchPackageNames": [
+        "at.asitplus:kmmresult",
+        "at.asitplus.signum:supreme-jvm",
+        "at.asitplus.signum:indispensable-cosef-jvm",
+        "at.asitplus.signum:indispensable-josef-jvm"
+      ],
+      "registryUrls": ["https://maven-central.storage-download.googleapis.com/maven2/"]
+    },
+    {
       "description": "Ported from Dependabot: Ignore specific incompatible datetime version",
       "matchPackageNames": ["org.jetbrains.kotlinx:kotlinx-datetime"],
       "allowedVersions": "!/^0\\.7\\.1-0\\.6\\.x-compat$/"

@@ -44,6 +44,7 @@ Use this checklist when moving from private to public operation.
 
 1. CI runs successfully on `main` pushes and pull requests.
 2. Renovate creates update PRs for Gradle and GitHub Actions.
+   Check [the dependency dashboard](https://github.com/szijpeter/webauthn-kotlin-multiplatform/issues/33) for failed KmmResult and Signum lookups. Revisit the temporary mirror rule once [Mend's Maven Central proxy](https://github.com/renovatebot/renovate/discussions/48599) is active for this repository.
 3. `SECURITY.md` appears in repository security surfaces.
 4. Maven Central artifacts resolve using the published coordinates and BOM.
 5. No secret findings exist in baseline scans; if any are found, rotate credentials immediately and evaluate targeted history rewrite.
