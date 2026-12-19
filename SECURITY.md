@@ -37,7 +37,7 @@ When reporting, include affected module(s), threat model assumptions, and whethe
 - Dependency risk is enforced on pull requests via `actions/dependency-review-action`.
 - CI checkout steps disable persisted Git credentials before Gradle executes repository code.
 - The privileged Diff Breakdown workflow pins executable action code to a full commit SHA and loads data-only configuration from the exact pull-request base commit. It never checks out or executes a pull-request head; untrusted pull-request content is consumed only as GitHub API metadata, with `contents: read` and `pull-requests: write` permissions.
-- Renovate manages dependency and GitHub Actions updates.
+- Renovate manages dependency and GitHub Actions updates. To work around [Maven Central rate limits](https://github.com/szijpeter/webauthn-kotlin-multiplatform/issues/33), it temporarily checks Google's Maven Central mirror for the four KmmResult and Signum modules listed in [the Renovate configuration](.github/renovate.json). Gradle still resolves dependencies from the repositories in [settings.gradle.kts](settings.gradle.kts).
 - The sample backend defaults to strict attestation verification; use `WEBAUTHN_SAMPLE_ATTESTATION=NONE` only as an explicit local-development override.
 - Maven Central publication is a manual workflow and requires signing plus Central Portal credentials.
 - The Central publishing job runs with read-only repository contents and disables persisted Git credentials before executing Gradle. A separate `publish-and-release`-only job receives `contents:write` solely to create the matching GitHub release tag from curated changelog notes.
