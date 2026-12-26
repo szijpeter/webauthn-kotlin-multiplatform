@@ -342,6 +342,9 @@ Current state:
 - iOS external security-key support is still being hardened before it can be documented as fully ready.
 - `kotlinx-serialization` is now on `1.10.0` together with Signum `0.12.0` and indispensable `3.20.0`; captured Android assertion-vector regressions are green on this combined dependency set.
 
+The internal [Swift bridge](client/webauthn-client-swift-bridge/README.md) builds a static
+`WebAuthnBridge.xcframework` for iOS arm64 devices and Apple Silicon simulators. It is not a Maven artifact.
+
 ## Security and Release Hygiene
 
 - Vulnerability reporting: see [`SECURITY.md`](./SECURITY.md).

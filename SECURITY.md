@@ -53,3 +53,7 @@ The optional sample registration canary routes are disabled unless `WEBAUTHN_CON
 Enabling them binds the sample to loopback. Test registrations use server-configured RP and origin
 values, strict verification and independent in-memory state. User handles are random per account.
 See the [canary setup and limits](sample/backend-ktor/README.md#fido-server-registration-compatibility-canary).
+
+The Swift bridge CI job validates simulator behavior and static XCFramework slices. Packaging
+checks require metadata, privacy declarations, licenses, and notices in every expected slice;
+these checks do not establish physical-device qualification.
