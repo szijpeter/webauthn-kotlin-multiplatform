@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Diagram Design adaptation. MIT License
+Copyright (c) 2025 Cathryn Lavery
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="2152" viewBox="0 0 960 2152" role="img" aria-labelledby="docs-architecture-3-desktop-light-title docs-architecture-3-desktop-light-desc" data-diagram="docs-architecture-3">
+<title id="docs-architecture-3-desktop-light-title">Client stack</title>
+<desc id="docs-architecture-3-desktop-light-desc">Each panel shows direct project dependencies. A module can appear in several panels.
+Nodes: webauthn-client-compose; webauthn-client-platform — (androidMain and iosMain); webauthn-client-json-core; webauthn-client-prf-crypto — (optional); webauthn-client-defaults — (recommended composition); webauthn-client-ktor-kotlinx — (default JSON contract); webauthn-client-ktor — (codec-neutral transport); webauthn-client-flow; webauthn-client-core; webauthn-json-api; webauthn-json-kotlinx; webauthn-runtime-core; webauthn-model.
+1. webauthn-client-compose → webauthn-client-core.
+2. webauthn-client-compose → webauthn-client-flow.
+3. webauthn-client-compose → webauthn-client-platform (androidMain and iosMain).
+4. webauthn-client-compose → webauthn-json-kotlinx: androidMain.
+5. webauthn-client-defaults (recommended composition) → webauthn-client-platform (androidMain and iosMain): androidMain and iosMain.
+6. webauthn-client-defaults (recommended composition) → webauthn-json-api.
+7. webauthn-client-defaults (recommended composition) → webauthn-json-kotlinx.
+8. webauthn-client-platform (androidMain and iosMain) → webauthn-client-core.
+9. webauthn-client-platform (androidMain and iosMain) → webauthn-json-api: androidMain.
+10. webauthn-client-json-core → webauthn-client-core.
+11. webauthn-client-json-core → webauthn-json-api.
+12. webauthn-client-prf-crypto (optional) → webauthn-client-core.
+13. webauthn-client-prf-crypto (optional) → webauthn-runtime-core.
+14. webauthn-client-ktor-kotlinx (default JSON contract) → webauthn-client-ktor (codec-neutral transport).
+15. webauthn-client-ktor-kotlinx (default JSON contract) → webauthn-json-kotlinx.
+16. webauthn-client-ktor (codec-neutral transport) → webauthn-client-flow.
+17. webauthn-client-flow → webauthn-client-core.
+18. webauthn-client-core → webauthn-runtime-core.
+19. webauthn-client-core → webauthn-model.
+20. webauthn-client-platform (androidMain and iosMain) → webauthn-runtime-core.</desc>
+<defs><style>svg{--paper:#ffffff;--ink:#293545;--muted:#667386;--line:#d8dee7;--panel:#f3f5f7;--accent:#316da8;--soft:#e8f0f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}text{font-kerning:normal}</style>
+<marker id="docs-architecture-3-desktop-light-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 1 L 7 4 L 0 7 Z" fill="#667386"/></marker></defs>
+<rect width="100%" height="100%" rx="16" fill="var(--paper)"/>
+<text x="32.00" y="34.00" font-size="11" fill="var(--accent)" font-weight="650" text-anchor="start" >WEBAUTHN · ARCHITECTURE</text>
+<text x="32.00" y="65.00" font-size="28" fill="var(--ink)" font-weight="700" text-anchor="start" >Client stack</text>
+<text x="32.00" y="101.00" font-size="14" fill="var(--muted)" font-weight="400" text-anchor="start" >Each panel shows direct project dependencies. A module can appear in several panels.</text>
+<text x="32.00" y="164.00" font-size="20" fill="var(--ink)" font-weight="650" text-anchor="start" >UI and platform bridges</text>
+<path d="M 230.37 251.84 C 172.82 265.63 109.94 292.12 74.67 343.00 40.74 391.94 43.97 425.97 74.67 477.00 90.12 502.68 114.19 522.41 140.29 537.44" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e1" data-from="COMPOSE" data-to="CLIENT_CORE"/>
+<path d="M 323.90 278.20 C 303.17 303.49 276.56 335.94 255.04 362.20" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e2" data-from="COMPOSE" data-to="FLOW"/>
+<path d="M 475.26 278.48 C 526.71 297.25 587.56 320.28 641.67 343.00 643.63 343.82 645.61 344.66 647.59 345.51" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e3" data-from="COMPOSE" data-to="PLATFORM"/>
+<path d="M 391.68 278.20 C 412.56 303.49 439.35 335.94 461.03 362.20" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e4" data-from="COMPOSE" data-to="JSON_KOTLINX"/>
+<rect x="412.66" y="297.50" width="98.50" height="26.00" rx="7" fill="var(--paper)" stroke="var(--line)" />
+<text x="461.91" y="315.50" font-size="14" fill="var(--accent)" font-weight="650" text-anchor="middle" >androidMain</text>
+<path d="M 655.48 471.65 C 650.84 473.51 646.23 475.30 641.67 477.00 565.67 505.39 478.45 530.54 407.90 549.10" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e8" data-from="PLATFORM" data-to="CLIENT_CORE"/>
+<path d="M 782.67 477.11 C 782.67 495.77 782.67 515.73 782.67 533.17" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e9" data-from="PLATFORM" data-to="JSON_API"/>
+<rect x="770.92" y="496.50" width="98.50" height="26.00" rx="7" fill="var(--paper)" stroke="var(--line)" />
+<text x="820.17" y="514.50" font-size="14" fill="var(--accent)" font-weight="650" text-anchor="middle" >androidMain</text>
+<g data-node="CLIENT_CORE">
+<rect x="145.67" y="542.00" width="254.00" height="82.00" rx="9" fill="var(--soft)" stroke="var(--accent)" />
+<text x="272.67" y="590.50" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-core</text>
+</g>
+<g data-node="COMPOSE">
+<rect x="230.67" y="194.00" width="254.00" height="84.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="357.67" y="231.00" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-</text>
+<text x="357.67" y="256.00" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >compose</text>
+</g>
+<g data-node="FLOW">
+<rect x="89.67" y="369.00" width="254.00" height="82.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="216.67" y="417.50" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-flow</text>
+</g>
+<g data-node="JSON_API">
+<rect x="655.67" y="542.00" width="254.00" height="82.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="782.67" y="590.50" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-json-api</text>
+</g>
+<g data-node="JSON_KOTLINX">
+<rect x="372.67" y="369.00" width="254.00" height="82.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="499.67" y="417.50" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-json-kotlinx</text>
+</g>
+<g data-node="PLATFORM">
+<rect x="655.67" y="343.00" width="254.00" height="134.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="782.67" y="380.00" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-</text>
+<text x="782.67" y="405.00" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >platform</text>
+<text x="782.67" y="430.00" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >(androidMain and</text>
+<text x="782.67" y="455.00" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >iosMain)</text>
+</g>
+<text x="32.00" y="694.00" font-size="20" fill="var(--ink)" font-weight="650" text-anchor="start" >Composition, codecs and optional PRF</text>
+<path d="M 300.41 870.94 C 316.53 863.80 333.07 856.48 349.30 849.30" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e5" data-from="DEFAULTS" data-to="PLATFORM"/>
+<rect x="315.62" y="838.00" width="26.00" height="26.00" rx="7" fill="var(--paper)" stroke="var(--line)" />
+<text x="328.62" y="856.00" font-size="14" fill="var(--accent)" font-weight="650" text-anchor="middle" >5</text>
+<path d="M 300.41 971.42 C 320.04 978.46 340.30 985.73 359.86 992.75" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e6" data-from="DEFAULTS" data-to="JSON_API"/>
+<path d="M 300.41 926.45 C 316.23 926.45 332.47 926.45 348.42 926.45" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e7" data-from="DEFAULTS" data-to="JSON_KOTLINX"/>
+<path d="M 300.41 1106.28 C 316.38 1109.84 332.77 1113.49 348.86 1117.09" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e10" data-from="JSON" data-to="CLIENT_CORE"/>
+<path d="M 300.41 1061.31 C 316.23 1059.16 332.47 1056.95 348.42 1054.79" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e11" data-from="JSON" data-to="JSON_API"/>
+<path d="M 300.41 1185.59 C 316.38 1182.19 332.77 1178.69 348.86 1175.26" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e12" data-from="PRF" data-to="CLIENT_CORE"/>
+<path d="M 300.29 1212.74 C 402.55 1213.08 546.72 1213.54 651.22 1213.88" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e13" data-from="PRF" data-to="RUNTIME"/>
+<path d="M 595.66 857.29 C 600.47 861.64 605.05 866.17 609.29 870.86 690.28 960.23 744.26 1093.80 769.16 1165.17" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e20" data-from="PLATFORM" data-to="RUNTIME"/>
+<g data-node="CLIENT_CORE">
+<rect x="357.16" y="1106.12" width="252.14" height="81.40" rx="9" fill="var(--soft)" stroke="var(--accent)" />
+<text x="483.23" y="1154.26" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-core</text>
+</g>
+<g data-node="DEFAULTS">
+<rect x="47.94" y="859.94" width="252.14" height="133.02" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="174.01" y="896.67" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-</text>
+<text x="174.01" y="921.48" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >defaults</text>
+<text x="174.01" y="946.30" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >(recommended</text>
+<text x="174.01" y="971.12" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >composition)</text>
+</g>
+<g data-node="JSON">
+<rect x="47.94" y="1036.63" width="252.14" height="83.38" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="174.01" y="1073.36" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-json-</text>
+<text x="174.01" y="1098.18" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >core</text>
+</g>
+<g data-node="JSON_API">
+<rect x="357.16" y="995.93" width="252.14" height="81.40" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="483.23" y="1044.08" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-json-api</text>
+</g>
+<g data-node="JSON_KOTLINX">
+<rect x="357.16" y="885.75" width="252.14" height="81.40" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="483.23" y="933.89" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-json-kotlinx</text>
+</g>
+<g data-node="PLATFORM">
+<rect x="357.16" y="723.94" width="252.14" height="133.02" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="483.23" y="760.67" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-</text>
+<text x="483.23" y="785.49" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >platform</text>
+<text x="483.23" y="810.30" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >(androidMain and</text>
+<text x="483.23" y="835.12" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >iosMain)</text>
+</g>
+<g data-node="PRF">
+<rect x="47.94" y="1158.23" width="252.14" height="108.20" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="174.01" y="1194.96" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-prf-</text>
+<text x="174.01" y="1219.78" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >crypto</text>
+<text x="174.01" y="1244.60" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >(optional)</text>
+</g>
+<g data-node="RUNTIME">
+<rect x="659.92" y="1173.62" width="252.14" height="81.40" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="785.99" y="1221.76" font-size="19.85" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-runtime-core</text>
+</g>
+<text x="36.00" y="1314.38" font-size="14" fill="var(--accent)" font-weight="700" text-anchor="start" >05</text>
+<text x="70.00" y="1314.38" font-size="17" fill="var(--muted)" font-weight="400" text-anchor="start" >androidMain and iosMain</text>
+<text x="32.00" y="1367.38" font-size="20" fill="var(--ink)" font-weight="650" text-anchor="start" >Transport and shared operations</text>
+<path d="M 463.81 1531.40 C 475.76 1545.67 488.34 1560.68 500.09 1574.71" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e14" data-from="KTOR_KOTLINX" data-to="KTOR"/>
+<path d="M 353.58 1531.40 C 337.74 1550.44 320.80 1570.81 306.17 1588.40" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e15" data-from="KTOR_KOTLINX" data-to="JSON_KOTLINX"/>
+<path d="M 550.50 1690.72 C 550.50 1704.16 550.50 1718.50 550.50 1731.67" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e16" data-from="KTOR" data-to="FLOW"/>
+<path d="M 550.50 1822.80 C 550.50 1835.76 550.50 1850.25 550.50 1863.74" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e17" data-from="FLOW" data-to="CLIENT_CORE"/>
+<path d="M 594.65 1954.80 C 609.74 1968.62 626.74 1984.17 642.27 1998.40" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e18" data-from="CLIENT_CORE" data-to="RUNTIME"/>
+<path d="M 506.66 1954.80 C 491.67 1968.62 474.80 1984.17 459.37 1998.40" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-light-arrow)" data-edge="e19" data-from="CLIENT_CORE" data-to="MODEL"/>
+<g data-node="CLIENT_CORE">
+<rect x="423.50" y="1872.38" width="254.00" height="82.00" rx="9" fill="var(--soft)" stroke="var(--accent)" />
+<text x="550.50" y="1920.88" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-core</text>
+</g>
+<g data-node="FLOW">
+<rect x="423.50" y="1740.38" width="254.00" height="82.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="550.50" y="1788.88" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-flow</text>
+</g>
+<g data-node="JSON_KOTLINX">
+<rect x="140.50" y="1594.88" width="254.00" height="82.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="267.50" y="1643.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-json-kotlinx</text>
+</g>
+<g data-node="KTOR">
+<rect x="423.50" y="1581.38" width="254.00" height="109.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="550.50" y="1618.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-ktor</text>
+<text x="550.50" y="1643.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >(codec-neutral</text>
+<text x="550.50" y="1668.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >transport)</text>
+</g>
+<g data-node="KTOR_KOTLINX">
+<rect x="281.50" y="1397.38" width="254.00" height="134.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="408.50" y="1434.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-ktor-</text>
+<text x="408.50" y="1459.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >kotlinx</text>
+<text x="408.50" y="1484.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >(default JSON</text>
+<text x="408.50" y="1509.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >contract)</text>
+</g>
+<g data-node="MODEL">
+<rect x="282.50" y="2004.38" width="254.00" height="82.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="409.50" y="2052.88" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-model</text>
+</g>
+<g data-node="RUNTIME">
+<rect x="565.50" y="2004.38" width="254.00" height="82.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="692.50" y="2052.88" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-runtime-core</text>
+</g>
+</svg>

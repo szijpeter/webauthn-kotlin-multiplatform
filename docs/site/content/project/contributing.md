@@ -21,7 +21,9 @@ Public API changes also require `apiCheck`; publishing metadata changes require 
 
 ## Documentation contract
 
-Every user-facing fenced block is inventoried. Source-, sample-, and configuration-owned examples point to canonical source regions and are synchronized by `docsUpdate`; Markdown commands and illustrative Mermaid blocks declare their verification model explicitly.
+Every user-facing fenced block is inventoried. Source-, sample-, and configuration-owned examples point to canonical source regions and are synchronized by `docsUpdate`. Markdown commands declare their verification model.
+
+Use the [diagram catalog](https://github.com/szijpeter/webauthn-kotlin-multiplatform/blob/@@SOURCE_REF@@/docs/diagrams/README.md) for architecture and flow diagrams. Run `./gradlew docsUpdate` after editing the sources. Check both themes on wide and narrow screens.
 
 Build the full public documentation locally with:
 

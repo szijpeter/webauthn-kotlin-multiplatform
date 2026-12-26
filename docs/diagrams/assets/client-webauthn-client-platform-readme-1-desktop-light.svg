@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Diagram Design adaptation. MIT License
+Copyright (c) 2025 Cathryn Lavery
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="527" viewBox="0 0 960 527" role="img" aria-labelledby="client-webauthn-client-platform-readme-1-desktop-light-title client-webauthn-client-platform-readme-1-desktop-light-desc" data-diagram="client-webauthn-client-platform-readme-1">
+<title id="client-webauthn-client-platform-readme-1-desktop-light-title">client-platform · How it fits</title>
+<desc id="client-webauthn-client-platform-readme-1-desktop-light-desc">The app calls the Android restore and signal clients directly. The iOS demo sends signals through its Swift host.
+Nodes: Android or iOS UI; webauthn-client-core raw client; AndroidPasskeyClient; IosPasskeyClient; Credential Manager; Authentication Services; AndroidCredentialSignalClient; AndroidRestoreCredentialClient.
+1. Android or iOS UI → webauthn-client-core raw client.
+2. webauthn-client-core raw client → AndroidPasskeyClient.
+3. webauthn-client-core raw client → IosPasskeyClient.
+4. AndroidPasskeyClient → Credential Manager.
+5. IosPasskeyClient → Authentication Services.
+6. Android or iOS UI → AndroidCredentialSignalClient.
+7. Android or iOS UI → AndroidRestoreCredentialClient.
+8. AndroidCredentialSignalClient → Credential Manager.
+9. AndroidRestoreCredentialClient → Credential Manager.</desc>
+<defs><style>svg{--paper:#ffffff;--ink:#293545;--muted:#667386;--line:#d8dee7;--panel:#f3f5f7;--accent:#316da8;--soft:#e8f0f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}text{font-kerning:normal}</style>
+<marker id="client-webauthn-client-platform-readme-1-desktop-light-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 1 L 7 4 L 0 7 Z" fill="#667386"/></marker></defs>
+<rect width="100%" height="100%" rx="16" fill="var(--paper)"/>
+<text x="32.00" y="34.00" font-size="11" fill="var(--accent)" font-weight="650" text-anchor="start" >WEBAUTHN · ARCHITECTURE</text>
+<text x="32.00" y="65.00" font-size="28" fill="var(--ink)" font-weight="700" text-anchor="start" >client-platform · How it fits</text>
+<text x="32.00" y="101.00" font-size="14" fill="var(--muted)" font-weight="400" text-anchor="start" >The app calls the Android restore and signal clients directly. The iOS demo sends signals</text>
+<text x="32.00" y="121.00" font-size="14" fill="var(--muted)" font-weight="400" text-anchor="start" >through its Swift host.</text>
+<path d="M 224.34 336.43 C 240.84 330.31 258.25 323.86 275.01 317.64" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#client-webauthn-client-platform-readme-1-desktop-light-arrow)" data-edge="e1" data-from="UI" data-to="CORE"/>
+<path d="M 461.63 283.86 C 471.69 283.86 481.96 283.86 492.10 283.86" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#client-webauthn-client-platform-readme-1-desktop-light-arrow)" data-edge="e2" data-from="CORE" data-to="ANDROID"/>
+<path d="M 453.55 252.27 C 469.55 246.39 486.32 240.22 502.45 234.30" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#client-webauthn-client-platform-readme-1-desktop-light-arrow)" data-edge="e3" data-from="CORE" data-to="IOS"/>
+<path d="M 676.99 314.68 C 694.13 321.03 712.25 327.75 729.59 334.19" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#client-webauthn-client-platform-readme-1-desktop-light-arrow)" data-edge="e4" data-from="ANDROID" data-to="CM"/>
+<path d="M 687.96 201.23 C 698.02 201.23 708.29 201.23 718.43 201.23" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#client-webauthn-client-platform-readme-1-desktop-light-arrow)" data-edge="e5" data-from="IOS" data-to="AS"/>
+<path d="M 235.30 394.03 C 245.46 396.92 255.82 399.87 266.05 402.79" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#client-webauthn-client-platform-readme-1-desktop-light-arrow)" data-edge="e6" data-from="UI" data-to="SIGNALS"/>
+<path d="M 235.28 367.25 C 310.40 367.25 415.44 367.25 492.15 367.25" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#client-webauthn-client-platform-readme-1-desktop-light-arrow)" data-edge="e7" data-from="UI" data-to="RESTORE"/>
+<path d="M 461.49 430.59 C 525.70 428.70 612.47 423.32 687.72 408.94 700.22 406.55 713.20 403.35 725.92 399.78" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#client-webauthn-client-platform-readme-1-desktop-light-arrow)" data-edge="e8" data-from="SIGNALS" data-to="CM"/>
+<path d="M 687.96 367.25 C 698.02 367.25 708.29 367.25 718.43 367.25" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#client-webauthn-client-platform-readme-1-desktop-light-arrow)" data-edge="e9" data-from="RESTORE" data-to="CM"/>
+<g data-node="ANDROID">
+<rect x="498.61" y="253.34" width="189.10" height="61.05" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="593.16" y="289.45" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >AndroidPasskeyClient</text>
+</g>
+<g data-node="AS">
+<rect x="724.94" y="169.96" width="189.10" height="62.54" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="819.49" y="197.50" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >Authentication</text>
+<text x="819.49" y="216.12" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >Services</text>
+</g>
+<g data-node="CM">
+<rect x="724.94" y="336.72" width="189.10" height="61.05" rx="9" fill="var(--soft)" stroke="var(--accent)" />
+<text x="819.49" y="372.83" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >Credential Manager</text>
+</g>
+<g data-node="CORE">
+<rect x="272.28" y="252.60" width="189.10" height="62.54" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="366.84" y="280.14" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-core</text>
+<text x="366.84" y="298.75" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >raw client</text>
+</g>
+<g data-node="IOS">
+<rect x="498.61" y="170.70" width="189.10" height="61.05" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="593.16" y="206.81" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >IosPasskeyClient</text>
+</g>
+<g data-node="RESTORE">
+<rect x="498.61" y="335.98" width="189.10" height="62.54" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="593.16" y="363.53" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >AndroidRestore</text>
+<text x="593.16" y="382.14" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >CredentialClient</text>
+</g>
+<g data-node="SIGNALS">
+<rect x="272.28" y="400.01" width="189.10" height="62.54" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="366.84" y="427.55" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >AndroidCredential</text>
+<text x="366.84" y="446.17" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >SignalClient</text>
+</g>
+<g data-node="UI">
+<rect x="45.96" y="336.72" width="189.10" height="61.05" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="140.51" y="372.83" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >Android or iOS UI</text>
+</g>
+</svg>

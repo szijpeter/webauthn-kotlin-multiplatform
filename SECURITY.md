@@ -47,6 +47,8 @@ When reporting, include affected module(s), threat model assumptions, and whethe
 - Maven Central publication is a manual workflow and requires signing plus Central Portal credentials.
 - The Central publishing job runs with read-only repository contents and disables persisted Git credentials before executing Gradle. A separate `publish-and-release`-only job receives `contents:write` solely to create the matching GitHub release tag from curated changelog notes.
 
+The documentation workflow validates diagram assets and packages an offline archive with source provenance. The archive requires no release write access.
+
 The optional sample registration canary routes are disabled unless `WEBAUTHN_CONFORMANCE_ENABLED=true`.
 Enabling them binds the sample to loopback. Test registrations use server-configured RP and origin
 values, strict verification and independent in-memory state. User handles are random per account.
