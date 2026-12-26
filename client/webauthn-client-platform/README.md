@@ -6,6 +6,7 @@ Manager; its iOS source set uses Authentication Services.
 ## What it provides
 
 - `AndroidPasskeyClient`
+- `AndroidCredentialSignalClient`
 - `AndroidRestoreCredentialClient`
 - `IosPasskeyClient`
 - Android and iOS `PasskeyClient` implementations that return byte-preserving raw registration and authentication responses
@@ -14,6 +15,7 @@ Manager; its iOS source set uses Authentication Services.
 - Conditional passkey creation on Android and iOS 18+ through the shared
   `PasskeyCreateOptions.Conditional` contract
 - Android Restore Credentials create/get/clear operations with raw WebAuthn responses
+- Android credential-state signals for server/provider reconciliation
 
 ## When to use
 
@@ -81,6 +83,56 @@ key. At logout, this client clears only the local restore key. End the app sessi
 clear any active provider session separately and define server-side expiration and revocation.
 See [Android's lifecycle guidance](https://developer.android.com/identity/sign-in/restore-credentials-implementation).
 
+#### Credential signals
+
+[Android's Signal API](https://developer.android.com/identity/credential-manager/signal-api-rp)
+requires Android 15+, AndroidX Credentials 1.6.0-beta03 or newer and a compatible provider.
+The demo uses the 1.6.0 Play services adapter, which checks for Google Play services 254625000
+or newer. Construct `AndroidCredentialSignalClient(context)` once and choose **one** callback
+for the server event. Providers may hide or delete omitted or unknown credentials.
+
+- Prefer the authenticated account's **complete** server inventory of accepted passkey IDs.
+  An empty list means zero valid passkeys. Skip the call if inventory is unavailable or partial.
+  Exclude restore keys. Never use a page of results or a ceremony's allow-list as inventory.
+- Report an unknown ID only when the server explicitly confirms it does not recognize that ID.
+  Cancellation, timeouts, expired challenges and failed verification do not establish this.
+- Report names only for the server-confirmed user handle and RP.
+
+<!-- doc-example: id=client-webauthn-client-platform-readme-kotlin-4; owner=source; verify=platform-compile; audience=consumer; source=documentation/examples/src/androidMain/kotlin/dev/webauthn/documentation/examples/AndroidCredentialSignalExample.kt#android-credential-signals -->
+```kotlin
+import dev.webauthn.client.PasskeyResult
+import dev.webauthn.client.android.AndroidCredentialSignalClient
+import dev.webauthn.model.CredentialId
+import dev.webauthn.model.RpId
+import dev.webauthn.model.UserHandle
+
+// Use independently, only after the server confirms the corresponding event.
+suspend fun onAuthenticatedPasskeyInventory(
+    signals: AndroidCredentialSignalClient,
+    rpId: RpId,
+    user: UserHandle,
+    allAcceptedPasskeyIds: List<CredentialId>,
+): PasskeyResult<Unit> = signals.signalAllAcceptedCredentialIds(rpId, user, allAcceptedPasskeyIds)
+
+suspend fun onConfirmedUnknownCredential(
+    signals: AndroidCredentialSignalClient,
+    rpId: RpId,
+    unknownId: CredentialId,
+): PasskeyResult<Unit> = signals.signalUnknownCredential(rpId, unknownId)
+
+suspend fun onConfirmedProfileChange(
+    signals: AndroidCredentialSignalClient,
+    rpId: RpId,
+    user: UserHandle,
+    name: String,
+    displayName: String,
+): PasskeyResult<Unit> = signals.signalCurrentUserDetails(rpId, user, name, displayName)
+```
+
+A successful result means Credential Manager accepted the hint. Providers may ignore it.
+Keep enforcement on the server and preserve a verified registration if the report fails.
+See the [WebAuthn signal methods](https://www.w3.org/TR/webauthn-3/#sctn-signal-methods).
+
 ### iOS
 
 <!-- doc-example: id=client-webauthn-client-platform-readme-kotlin-2; owner=source; verify=platform-compile; audience=consumer; source=documentation/examples/src/iosMain/kotlin/dev/webauthn/documentation/examples/IosClientExample.kt#ios-client -->
@@ -101,9 +153,11 @@ fun iosPasskeyClient(anchorProvider: PasskeyPresentationAnchorProvider): Passkey
 flowchart LR
     UI["Android or iOS UI"] --> CORE["webauthn-client-core raw client"]
     CORE --> ANDROID["AndroidPasskeyClient"]
+    CORE --> SIGNALS["AndroidCredentialSignalClient"]
     CORE --> RESTORE["AndroidRestoreCredentialClient"]
     CORE --> IOS["IosPasskeyClient"]
     ANDROID --> CM["Credential Manager"]
+    SIGNALS --> CM
     RESTORE --> CM
     IOS --> AS["Authentication Services"]
 ```
@@ -134,6 +188,14 @@ flowchart LR
 - Restore keys can use the same WebAuthn verification path as passkeys, but the application server
   should record their restore purpose separately from user-managed passkeys so lifecycle and UI
   policy cannot confuse the two credential types.
+- Credential signals are best-effort provider hints. Rate-limit application orchestration: Android
+  documents a maximum of 10 relying-party signal calls in a 120-second window.
+- Credential-signal `origin` values are only for browsers or privileged apps acting on behalf of
+  another application. Ordinary apps should leave `origin` null. On Android 14+, a non-null origin
+  also requires `android.permission.CREDENTIAL_MANAGER_SET_ORIGIN`; otherwise the request fails.
+- Apple exposes analogous reports through Swift `ASCredentialDataManager`, but the type is not
+  available in the current Kotlin/Native AuthenticationServices bindings. The Compose iOS host
+  demonstrates a sample-owned Swift bridge rather than adding an uncallable shared library API.
 - Android maps conditional creation to Credential Manager's `isConditional` and
   `preferImmediatelyAvailableCredentials` flags. A provider reporting no eligible create option
   returns `PasskeyClientError.NoCredential`. Keep the login and skip the upgrade in that case.

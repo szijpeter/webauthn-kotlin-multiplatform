@@ -2,6 +2,8 @@ package dev.webauthn.samples.composepasskey.domain.passkey
 
 import dev.webauthn.client.PasskeyClientError
 import dev.webauthn.client.PasskeyPhase
+import dev.webauthn.model.PublicKeyCredentialUserEntity
+import dev.webauthn.model.RpId
 import dev.webauthn.samples.composepasskey.PasskeyDemoBuildConfig
 import dev.webauthn.samples.composepasskey.data.network.resolveDefaultOrigin
 import dev.webauthn.samples.composepasskey.data.network.resolveDefaultRpId
@@ -43,7 +45,17 @@ internal sealed interface DemoCeremonyState {
         val phase: PasskeyPhase,
     ) : DemoCeremonyState
 
-    data class Success(val action: DemoPasskeyAction) : DemoCeremonyState
+    sealed interface Success : DemoCeremonyState {
+        val action: DemoPasskeyAction
+    }
+
+    data class Registered(val rpId: RpId, val user: PublicKeyCredentialUserEntity) : Success {
+        override val action = DemoPasskeyAction.REGISTER
+    }
+
+    data object SignedIn : Success {
+        override val action = DemoPasskeyAction.SIGN_IN
+    }
 
     data class PasswordSignedIn(val userName: String, val outcome: UpgradeOutcome) : DemoCeremonyState
 
@@ -80,10 +92,9 @@ internal fun DemoCeremonyState.toDemoStatus(): PasskeyDemoStatus {
         is DemoCeremonyState.Success -> PasskeyDemoStatus(
             tone = StatusTone.SUCCESS,
             headline = "${action.label()} complete",
-            detail = when (action) {
-                DemoPasskeyAction.REGISTER -> "Passkey created. Run Sign In to verify the round trip."
-                DemoPasskeyAction.SIGN_IN -> "Authenticated successfully. Opening the extension demo."
-                DemoPasskeyAction.PASSWORD_UPGRADE -> "Signed in with a saved password."
+            detail = when (this) {
+                is DemoCeremonyState.Registered -> "Passkey created. Run Sign In to verify the round trip."
+                DemoCeremonyState.SignedIn -> "Authenticated successfully. Opening the extension demo."
             },
         )
 

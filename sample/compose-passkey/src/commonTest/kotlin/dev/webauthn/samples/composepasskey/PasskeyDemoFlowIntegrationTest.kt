@@ -24,6 +24,8 @@ import dev.webauthn.model.RawAuthenticationResponse
 import dev.webauthn.model.RawRegistrationResponse
 import dev.webauthn.model.RpId
 import dev.webauthn.model.UserHandle
+import dev.webauthn.network.kotlinx.DefaultPasskeyFinishResult
+import dev.webauthn.network.kotlinx.RegistrationStartPayload
 import dev.webauthn.samples.composepasskey.app.auth.AuthDemoCoordinator
 import dev.webauthn.samples.composepasskey.data.logging.DebugLogStore
 import dev.webauthn.samples.composepasskey.data.network.PasswordUpgradeBackend
@@ -31,9 +33,12 @@ import dev.webauthn.samples.composepasskey.data.session.AppSessionState
 import dev.webauthn.samples.composepasskey.data.session.AppSessionStore
 import dev.webauthn.samples.composepasskey.domain.passkey.DemoCeremonyState
 import dev.webauthn.samples.composepasskey.domain.passkey.PasskeyDemoConfig
+import dev.webauthn.samples.composepasskey.domain.passkey.ProfileRegistrationBackend
 import dev.webauthn.samples.composepasskey.domain.passkey.SavedPassword
 import dev.webauthn.samples.composepasskey.domain.passkey.UpgradeOutcome
 import dev.webauthn.samples.composepasskey.domain.passkey.signInAndUpgrade
+import dev.webauthn.samples.composepasskey.domain.passkey.toRegistrationStartPayload
+import dev.webauthn.samples.composepasskey.domain.signals.UnsupportedCredentialSignalDemoClient
 import dev.webauthn.serialization.KotlinxWebAuthnJsonCodec
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -53,6 +58,27 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 
 class PasskeyDemoFlowIntegrationTest {
+    @Test
+    fun onlyVerifiedFinishReturnsTheServerProfileForThisRegistration() = runTest {
+        val options = validCreationOptions()
+        var finish: DefaultPasskeyFinishResult = DefaultPasskeyFinishResult.Verified
+        val backend = object : RegistrationBackend<RegistrationStartPayload, Unit, DefaultPasskeyFinishResult> {
+            override suspend fun start(input: RegistrationStartPayload) = CeremonyStart(Unit, options)
+
+            override suspend fun finish(state: Unit, response: RawRegistrationResponse) = finish
+        }
+        val input = PasskeyDemoConfig(userHandle = "bob", userName = "Bob").toRegistrationStartPayload()
+        val flow = PasskeyFlow(FakePasskeyClient())
+        val registration = ProfileRegistrationBackend(backend)
+        assertEquals(
+            CeremonyResult.Success(DemoCeremonyState.Registered(options.rp.id, options.user)),
+            flow.register(input, registration),
+        )
+        finish = DefaultPasskeyFinishResult.Rejected("declined")
+        val result = assertIs<CeremonyResult.Success<*>>(flow.register(input, registration))
+        assertIs<DemoCeremonyState.Failure>(result.value)
+    }
+
     @Test
     fun registration_carries_opaque_state_to_typed_finish_output() = runTest {
         val client = FakePasskeyClient()
@@ -172,7 +198,8 @@ class PasswordUpgradeIntegrationTest {
         assertEquals(listOf(PasskeyCreateOptions.Conditional), unavailable.modes)
         assertEquals(1, engine.requestHistory.size)
         val sessions = AppSessionStore()
-        AuthDemoCoordinator(config, DebugLogStore(), sessions).onCeremonyStateChanged(state)
+        AuthDemoCoordinator(config, DebugLogStore(), sessions, UnsupportedCredentialSignalDemoClient())
+            .onCeremonyStateChanged(state)
         assertEquals(AppSessionState.SignedIn("alice", UpgradeOutcome.SKIPPED.message), sessions.state.value)
     }
 

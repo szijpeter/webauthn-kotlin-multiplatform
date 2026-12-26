@@ -17,7 +17,6 @@ import dev.webauthn.client.PasskeyFlow
 import dev.webauthn.client.PasskeyPhase
 import dev.webauthn.client.PlatformCapability
 import dev.webauthn.client.compose.rememberPasskeyFlow
-import dev.webauthn.network.kotlinx.DefaultPasskeyFinishResult
 import dev.webauthn.samples.composepasskey.app.LocalShowDebugLogs
 import dev.webauthn.samples.composepasskey.app.auth.AuthDemoCoordinator
 import dev.webauthn.samples.composepasskey.data.logging.DebugLogStore
@@ -29,12 +28,15 @@ import dev.webauthn.samples.composepasskey.domain.passkey.DemoCeremonyError
 import dev.webauthn.samples.composepasskey.domain.passkey.DemoCeremonyState
 import dev.webauthn.samples.composepasskey.domain.passkey.DemoPasskeyAction
 import dev.webauthn.samples.composepasskey.domain.passkey.PasskeyDemoConfig
+import dev.webauthn.samples.composepasskey.domain.passkey.ProfileRegistrationBackend
 import dev.webauthn.samples.composepasskey.domain.passkey.areCeremonyActionsEnabled
 import dev.webauthn.samples.composepasskey.domain.passkey.rememberPasswordPicker
 import dev.webauthn.samples.composepasskey.domain.passkey.signInAndUpgrade
 import dev.webauthn.samples.composepasskey.domain.passkey.toAuthenticationStartPayload
 import dev.webauthn.samples.composepasskey.domain.passkey.toDemoStatus
 import dev.webauthn.samples.composepasskey.domain.passkey.toRegistrationStartPayload
+import dev.webauthn.samples.composepasskey.domain.passkey.toState
+import dev.webauthn.samples.composepasskey.domain.signals.CredentialSignalDemoClient
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -45,6 +47,7 @@ internal fun AuthRoute() {
     val debugLogs: DebugLogStore = koinInject()
     val sessionStore: AppSessionStore = koinInject()
     val passkeyClient: PasskeyClient = koinInject()
+    val credentialSignalClient: CredentialSignalDemoClient = koinInject()
     val backend: DemoPasskeyBackend = koinInject()
     val login: DemoLoginBackend = koinInject()
     val upgradeBackend: PasswordUpgradeBackend = koinInject()
@@ -52,8 +55,13 @@ internal fun AuthRoute() {
     // docs-region compose-sample-auth-route
     val flow = rememberPasskeyFlow(passkeyClient)
     val scope = rememberCoroutineScope()
-    val coordinator = remember(config, debugLogs, sessionStore) {
-        AuthDemoCoordinator(config, debugLogs, sessionStore)
+    val coordinator = remember(config, debugLogs, sessionStore, credentialSignalClient) {
+        AuthDemoCoordinator(
+            config = config,
+            debugLogs = debugLogs,
+            sessionStore = sessionStore,
+            credentialSignalClient = credentialSignalClient,
+        )
     }
     var state by remember { mutableStateOf<DemoCeremonyState>(DemoCeremonyState.Idle) }
     val canRegister by coordinator.canRegister.collectAsState()
@@ -61,8 +69,10 @@ internal fun AuthRoute() {
     // docs-endregion compose-sample-auth-route
     var conditionalCreateAvailable by remember { mutableStateOf(false) }
 
-    LaunchedEffect(state) {
-        coordinator.onCeremonyStateChanged(state)
+    // A late effect must not consume a newer result and then cancel its provider report.
+    val observedState = state
+    LaunchedEffect(observedState) {
+        coordinator.onCeremonyStateChanged(observedState)
     }
 
     LaunchedEffect(passkeyClient) {
@@ -131,11 +141,11 @@ private suspend fun runRegistration(
         when (
             val result = flow.register(
                 input = config.toRegistrationStartPayload(),
-                backend = backend.registration,
+                backend = ProfileRegistrationBackend(backend.registration),
                 onPhaseChanged = { onPhaseChanged(DemoCeremonyState.InProgress(action, it)) },
             )
         ) {
-            is CeremonyResult.Success -> result.value.toState(action)
+            is CeremonyResult.Success -> result.value
             is CeremonyResult.Failure -> result.error.toState(action)
         }
     } catch (error: Exception) {
@@ -156,21 +166,13 @@ private suspend fun runAuthentication(
         when (val result = flow.signIn(config.toAuthenticationStartPayload(), backend) {
             onPhaseChanged(DemoCeremonyState.InProgress(action, it))
         }) {
-            is CeremonyResult.Success -> result.value.toState(action)
+            is CeremonyResult.Success -> result.value.toState(action) { DemoCeremonyState.SignedIn }
             is CeremonyResult.Failure -> result.error.toState(action)
         }
     } catch (error: Exception) {
         error.rethrowCancellation()
         DemoCeremonyState.Failure(action, DemoCeremonyError.Backend(error.message ?: "Authentication failed."))
     }
-}
-
-private fun DefaultPasskeyFinishResult.toState(action: DemoPasskeyAction): DemoCeremonyState = when (this) {
-    DefaultPasskeyFinishResult.Verified -> DemoCeremonyState.Success(action)
-    is DefaultPasskeyFinishResult.Rejected -> DemoCeremonyState.Failure(
-        action,
-        DemoCeremonyError.Rejected(message ?: "The server rejected the response."),
-    )
 }
 
 private fun CeremonyFailure.toState(action: DemoPasskeyAction): DemoCeremonyState = when (this) {

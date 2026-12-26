@@ -29,8 +29,13 @@ The repository sample keeps the flow stable across recomposition and leaves coor
 ```kotlin
     val flow = rememberPasskeyFlow(passkeyClient)
     val scope = rememberCoroutineScope()
-    val coordinator = remember(config, debugLogs, sessionStore) {
-        AuthDemoCoordinator(config, debugLogs, sessionStore)
+    val coordinator = remember(config, debugLogs, sessionStore, credentialSignalClient) {
+        AuthDemoCoordinator(
+            config = config,
+            debugLogs = debugLogs,
+            sessionStore = sessionStore,
+            credentialSignalClient = credentialSignalClient,
+        )
     }
     var state by remember { mutableStateOf<DemoCeremonyState>(DemoCeremonyState.Idle) }
     val canRegister by coordinator.canRegister.collectAsState()
@@ -43,6 +48,7 @@ The repository sample keeps the flow stable across recomposition and leaves coor
 - Launch ceremonies from a user gesture in a lifecycle-aware coroutine.
 - Let coroutine cancellation propagate; do not remap it to a platform failure.
 - Prevent concurrent register/sign-in calls for the same screen state.
+- Send profile updates only for the account verified by the server. The demo reports the name after explicit registration on supported Android 15+ and iOS 26.2+ hosts. It skips discoverable sign-in because another account may have been selected.
 - Keep raw WebAuthn responses, PRF outputs, and session secrets out of snapshots and analytics.
 - Treat previews as static UI contracts, not platform-prompt proof.
 

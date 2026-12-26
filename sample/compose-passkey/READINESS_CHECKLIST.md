@@ -112,6 +112,11 @@ Pass condition:
 - app/action/flow/http events are present and readable.
 - HTTP entries contain request/response metadata without bodies under the default
   configuration.
+- on supported Android 15+ and iOS 26.2+ hosts, explicit registration shows `Register complete`
+  and logs a `signals` result. A provider error leaves registration successful.
+- on an unsupported host, after a rejected registration or after sign-in, no new signal is sent.
+- to verify an applied change, use a signed app and associated test domain. Check the matching
+  account name in the password manager independently of the app's acceptance log.
 - in-app debug sheet opens from the explicit `Logs` header action on both screens.
 
 For an isolated debugging session, build with
