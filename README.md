@@ -29,7 +29,8 @@ This repo focuses on those needs:
 
 ## What You Can Build With It
 
-- A JVM/Ktor WebAuthn backend using typed ceremony services.
+- A JVM/Ktor WebAuthn backend using typed ceremony services. The sample includes an opt-in
+  [registration compatibility check](sample/backend-ktor/README.md#fido-server-registration-compatibility-canary).
 - Android and iOS passkey clients with shared Kotlin orchestration.
 - A [saved-password upgrade](sample/compose-passkey/README.md#sign-in-with-saved-password) on Android and iOS 18+, with a server-authorized conditional registration.
 - [Android restore keys](sample/compose-passkey/README.md#android-restore-credentials-showcase) scoped to the account verified at sign-in.

@@ -8,6 +8,8 @@ A Ktor backend for local and mobile end-to-end passkey flows.
 - `POST /webauthn/registration/finish`
 - `POST /webauthn/authentication/start`
 - `POST /webauthn/authentication/finish`
+- `POST /attestation/options` (when the registration compatibility adapter is enabled)
+- `POST /attestation/result` (when the registration compatibility adapter is enabled)
 - `GET /health`
 - `GET /.well-known/assetlinks.json`
 - `GET /.well-known/apple-app-site-association`
@@ -30,6 +32,10 @@ Environment variables:
 - `IOS_APP_ID` (canonical iOS app ID for AASA `webcredentials.apps`, default placeholder)
 - `IOS_TEAM_ID` (optional helper input, used to derive `IOS_APP_ID` when `IOS_APP_ID` is unset)
 - `IOS_BUNDLE_ID` (optional helper input, used to derive `IOS_APP_ID` when `IOS_APP_ID` is unset)
+- `WEBAUTHN_CONFORMANCE_ENABLED` (`false` by default; set `true` only for the registration compatibility adapter)
+- `WEBAUTHN_CONFORMANCE_RP_ID` (server-controlled RP ID, default `localhost`)
+- `WEBAUTHN_CONFORMANCE_RP_NAME` (server-controlled RP display name)
+- `WEBAUTHN_CONFORMANCE_ORIGIN` (server-controlled expected origin, default `https://localhost:${PORT}`)
 
 `IOS_APP_ID` resolution:
 
@@ -72,6 +78,39 @@ They take no account input, isolate challenges per login and keep restore keys i
 per verified account. Only the signed-in test flow is implemented. Clearing the device key leaves
 the server record intact. Logout invalidates the session and server restart clears all demo records.
 Production services need durable storage and explicit revocation and migration policies.
+
+## FIDO server registration compatibility canary
+
+The optional routes exercise the registration part of the FIDO server testing API. Enable them
+with `WEBAUTHN_CONFORMANCE_ENABLED=true` before starting the server. This binds the sample to
+loopback. The expected origin identifies the registering client, independently of the local HTTP
+address. Use only test accounts.
+
+1. Send `POST /attestation/options` with JSON such as `{"username":"alice","displayName":"Alice"}`.
+   The server supplies the RP, expected origin, a fresh challenge and a random user handle.
+   That handle stays stable for the username until the server restarts. Client-supplied RP,
+   origin, handle and unsupported extensions are ignored.
+2. Use the returned options for explicit creation. The adapter accepts `authenticatorSelection`
+   and the Ktor client's `residentKey` field. It translates legacy `requireResidentKey` to
+   [modern selection criteria](https://www.w3.org/TR/webauthn-3/#dictdef-authenticatorselectioncriteria).
+   Contradictory values fail before registration.
+3. Send `POST /attestation/result` with the public-key credential, directly or inside the Ktor
+   `response` envelope. Only this adapter can fill in a missing `rawId` from `id`. Success returns
+   `status=ok` and the credential ID. Invalid JSON, mismatched IDs, wrong origins and reused
+   challenges return HTTP 400 with `status=failed` and `errorMessage`.
+
+Both routes use strict verification and separate in-memory users, challenges and keys. They cannot
+finish ordinary demo requests or enroll a passkey for demo sign-in. Android and iOS normally use
+`/webauthn/registration/start` and `/webauthn/registration/finish`. To test the adapter from a client,
+override only `KtorPasskeyRoutes.registerOptionsPath` and `registerFinishPath` for a test registration.
+
+The automated check runs in process with a fixture authenticator and needs no environment changes.
+Its scope ends at registration. Assertions, native prompts and FIDO certification require separate checks.
+
+<!-- doc-example: id=sample-backend-ktor-readme-bash-3; owner=markdown; verify=syntax; audience=contributor -->
+```bash
+./gradlew :sample:backend-ktor:communityConformanceE2eTest
+```
 
 ## ngrok helper
 

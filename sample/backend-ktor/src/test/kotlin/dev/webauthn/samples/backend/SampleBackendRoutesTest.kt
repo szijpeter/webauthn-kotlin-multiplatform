@@ -34,6 +34,7 @@ import io.ktor.server.testing.testApplication
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
@@ -102,6 +103,9 @@ class SampleBackendRoutesTest {
         assertTrue(cliBrowserPage.contains("Passkey CLI Browser Handoff"))
         assertTrue(cliBrowserPage.contains("navigator.credentials.create"))
         assertTrue(cliBrowserPage.contains("navigator.credentials.get"))
+
+        assertEquals(HttpStatusCode.NotFound, client.post("/attestation/options").status)
+        assertEquals(HttpStatusCode.NotFound, client.post("/attestation/result").status)
     }
 
     @Test
@@ -184,6 +188,7 @@ class SampleBackendRoutesTest {
         )
         assertEquals(9090, defaultConfig.port)
         assertEquals(AttestationPolicy.Strict, defaultConfig.attestationPolicy)
+        assertNull(defaultConfig.communityConformance)
         assertEquals("TEAMID.com.example.app", defaultConfig.iosAppId)
         assertTrue(defaultConfig.iosAppIdWarning?.contains("placeholder") == true)
 
@@ -200,6 +205,25 @@ class SampleBackendRoutesTest {
             ),
         )
         assertEquals(AttestationPolicy.None, noneConfig.attestationPolicy)
+
+        val conformanceConfig = SampleBackendConfig.fromEnvironment(
+            mapOf(
+                "WEBAUTHN_CONFORMANCE_ENABLED" to "true",
+                "WEBAUTHN_CONFORMANCE_RP_ID" to "example.test",
+                "WEBAUTHN_CONFORMANCE_RP_NAME" to "Example Test RP",
+                "WEBAUTHN_CONFORMANCE_ORIGIN" to "https://example.test",
+            ),
+        )
+        val canary = requireNotNull(conformanceConfig.communityConformance)
+        assertEquals("example.test", canary.rpId.value)
+        assertEquals("Example Test RP", canary.rpName)
+        assertEquals("https://example.test", canary.origin.value)
+
+        assertFailsWith<IllegalStateException> {
+            SampleBackendConfig.fromEnvironment(
+                mapOf("WEBAUTHN_CONFORMANCE_ENABLED" to "true", "WEBAUTHN_CONFORMANCE_RP_ID" to "invalid host"),
+            )
+        }
 
         val unknownConfig = SampleBackendConfig.fromEnvironment(
             mapOf(
@@ -245,7 +269,7 @@ class SampleBackendRoutesTest {
     }
 }
 
-private fun registrationService(): RegistrationService {
+internal fun registrationService(): RegistrationService {
     val challengeStore = InMemoryChallengeStore()
     val credentialStore = InMemoryCredentialStore()
     val userStore = InMemoryUserAccountStore()
@@ -260,7 +284,7 @@ private fun registrationService(): RegistrationService {
     )
 }
 
-private fun authenticationService(): AuthenticationService {
+internal fun authenticationService(): AuthenticationService {
     val challengeStore = InMemoryChallengeStore()
     val credentialStore = InMemoryCredentialStore()
     val userStore = InMemoryUserAccountStore()

@@ -50,3 +50,7 @@ Use this checklist when moving from private to public operation.
 4. Maven Central artifacts resolve using the published coordinates and BOM.
 5. No secret findings exist in baseline scans; if any are found, rotate credentials immediately and evaluate targeted history rewrite.
 6. Delete any temporary release execution-map doc once that release effort is complete.
+
+The [registration canary](../sample/backend-ktor/README.md#fido-server-registration-compatibility-canary)
+must pass in CI. Keep its test routes disabled in ordinary deployments. Formal FIDO certification
+requires separate evidence.
