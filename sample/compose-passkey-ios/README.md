@@ -32,7 +32,7 @@ open sample/compose-passkey-ios/ComposePasskeyIos.xcodeproj
 Expected result:
 - App installs and launches.
 - Compose UI renders with the `Auth` screen first (`Register` / `Sign In`).
-- Tap **Logs** in the header to open the debug sheet.
+- The `Debug logs` action opens a scrollable diagnostic sheet.
 
 Note:
 - Passkey registration and sign-in may fail with a free account when the Associated Domains entitlement or domain association is unavailable.
@@ -65,7 +65,8 @@ Expected result:
 - `Register` completes.
 - `Sign In` completes.
 - Signed-in extension demo screen is shown after successful sign-in.
-- `PasskeyDemo` logs appear in the Xcode console and in the sheet opened by **Logs**.
+- `PasskeyDemo` logs appear in Xcode console and in the in-app diagnostic sheet (`Debug logs`).
+
 - On iOS 26.2+, the app reports the registered user name to AuthenticationServices through the Swift credential-signal bridge.
 
 ## iOS credential signal bridge
