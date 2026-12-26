@@ -135,7 +135,7 @@ class PasskeyDemoStateTest {
         coordinator.onSignInClicked()
         coordinator.onCeremonyStateChanged(DemoCeremonyState.Success(DemoPasskeyAction.SIGN_IN))
 
-        assertEquals(AppSessionState.SignedIn("demo@local"), sessions.state.value)
+        assertEquals(AppSessionState.SignedIn("Passkey user"), sessions.state.value)
         assertTrue(logs.entries.any { it.source == "action" && it.message.contains("Sign In tapped") })
         assertTrue(logs.entries.any { it.source == "flow" && it.message.contains("Sign In success") })
     }

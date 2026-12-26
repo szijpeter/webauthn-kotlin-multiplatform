@@ -33,6 +33,7 @@ internal fun Route.passwordUpgradeRoutes(
     registrations: RegistrationService,
     config: SampleBackendConfig,
     password: String,
+    restore: RestoreSessions,
 ) {
     val rpId = RpId.parseOrThrow(config.upgradeRpId)
     val user = UserHandle.fromBytes(SecureRandom().generateSeed(32))
@@ -41,11 +42,7 @@ internal fun Route.passwordUpgradeRoutes(
     val pending = AtomicReference<PendingUpgrade?>()
     val allowedOrigins = buildSet {
         add("https://${rpId.value}")
-        val sha256 = config.androidSha256.replace(":", "")
-        if (sha256.matches(Regex("[0-9a-fA-F]{64}"))) {
-            val hash = Base64.getUrlEncoder().withoutPadding().encodeToString(sha256.hexToByteArray())
-            add("android:apk-key-hash:$hash")
-        }
+        restore.androidOrigin?.let { add(it.value) }
     }
 
     route("/webauthn/upgrade") {
@@ -71,6 +68,7 @@ internal fun Route.passwordUpgradeRoutes(
             pending.set(login)
             call.response.header(HttpHeaders.CacheControl, "no-store")
             call.response.header("X-Upgrade-Session", login.token)
+            if (origin == restore.androidOrigin?.value) restore.issue(call, user)
             call.respond(WebAuthnDtoMapper.fromModel(registration.options))
         }
 
