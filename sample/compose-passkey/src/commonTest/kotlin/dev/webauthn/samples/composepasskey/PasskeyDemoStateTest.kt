@@ -145,7 +145,9 @@ class PasskeyDemoStateTest {
 
         assertEquals(StatusTone.WARNING, cancelled.tone)
         assertEquals(StatusTone.ERROR, rejected.tone)
-        assertTrue(rejected.detail.orEmpty().contains("Rejected"))
+        assertEquals("Rejected", rejected.headline)
+        assertTrue(rejected.detail.orEmpty().contains("Start a new request"))
+        assertTrue("invalid response" !in rejected.detail.orEmpty())
     }
 
     @Test

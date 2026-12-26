@@ -35,6 +35,7 @@ internal fun MainScreen(
                 PrfCryptoCard(
                     supportsPrf = state.supportsPrf,
                     actionsEnabled = !state.busy,
+                    prfRunning = state.busy && !state.restoreRunning,
                     sessionState = state.sessionState,
                     plaintext = state.plaintext,
                     decryptedText = state.decryptedText,
@@ -58,7 +59,7 @@ internal fun MainScreen(
                     onClearRestoreCredential = onClearRestoreCredential,
                 )
                 ConfigurationCard(config)
-                SessionActionsCard(busy = state.busy && !state.restoreRunning, onLogout = onLogout)
+                SessionActionsCard(onLogout = onLogout)
             },
         )
     }

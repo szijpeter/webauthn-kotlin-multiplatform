@@ -63,6 +63,15 @@ class MainActivitySmokeTest {
     }
 
     @Test
+    fun pendingPrfCanBeClearedOrSignedOut() {
+        gallery("prf-busy").use {
+            compose.onNodeWithText("Encrypt").assertIsNotEnabled()
+            compose.onNodeWithText("Clear encryption session").performScrollTo().assertIsEnabled()
+            compose.onNodeWithText("Sign Out").performScrollTo().assertIsEnabled()
+        }
+    }
+
+    @Test
     fun prfActionsFollowSessionAndCiphertextAvailability() {
         gallery("unsupported").use {
             compose.onNodeWithText("Sign In + PRF").assertIsNotEnabled()

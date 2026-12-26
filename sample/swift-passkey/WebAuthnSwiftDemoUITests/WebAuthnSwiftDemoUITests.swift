@@ -28,6 +28,13 @@ final class WebAuthnSwiftDemoUITests: XCTestCase {
         }
     }
 
+    func testPendingPRFCanBeClearedOrSignedOut() {
+        let app = gallery("prf-busy")
+        XCTAssertFalse(app.buttons["encrypt-button"].isEnabled)
+        XCTAssertTrue(app.buttons["clear-session-button"].isEnabled)
+        XCTAssertTrue(app.buttons["sign-out-button"].isEnabled)
+    }
+
     func testPRFControlsFollowSessionAndCiphertext() {
         let app = gallery("unsupported")
         XCTAssertFalse(app.buttons["prf-sign-in-button"].isEnabled)

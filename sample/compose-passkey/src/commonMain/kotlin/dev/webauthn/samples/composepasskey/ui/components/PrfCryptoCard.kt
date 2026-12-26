@@ -30,6 +30,7 @@ fun PrfCryptoCard(
     modifier: Modifier = Modifier,
     supportsPrf: Boolean,
     actionsEnabled: Boolean,
+    prfRunning: Boolean,
     sessionState: PrfCryptoDemoSessionState,
     plaintext: String,
     decryptedText: String?,
@@ -94,7 +95,7 @@ fun PrfCryptoCard(
         TextButton(
             onClick = onClearSession,
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            enabled = actionsEnabled && hasSession,
+            enabled = prfRunning || hasSession,
             modifier = Modifier.heightIn(min = DemoLayout.touchTarget),
         ) {
             ButtonLabel("Clear encryption session", Icons.Rounded.DeleteOutline)

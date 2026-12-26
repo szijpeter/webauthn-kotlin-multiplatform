@@ -11,6 +11,7 @@ import dev.webauthn.network.kotlinx.DefaultPasskeyFinishResult
 import dev.webauthn.network.kotlinx.KotlinxKtorPasskeyContractCodec
 import dev.webauthn.samples.composepasskey.data.session.AppSessionStore
 import dev.webauthn.samples.composepasskey.domain.passkey.PasskeyDemoConfig
+import dev.webauthn.samples.composepasskey.domain.passkey.withoutPrfResults
 import io.ktor.client.HttpClient
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.post
@@ -43,10 +44,11 @@ internal class DemoLoginBackend(
     private val enabled = restoreAvailable && config.allowsCredentials()
 
     override suspend fun finish(state: Unit, response: RawAuthenticationResponse): DefaultPasskeyFinishResult {
-        if (!enabled) return backend.authentication.finish(state, response)
+        val assertion = response.withoutPrfResults()
+        if (!enabled) return backend.authentication.finish(state, assertion)
         val result = http.post("$base/session") {
             contentType(ContentType.Application.Json)
-            setBody(codec.encodeAuthenticationFinish(state, response))
+            setBody(codec.encodeAuthenticationFinish(state, assertion))
         }
         if (result.status != HttpStatusCode.OK) return DefaultPasskeyFinishResult.Rejected("Sign-in failed.")
         val verified = codec.decodeAuthenticationFinish(result.bodyAsText())
@@ -70,14 +72,16 @@ private class HttpRestoreBackend(
         codec.decodeRegistrationStart(post("registration/start")).getOrThrow().options
 
     override suspend fun finishRegistration(response: RawRegistrationResponse): DefaultPasskeyFinishResult =
-        codec.decodeRegistrationFinish(post("registration/finish", codec.encodeRegistrationFinish(Unit, response)))
+        codec.decodeRegistrationFinish(
+            post("registration/finish", codec.encodeRegistrationFinish(Unit, response.withoutPrfResults())),
+        )
 
     override suspend fun startAuthentication(): PublicKeyCredentialRequestOptions =
         codec.decodeAuthenticationStart(post("authentication/start")).getOrThrow().options
 
     override suspend fun finishAuthentication(response: RawAuthenticationResponse): DefaultPasskeyFinishResult =
         codec.decodeAuthenticationFinish(
-            post("authentication/finish", codec.encodeAuthenticationFinish(Unit, response)),
+            post("authentication/finish", codec.encodeAuthenticationFinish(Unit, response.withoutPrfResults())),
         )
 
     override suspend fun logout() {

@@ -30,6 +30,8 @@ Use this checklist when moving from private to public operation.
    - retain that record at a stable HTTPS URL and pass it as `swift_device_qualification_evidence`; the release metadata preserves the reference beside the exact source commit and immutable release inputs.
 7. Demo/sample runtime security defaults are explicit (sample backend attestation mode defaults to `STRICT`; relaxed `NONE` mode is opt-in only).
    - Password upgrades are disabled unless a disposable server password is configured. Check that explicit registration and assertions still reject a missing user presence flag.
+   - Check that clearing, signing out or backgrounding a demo removes plaintext and blocks late encryption results. Confirm default logs omit request bodies, authentication tokens and provider error text.
+   - With synthetic credentials, confirm registration and authentication finish requests omit `prf.results` and the server still verifies the responses.
 8. If a temporary release execution-map doc is active, keep it current with scope/sequence changes.
 
 ## GitHub Repository Settings

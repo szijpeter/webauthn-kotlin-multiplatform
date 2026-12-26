@@ -147,13 +147,14 @@ The sample emits structured logs with tag `PasskeyDemo` and uses the same entrie
 - `prf`: PRF sign-in/session/encrypt/decrypt outcomes
 - `signals`: platform credential-manager signal outcomes
 - `flow`: state transitions (`STARTING`, `PLATFORM_PROMPT`, `FINISHING`, terminal outcomes)
-- `http`: Ktor request/response metadata (method, URL, and status)
+- `http`: Ktor request/response metadata (method, host and status)
 
 HTTP bodies are excluded by default because WebAuthn responses and PRF extension
 values contain sensitive material. For an explicit local debugging session, build
 with `WEBAUTHN_DEMO_UNSAFE_HTTP_BODY_LOGGING=true` to switch the Ktor logger to
-`LogLevel.BODY`. This escape hatch performs no redaction; disable it before sharing
-logs or distributing a build.
+`LogLevel.BODY`. The client still skips body logging for authorized calls and
+restore-session creation. Other calls can expose private data. Keep this setting
+off in distributed builds and shared logs. Both clients reject redirects.
 
 To inspect logs:
 
@@ -203,7 +204,7 @@ The demo app requires API 30+. The card is disabled on iOS and when Android prer
    system-managed restore key for this app.
 4. **Test restore key** requests a fresh challenge and verifies the assertion for this account.
    **Clear Restore Key** removes the local key. **Sign Out** ends the app session immediately
-   and queues bounded cleanup. Check Logs for unconfirmed cleanup.
+   and queues key removal and server logout with a five-second timeout. Check Logs for unconfirmed cleanup.
 
 This signed-in card tests create, retrieve, verify and clear. A real migration requires a device
 transfer or backup restore and verification on the destination before issuing a new session.
@@ -269,6 +270,8 @@ For realistic device passkey prompts, use HTTPS plus associated-domain configura
 
 ## PRF crypto safety note
 
+The demo removes `prf.results` from every registration and sign-in response before sending it to the server. The signed data and other extension outputs remain intact. Keep the original response local.
+
 - Salt persistence is intentionally caller-owned and sample-local (`InMemoryPrfSaltStore`) to keep library storage-independent.
 - Encrypted payloads are tied to passkey PRF output. If the passkey credential is removed, previously encrypted data cannot be recovered.
 
@@ -319,3 +322,14 @@ request, and PRF lifecycle tests cover those contracts independently; device val
 The Android UI smoke covers disabled/busy states, retry availability, session-dependent crypto controls,
 log dismissal, configuration expansion, and message editing across recreation. It pins Espresso 3.7
 because Compose's transitive Espresso 3.5 cannot inject events on recent Android runtimes.
+
+## Session lifetime
+
+Clear encryption session and Sign Out stay available during a PRF request. Both actions, backgrounding and host disposal remove the active crypto session and
+visible plaintext. Obsolete start, prompt, finish, encryption, and decryption completions cannot restore
+cleared state. Android preserves the view model across configuration recreation. A known platform prompt
+may temporarily stop the Android host; clearing the previous key does not cancel that prompt, and a new
+session is accepted only after the host is foreground and the backend verifies the response. iOS listens
+to actual background notifications, rather than temporary inactivity during system authentication.
+Clearing is best effort for owned buffers; immutable strings and platform/provider copies are outside
+that guarantee. Restarting loses the sample salt, key, and ciphertext on every showcase.

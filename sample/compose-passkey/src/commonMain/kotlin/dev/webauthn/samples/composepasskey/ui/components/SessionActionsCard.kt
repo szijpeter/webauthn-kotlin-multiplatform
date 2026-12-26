@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 @Composable
-internal fun SessionActionsCard(busy: Boolean, onLogout: () -> Unit) {
+internal fun SessionActionsCard(onLogout: () -> Unit) {
     DemoCard {
         Text("Session", style = MaterialTheme.typography.titleMedium)
         Text(
@@ -22,7 +22,6 @@ internal fun SessionActionsCard(busy: Boolean, onLogout: () -> Unit) {
             icon = Icons.AutoMirrored.Rounded.Logout,
             style = DemoButtonStyle.DESTRUCTIVE,
             onClick = onLogout,
-            enabled = !busy,
             modifier = Modifier.fillMaxWidth(),
         )
     }

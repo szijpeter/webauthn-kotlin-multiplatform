@@ -138,6 +138,137 @@ final class DemoViewModelTests: XCTestCase {
         XCTAssertEqual(model.ceremonyState, .idle)
     }
 
+    func testBackgroundClearsKeyAndVisiblePlaintext() async {
+        let fixture = Fixture()
+        fixture.passkeys.capabilityValue = PasskeyCapabilities(support: [.prf: .supported])
+        await fixture.viewModel.loadCapabilities()
+        await fixture.viewModel.signInWithPRF()
+        fixture.viewModel.plaintext = "private message"
+        await fixture.viewModel.encrypt()
+        await fixture.viewModel.decrypt()
+
+        let cleanup = fixture.viewModel.backgrounded()
+
+        XCTAssertEqual(fixture.viewModel.prfSessionState, .noSession)
+        XCTAssertEqual(fixture.viewModel.plaintext, "")
+        XCTAssertNil(fixture.viewModel.decryptedText)
+        await cleanup?.value
+        XCTAssertEqual(fixture.passkeys.session.clearCalls, 1)
+    }
+
+    func testSignOutDuringEitherPromptStopsBackendSubmission() async {
+        let fixture = Fixture()
+        let model = fixture.viewModel
+        fixture.passkeys.onPrompt = { await model.signOut() }
+        await model.signIn()
+        await model.register()
+        fixture.passkeys.onPrompt = nil
+        XCTAssertEqual(fixture.passkeys.assertionCalls, 1)
+        XCTAssertEqual(fixture.passkeys.registrationCalls, 1)
+        XCTAssertEqual(fixture.backend.authenticationFinishes, 0)
+        XCTAssertEqual(fixture.backend.registrationFinishes, 0)
+        XCTAssertEqual(model.route, .authentication)
+        XCTAssertEqual(model.ceremonyState, .idle)
+    }
+
+    func testQueuedActionsCannotReopenSessionInBackground() async {
+        let fixture = Fixture()
+        let model = fixture.viewModel
+        fixture.passkeys.capabilityValue = PasskeyCapabilities(support: [.prf: .supported])
+        await model.loadCapabilities()
+
+        let queued = Task {
+            await model.signInWithPRF()
+            await model.signIn()
+        }
+        model.backgrounded()
+        await queued.value
+        model.plaintext = "late edit"
+        XCTAssertEqual(model.plaintext, "")
+
+        XCTAssertEqual(fixture.backend.authenticationStarts, 0)
+        XCTAssertEqual(model.prfSessionState, .noSession)
+        XCTAssertEqual(model.route, .authentication)
+
+        model.foregrounded()
+        await model.signIn()
+        await model.signInWithPRF()
+        XCTAssertEqual(model.route, .main)
+        XCTAssertEqual(model.prfSessionState, .sessionReady)
+        await model.signOut()
+    }
+
+    func testBackgroundDuringOrdinaryStartStopsPromptAndFinish() async {
+        let fixture = Fixture()
+        let model = fixture.viewModel
+        fixture.backend.onStart = { model.backgrounded() }
+        await model.signIn()
+        fixture.backend.onStart = nil
+        XCTAssertEqual(model.ceremonyState, .idle)
+        XCTAssertEqual(fixture.passkeys.assertionCalls, 0)
+        XCTAssertEqual(fixture.backend.authenticationFinishes, 0)
+    }
+
+    func testClearDuringFinishPreventsLateSessionOrRejection() async {
+        for outcome in [FinishOutcome.verified, .rejected("private server response")] {
+            let fixture = Fixture()
+            let model = fixture.viewModel
+            fixture.passkeys.capabilityValue = PasskeyCapabilities(support: [.prf: .supported])
+            await model.loadCapabilities()
+            fixture.backend.authenticationFinish = outcome
+            let session = fixture.passkeys.session
+            fixture.backend.onFinish = {
+                XCTAssertEqual(model.prfSessionState, .noSession)
+                await model.clearPrfSession()
+                XCTAssertEqual(session.clearCalls, 1)
+            }
+            await model.signInWithPRF()
+            fixture.backend.onFinish = nil
+
+            XCTAssertEqual(model.prfSessionState, .noSession)
+            XCTAssertEqual(model.prfStatus, "PRF session cleared.")
+            XCTAssertEqual(model.plaintext, "")
+            XCTAssertFalse(model.prfBusy)
+            XCTAssertEqual(fixture.passkeys.session.clearCalls, 1)
+        }
+    }
+
+    func testRawErrorTextIsExcludedFromUiAndLogs() async {
+        let fixture = Fixture()
+        fixture.passkeys.assertionError = PasskeyClientError.platform(message: "private assertion token")
+        await fixture.viewModel.signIn()
+
+        XCTAssertEqual(fixture.viewModel.ceremonyState.status.headline, "Platform")
+        XCTAssertFalse(fixture.viewModel.ceremonyState.status.detail.contains("private assertion token"))
+        XCTAssertFalse(fixture.viewModel.logs.entries.contains { $0.message.contains("private assertion token") })
+    }
+
+    func testCryptoFailuresGiveLocalRecoveryGuidanceWithoutRawErrors() async {
+        let fixture = Fixture()
+        fixture.passkeys.capabilityValue = PasskeyCapabilities(support: [.prf: .supported])
+        await fixture.viewModel.loadCapabilities()
+        await fixture.viewModel.signInWithPRF()
+        let error = DemoFailure(kind: .internalContract, message: "private crypto error")
+        fixture.passkeys.session.encryptError = error
+
+        await fixture.viewModel.encrypt()
+
+        XCTAssertEqual(fixture.viewModel.prfStatus, "Could not encrypt the message. Unlock a session and try again.")
+        XCTAssertEqual(fixture.viewModel.prfSessionState, .sessionReady)
+        XCTAssertFalse(fixture.viewModel.prfBusy)
+        fixture.passkeys.session.encryptError = nil
+        await fixture.viewModel.encrypt()
+        fixture.passkeys.session.decryptError = error
+
+        await fixture.viewModel.decrypt()
+
+        XCTAssertEqual(fixture.viewModel.prfStatus, "Could not decrypt the message. Check that you used the same passkey and saved data.")
+        XCTAssertEqual(fixture.viewModel.prfSessionState, .ciphertextReady)
+        XCTAssertNil(fixture.viewModel.decryptedText)
+        XCTAssertFalse(fixture.viewModel.prfBusy)
+        XCTAssertFalse(fixture.viewModel.logs.entries.contains { $0.message.contains("private crypto error") })
+    }
+
     func testCapabilitiesAndPrfSessionLifecycle() async throws {
         let fixture = Fixture()
         fixture.passkeys.capabilityValue = PasskeyCapabilities(support: [.prf: .supported])
@@ -269,18 +400,21 @@ private final class FakePasskeyService: PasskeyServing {
     let assertionResponseJSON = Data("{\"authentication\":\"fixture-assertion-response\"}".utf8)
     let prfOutputMarker = Data("fixture-prf-output".utf8)
     var capabilityValue = PasskeyCapabilities()
-    var assertionCalls = 0
+    var onPrompt: (() async -> Void)?
     var assertionError: Error?
+    var assertionCalls = 0
     var registrationCalls = 0
     private(set) var lastPrfSalt: Data?
 
     func createCredential(optionsJSON: Data) async throws -> Data {
         registrationCalls += 1
+        await onPrompt?()
         return Data("{\"registration\":true}".utf8)
     }
 
     func getAssertion(optionsJSON: Data) async throws -> Data {
         assertionCalls += 1
+        await onPrompt?()
         if let assertionError { throw assertionError }
         return assertionResponseJSON
     }
@@ -392,8 +526,11 @@ private final class FakeCryptoSession: DemoCryptoSession {
     let keyFingerprint = "0123456789abcdef"
     var clearCalls = 0
     private(set) var lastCiphertext: DemoPrfCiphertext?
+    var encryptError: Error?
+    var decryptError: Error?
 
     func encrypt(_ plaintext: Data, associatedData: Data?) async throws -> DemoPrfCiphertext {
+        if let encryptError { throw encryptError }
         let value = DemoPrfCiphertext(
             nonce: Data(repeating: 1, count: 12),
             ciphertext: plaintext,
@@ -405,7 +542,8 @@ private final class FakeCryptoSession: DemoCryptoSession {
     }
 
     func decrypt(_ ciphertext: DemoPrfCiphertext) async throws -> Data {
-        ciphertext.ciphertext
+        if let decryptError { throw decryptError }
+        return ciphertext.ciphertext
     }
 
     func clear() async {
