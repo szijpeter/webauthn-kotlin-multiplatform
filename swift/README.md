@@ -92,6 +92,13 @@ counter, and policy. A successful platform prompt alone is not an authenticated 
 `PasskeyClientError` preserves cancellation, missing-credential, invalid-options, platform, codec, concurrency,
 presentation, bridge-contract, and PRF-session failures as distinct Swift cases. Let `CancellationError` propagate to the calling task.
 
+## Optional ceremony flow
+
+Add [`WebAuthnFlow`](FLOW.md) for registration and sign-in with your own backend.
+It forwards the state returned by start to finish and rejects overlapping calls on the same
+`PasskeyFlow` instance. A successful flow returns the backend output, which can include a rejection.
+Check that output before opening a session.
+
 ## Capabilities
 
 Missing identifiers resolve to `.unknown`. Use the fallback for both unknown and unsupported capabilities.
@@ -164,7 +171,7 @@ checksum and tags a manifest that pins the binary. `publish-only` publishes Mave
 ## Compatibility controls
 
 Swift CI type-checks this guide against the Release module, runs unit and UI tests in Swift 6 mode,
-and checks the public interface, semantic parity, error mapping, library evolution and archive contents.
+and checks both public interfaces, semantic parity, error mapping, library evolution and archive contents.
 
 See [Swift API parity](API_PARITY.md) for the maintainer workflow and
 [the native Swift sample](../sample/swift-passkey/README.md) for a runnable end-to-end host.

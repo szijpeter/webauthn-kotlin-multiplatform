@@ -58,10 +58,10 @@
     "assets/docs-architecture-2-desktop-light.svg": "25db5c4692312d5b77ace9f00ee424f48fb4d93599b97c1953d05290cad32331",
     "assets/docs-architecture-2-mobile-dark.svg": "071d1331f915fec1802433c616a5abe34525781ea32cbacf4436805f150c7071",
     "assets/docs-architecture-2-mobile-light.svg": "7330e53e2e15f78c6b8f050cc5732c73decb5f465e8620fb92f58dfa523d65d0",
-    "assets/docs-architecture-3-desktop-dark.svg": "29fd2d398392c2f13d47d68199da0b3da81af3e37b3ed34b4305a2459cd8128a",
-    "assets/docs-architecture-3-desktop-light.svg": "a9bbf8a4fc44fa51f7b35aff4359dd1799bd0e0a6aec8ccb89f6b1686c4fb86c",
-    "assets/docs-architecture-3-mobile-dark.svg": "ecfaf5e40726cc6ef8d124fa4e75ebb320cd82eb2772a57009ca4d3d2e5ad9e6",
-    "assets/docs-architecture-3-mobile-light.svg": "f148dcad4b62f4e3902735686f625d641fcad908ea5e919f87702a22fdcbe8ce",
+    "assets/docs-architecture-3-desktop-dark.svg": "d2cb70524ac53e119f4576088c585f99cf53e3bb323433016e4b57d47a5bbc95",
+    "assets/docs-architecture-3-desktop-light.svg": "502a3a8afec17cb43d84ef15ff78c86de286382de0e85bcc84c107094387eddd",
+    "assets/docs-architecture-3-mobile-dark.svg": "d62c371ede7f36d7928d2fc9f5e73bcb8a53b08d2d644b7c04bb88485a8fa295",
+    "assets/docs-architecture-3-mobile-light.svg": "ad07579b982c06ac46dab7c375e564c2a8cd0f241537d19d0f0de2edf6bf12dc",
     "assets/docs-architecture-4-desktop-dark.svg": "7a7032222627b03463eba1e9c9c758e68d73cc8f0264d6ab62fd66045712179b",
     "assets/docs-architecture-4-desktop-light.svg": "40a348141bdb0fce25566f810a4926c5601fcaeb6f021fa1e3e83364701bacaa",
     "assets/docs-architecture-4-mobile-dark.svg": "e9c4181ae2b305a06a76fba8f45a839a1a3b6dfbaf3bb8628497eb8e7661236d",
@@ -126,6 +126,6 @@
     "assets/server-webauthn-server-store-exposed-readme-1-desktop-light.svg": "fa26c5d0a2747d20adc8ee051662213a55ade63fe3edfe436081f59af74a501d",
     "assets/server-webauthn-server-store-exposed-readme-1-mobile-dark.svg": "124cb319a417128cd4a5d2b806d8a1b86f93b6ed5203048512ac2c35754cfe3d",
     "assets/server-webauthn-server-store-exposed-readme-1-mobile-light.svg": "07700b933e31ace1e331241bc7067b942f6e9550d77fc079c6a5a10456fab242",
-    "gallery.html": "b60f88cb4ebe12f8bc8d5bbba1e0cb8d592027193938d06d215b23b3c34654da"
+    "gallery.html": "2246d2abe8819446dbd4da5f2396fdf1ce412e8ecad9f72ef4967b20069d07e4"
   }
 }

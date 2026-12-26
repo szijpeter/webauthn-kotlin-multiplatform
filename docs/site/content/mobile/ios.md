@@ -1,7 +1,7 @@
 # iOS platform integration
 
 The iOS client reaches Authentication Services through the shared Kotlin implementation. Native applications
-use the [Swift package](swift.md). Compose applications can use the Kotlin APIs directly.
+use the [Swift package](swift.md) and can add [ceremony orchestration](swift-flow.md). Compose applications can use the Kotlin APIs directly.
 Both routes share protocol mapping and platform ceremonies. The Swift facade uses CryptoKit for PRF
 sessions. The Kotlin module uses Signum. Tests check both against the same derivation vectors. See the
 [platform support matrix](../reference/platform-support.md) for published targets and minimums.

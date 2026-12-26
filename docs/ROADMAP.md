@@ -67,7 +67,7 @@ Definition of done:
 1. API surface review and compatibility expectations by module maturity.
 2. Documentation quality pass for integration guidance.
 3. Sample app hardening for reference-quality usage.
-4. Check the Swift client protocol, KLIB inventory, semantic parity and compiler-generated
+4. Check the Swift client protocol, optional ceremony flow, KLIB inventory, semantic parity and compiler-generated
    Swift API baseline alongside Kotlin BCV.
 
 Definition of done:

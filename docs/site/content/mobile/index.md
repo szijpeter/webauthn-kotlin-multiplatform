@@ -26,7 +26,8 @@ Construct `defaultPasskeyClient(context)` with an Activity-capable host context,
 ### Native SwiftUI or UIKit
 
 Use the [native Swift package guide](swift.md) to build locally or find a verified install version.
-Create a `PasskeyClient` with a window provider tied to the presenting scene. Continue with
+Create a `PasskeyClient` with a window provider tied to the presenting scene. Add the optional
+[Swift ceremony flow](swift-flow.md) to coordinate calls to your backend. Continue with
 [iOS platform setup](ios.md).
 
 ### Compose Multiplatform on iOS

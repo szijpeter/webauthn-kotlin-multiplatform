@@ -127,7 +127,7 @@ public `PasskeyClientProtocol` for dependency injection. Generated Kotlin types 
 <summary>Diagram text: Client stack</summary>
 <p>Phone view: <a href="diagrams/assets/docs-architecture-3-mobile-light.svg">light</a> · <a href="diagrams/assets/docs-architecture-3-mobile-dark.svg">dark</a>.</p>
 <p>Each panel shows direct project dependencies. A module can appear in several panels.</p>
-<p>Nodes: webauthn-client-compose; webauthn-client-platform — (androidMain and iosMain); webauthn-client-json-core; webauthn-client-prf-crypto — (optional); webauthn-client-defaults — (recommended composition); webauthn-client-ktor-kotlinx — (default JSON contract); webauthn-client-ktor — (codec-neutral transport); webauthn-client-flow; webauthn-client-core; webauthn-json-api; webauthn-json-kotlinx; webauthn-runtime-core; webauthn-model; WebAuthn Swift package; webauthn-client-swift-bridge — (internal XCFramework); CryptoKit — (PRF sessions).</p>
+<p>Nodes: webauthn-client-compose; webauthn-client-platform — (androidMain and iosMain); webauthn-client-json-core; webauthn-client-prf-crypto — (optional); webauthn-client-defaults — (recommended composition); webauthn-client-ktor-kotlinx — (default JSON contract); webauthn-client-ktor — (codec-neutral transport); webauthn-client-flow; webauthn-client-core; webauthn-json-api; webauthn-json-kotlinx; webauthn-runtime-core; webauthn-model; WebAuthn Swift package; webauthn-client-swift-bridge — (internal XCFramework); CryptoKit — (PRF sessions); WebAuthnFlow — (optional orchestration).</p>
 <p>1. webauthn-client-compose → webauthn-client-core.</p>
 <p>2. webauthn-client-compose → webauthn-client-flow.</p>
 <p>3. webauthn-client-compose → webauthn-client-platform (androidMain and iosMain).</p>
@@ -154,11 +154,12 @@ public `PasskeyClientProtocol` for dependency injection. Generated Kotlin types 
 <p>24. webauthn-client-swift-bridge (internal XCFramework) → webauthn-client-json-core.</p>
 <p>25. webauthn-client-swift-bridge (internal XCFramework) → webauthn-json-kotlinx.</p>
 <p>26. webauthn-client-swift-bridge (internal XCFramework) → webauthn-runtime-core.</p>
+<p>27. WebAuthnFlow (optional orchestration) → WebAuthn Swift package.</p>
 </details>
 <!-- /diagram -->
 
 The first three panels show direct project dependencies among the published Kotlin client
-modules. The last panel adds the Swift facade, internal XCFramework and the CryptoKit dependency
+modules. The last panel adds the optional Swift flow, facade, internal XCFramework and the CryptoKit dependency
 used by local PRF sessions. Other external libraries and sample applications are omitted.
 Platform adapters remain separate from shared typed behavior, and optional features remain outside
 the core path. Target-labelled edges represent source-set-specific project dependencies.
@@ -169,6 +170,10 @@ READMEs. For runnable adoption paths, see the sample documentation.
 The internal `client:webauthn-client-swift-bridge` module adapts client-platform and the explicit
 JSON codec into a static XCFramework. Its primitive bridge contracts remain separate from the
 published Kotlin modules and are validated on iOS simulator and device architecture builds.
+
+Apps can add [`WebAuthnFlow`](../swift/FLOW.md) for registration and authentication. The flow
+passes opaque state from start to finish and rejects overlapping ceremonies on the same instance.
+The application controls transport, backend verification and session state.
 
 Native iOS clients import `WebAuthn`. The Swift facade resolves the presentation window,
 preserves cancellation and maps bridge failures. The optional PRF session uses CryptoKit locally.
@@ -214,6 +219,7 @@ are optional adapters around the core and cryptographic boundaries.
 | `platform:bom` | Aligns versions across the published WebAuthn artifacts as `webauthn-bom`. |
 | `platform:constraints` | Internal dependency constraints used by the build. It is not published. |
 | `WebAuthn` Swift package | Swift source facade plus a checksum-pinned static XCFramework on qualifying release tags. |
+| `WebAuthnFlow` Swift product | Optional source-only orchestration over `WebAuthn`. |
 | `webauthn-client-swift-bridge` | Internal Kotlin/Native distribution module. Swift consumers must not import it directly. |
 | `sample:*` | Runnable backend, client, Android, native Swift, iOS, Compose, and CLI examples. Samples are not published runtime libraries. |
 | `documentation:*` | Documentation example and verification tooling. These projects are not part of the published SDK surface. |

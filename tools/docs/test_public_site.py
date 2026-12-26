@@ -175,6 +175,16 @@ class PublicSiteTest(unittest.TestCase):
                     ),
                 )
 
+    def test_release_candidate_requires_flow_sources_in_the_same_tag(self) -> None:
+        with mock.patch.object(public_site.subprocess, "run", side_effect=[
+            None, public_site.subprocess.CalledProcessError(1, "git"),
+        ]) as commands:
+            self.assertIsNone(public_site.tagged_swift_manifest("v1.2.3"))
+            self.assertEqual(
+                commands.call_args.args[0][-1],
+                "refs/tags/v1.2.3:swift/Sources/WebAuthnFlow/PasskeyFlow.swift",
+            )
+
     def test_latest_swift_release_requires_published_remote_assets(self) -> None:
         tags = "v1.3.0-rc1\nv1.3\nv1.02.3\nv1.2.4\nv1.2.3"
         manifest = self.swift_manifest()

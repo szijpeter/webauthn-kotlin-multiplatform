@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 import WebAuthn
+import WebAuthnFlow
 
 @MainActor
 final class DemoViewModel: ObservableObject {
@@ -18,6 +19,7 @@ final class DemoViewModel: ObservableObject {
 
     private let passkeys: any PasskeyServing
     private let backend: any PasskeyBackend
+    private let passkeyFlow: PasskeyFlow
     private let saltStore: PrfSaltStore
     private var prfSession: (any DemoCryptoSession)?
     private var ciphertext: DemoPrfCiphertext?
@@ -39,6 +41,7 @@ final class DemoViewModel: ObservableObject {
         self.config = config
         self.passkeys = passkeys
         self.backend = backend
+        self.passkeyFlow = PasskeyFlow(client: passkeys)
         self.logs = logs
         self.saltStore = saltStore
 
@@ -48,54 +51,53 @@ final class DemoViewModel: ObservableObject {
     }
 
     func register() async {
-        await runCeremony(
-            .register,
-            start: { try await backend.startRegistration(config: config) },
-            prompt: passkeys.createCredential,
-            finish: backend.finishRegistration
-        )
+        await runCeremony(.register)
     }
 
     func signIn() async {
-        await runCeremony(
-            .signIn,
-            start: { try await backend.startAuthentication(config: config, prfSalt: nil) },
-            prompt: passkeys.getAssertion,
-            finish: backend.finishAuthentication
-        )
+        await runCeremony(.signIn)
     }
 
-    private func runCeremony(
-        _ action: DemoAction,
-        start: () async throws -> Data,
-        prompt: (Data) async throws -> Data,
-        finish: (Data) async throws -> FinishOutcome
-    ) async {
+    private func runCeremony(_ action: DemoAction) async {
         guard ceremonyActionsEnabled, route == .authentication, !Task.isCancelled else { return }
         let id = UUID()
         activeCeremony = id
-        transition(action, to: .starting)
         defer {
             if activeCeremony == id { activeCeremony = nil }
         }
+        func transitionIfActive(_ phase: PasskeyPhase) throws {
+            guard activeCeremony == id else { throw CancellationError() }
+            transition(action, to: CeremonyPhase(phase))
+        }
+
         do {
-            let options = try await start()
+            let result: CeremonyResult<FinishOutcome>
+            switch action {
+            case .register:
+                result = try await passkeyFlow.register(
+                    config,
+                    backend: RegistrationFlowBackend(backend: backend),
+                    onPhaseChanged: transitionIfActive
+                )
+            case .signIn:
+                result = try await passkeyFlow.signIn(
+                    config,
+                    backend: AuthenticationFlowBackend(backend: backend),
+                    onPhaseChanged: transitionIfActive
+                )
+            }
             guard activeCeremony == id else { return }
             try Task.checkCancellation()
-            transition(action, to: .platformPrompt)
-            let response = try await prompt(options)
-            guard activeCeremony == id else { return }
-            try Task.checkCancellation()
-            transition(action, to: .finishing)
-            let outcome = try await finish(response)
-            guard activeCeremony == id else { return }
-            try Task.checkCancellation()
-            switch outcome {
-            case .verified:
+            switch result {
+            case .success(.verified):
                 succeed(action)
                 if action == .signIn { route = .main }
-            case .rejected:
+            case .success(.rejected):
                 fail(action, DemoFailure(kind: .rejected, message: "The backend rejected the credential response."))
+            case let .failure(failure):
+                fail(action, .flow(failure))
+            @unknown default:
+                fail(action, .unknownFlowResult())
             }
         } catch {
             guard activeCeremony == id else { return }

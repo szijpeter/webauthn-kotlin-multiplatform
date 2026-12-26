@@ -44,6 +44,7 @@ FORBIDDEN_SOURCE_PREFIXES = (
 )
 REPOSITORY_PAGES = {
     "swift/README.md": "mobile/swift.md",
+    "swift/FLOW.md": "mobile/swift-flow.md",
     "sample/compose-passkey/README.md": "guides/samples/compose-passkey.md",
     "sample/compose-passkey-ios/README.md": "guides/samples/compose-passkey-ios.md",
     "sample/swift-passkey/README.md": "guides/samples/swift-passkey.md",
@@ -186,10 +187,11 @@ def github_release_has_swift_assets(
 def tagged_swift_manifest(tag: str) -> bytes | None:
     ref = f"refs/tags/{tag}"
     try:
-        subprocess.run(
-            ["git", "cat-file", "-e", f"{ref}:swift/Sources/WebAuthn/PasskeyClient.swift"],
-            cwd=ROOT, stderr=subprocess.DEVNULL, check=True,
-        )
+        for source in ("WebAuthn/PasskeyClient.swift", "WebAuthnFlow/PasskeyFlow.swift"):
+            subprocess.run(
+                ["git", "cat-file", "-e", f"{ref}:swift/Sources/{source}"],
+                cwd=ROOT, stderr=subprocess.DEVNULL, check=True,
+            )
         return subprocess.check_output(
             ["git", "show", f"{ref}:Package.swift"], cwd=ROOT, stderr=subprocess.DEVNULL,
         )

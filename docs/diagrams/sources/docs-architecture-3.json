@@ -19,7 +19,8 @@
     {"id": "MODEL", "label": "webauthn-model", "shape": "rect", "parent": null, "container": false},
     {"id": "SWIFT", "label": "WebAuthn Swift package", "shape": "rect", "parent": null, "container": false},
     {"id": "SWIFT_BRIDGE", "label": "webauthn-client-swift-bridge\n(internal XCFramework)", "shape": "rect", "parent": null, "container": false},
-    {"id": "CRYPTOKIT", "label": "CryptoKit\n(PRF sessions)", "shape": "rect", "parent": null, "container": false}
+    {"id": "CRYPTOKIT", "label": "CryptoKit\n(PRF sessions)", "shape": "rect", "parent": null, "container": false},
+    {"id": "SWIFT_FLOW", "label": "WebAuthnFlow\n(optional orchestration)", "shape": "rect", "parent": null, "container": false}
   ],
   "edges": [
     {"id": "e1", "source": "COMPOSE", "target": "CLIENT_CORE", "label": "", "style": "solid", "bidirectional": false, "undirected": false},
@@ -47,13 +48,14 @@
     {"id": "e23", "source": "SWIFT_BRIDGE", "target": "PLATFORM", "label": "", "style": "solid", "bidirectional": false, "undirected": false},
     {"id": "e24", "source": "SWIFT_BRIDGE", "target": "JSON", "label": "", "style": "solid", "bidirectional": false, "undirected": false},
     {"id": "e25", "source": "SWIFT_BRIDGE", "target": "JSON_KOTLINX", "label": "", "style": "solid", "bidirectional": false, "undirected": false},
-    {"id": "e26", "source": "SWIFT_BRIDGE", "target": "RUNTIME", "label": "", "style": "solid", "bidirectional": false, "undirected": false}
+    {"id": "e26", "source": "SWIFT_BRIDGE", "target": "RUNTIME", "label": "", "style": "solid", "bidirectional": false, "undirected": false},
+    {"id": "e27", "source": "SWIFT_FLOW", "target": "SWIFT", "label": "", "style": "solid", "bidirectional": false, "undirected": false}
   ],
   "notes": [],
   "panels": [
     {"title": "UI and platform bridges", "edges": ["e1", "e2", "e3", "e4", "e8", "e9"]},
     {"title": "Composition, codecs and optional PRF", "edges": ["e5", "e6", "e7", "e10", "e11", "e12", "e13", "e20"]},
     {"title": "Transport and shared operations", "edges": ["e14", "e15", "e16", "e17", "e18", "e19"]},
-    {"title": "Native Swift package and internal bridge", "edges": ["e21", "e22", "e23", "e24", "e25", "e26"]}
+    {"title": "Native Swift package and internal bridge", "edges": ["e21", "e22", "e23", "e24", "e25", "e26", "e27"]}
   ]
 }

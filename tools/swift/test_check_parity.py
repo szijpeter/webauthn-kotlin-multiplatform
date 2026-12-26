@@ -21,17 +21,22 @@ SPEC.loader.exec_module(CHECKER)
 class ParityCheckerTest(unittest.TestCase):
     def test_release_interface_rejects_drift_and_generated_imports(self) -> None:
         root = CHECKER_PATH.parents[2]
-        baseline = (root / "swift/api/WebAuthn.swiftinterface").read_text()
         with tempfile.TemporaryDirectory() as directory:
-            module = Path(directory) / "Build/Products/Release-iphonesimulator/WebAuthn.swiftmodule"
-            module.mkdir(parents=True)
-            interface = module / "arm64-apple-ios-simulator.swiftinterface"
             command = [str(CHECKER_PATH.with_name("check-api.sh")), directory]
-            interface.write_text(baseline.replace("Swift.String", "Swift::String"))
+            interfaces = {}
+            for name in ("WebAuthn", "WebAuthnFlow"):
+                baseline = (root / f"swift/api/{name}.swiftinterface").read_text()
+                module = Path(directory) / f"Build/Products/Release-iphonesimulator/{name}.swiftmodule"
+                module.mkdir(parents=True)
+                interface = module / "arm64-apple-ios-simulator.swiftinterface"
+                interface.write_text(baseline.replace("Swift.", "Swift::"))
+                interfaces[interface] = baseline
             subprocess.run(command, check=True, capture_output=True)
-            for drift in [baseline.replace("getAssertion(", "other("), "import WebAuthnBridge\n" + baseline]:
-                interface.write_text(drift)
-                self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
+            for interface, baseline in interfaces.items():
+                for drift in [baseline.replace("func ", "func changed_", 1), "import WebAuthnBridge\n" + baseline]:
+                    interface.write_text(drift)
+                    self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
+                interface.write_text(baseline)
 
     def test_kotlin_signature_includes_parameters_defaults_and_result(self) -> None:
         block = """
