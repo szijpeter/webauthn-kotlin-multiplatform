@@ -26,8 +26,15 @@ fi
 "$repo_root/tools/swift/check-xcframework.sh"
 "$repo_root/tools/swift/check-xcodegen.sh"
 python3 "$repo_root/tools/swift/test_check_parity.py"
+python3 "$repo_root/tools/swift/test_reconcile_release.py"
 "$repo_root/tools/swift/check-parity.py"
 (cd "$repo_root" && swift package dump-package >/dev/null)
+if [[ "${WEBAUTHN_SWIFT_CHECK_API_BASELINE:-true}" == "true" ]]; then
+  version="$(sed -n 's/^VERSION_NAME=//p' "$repo_root/gradle.properties")"
+  version="${version%-SNAPSHOT}"
+  "$repo_root/tools/swift/prepare-release.sh" "$version" "$temporary/release"
+  "$repo_root/tools/swift/check-release-consumer.sh" "$version" "$temporary/release"
+fi
 
 simulator_id="${WEBAUTHN_SWIFT_SIMULATOR_ID:-$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
