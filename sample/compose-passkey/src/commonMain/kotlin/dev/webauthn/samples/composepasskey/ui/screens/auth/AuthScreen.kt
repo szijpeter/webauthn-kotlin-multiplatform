@@ -26,7 +26,7 @@ internal fun AuthScreen(
         AdaptivePanels(
             primary = {
                 Intro(
-                    "Passkey authentication",
+                    "Use a passkey",
                     "Register a passkey or sign in with an existing account.",
                 )
                 StatusCard(status)

@@ -76,3 +76,9 @@ Review any changes to the client inventory, Swift mappings and deferral deadline
 Before merging Swift changes, check the Xcode build recorded by CI, both public interfaces, parity,
 the development and release manifests, and both consumer builds. Verify metadata, privacy declarations
 and licenses for each arm64 slice. Physical-device qualification remains a separate release requirement.
+
+Sample UI changes also require executed Android, Compose iOS, and native SwiftUI smoke checks.
+Confirm the recorder rejects incomplete or duplicate results and omits raw Android reports.
+Review retained failure screenshots and test outcomes for fixture-only content and seven-day
+retention. Capture failures must not replace the original test status. UI fixtures do not establish
+physical-provider behavior or release device qualification.

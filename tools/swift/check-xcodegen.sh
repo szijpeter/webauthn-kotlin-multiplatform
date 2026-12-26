@@ -71,7 +71,7 @@ cp "$repo_root/Package.swift" "$generated_repo/Package.swift"
 cp "$sample_root/project.yml" "$generated_root/project.yml"
 cp -R "$sample_root/WebAuthnSwiftDemo" "$generated_root/WebAuthnSwiftDemo"
 cp -R "$sample_root/WebAuthnSwiftDemoTests" "$generated_root/WebAuthnSwiftDemoTests"
-cp -R "$sample_root/WebAuthnSwiftDemoUITests" "$generated_root/WebAuthnSwiftDemoUITests"
+cp -R "$repo_root/sample/mobile-ui-tests" "$generated_repo/sample/mobile-ui-tests"
 cp -R "$repo_root/swift/Tests/WebAuthnTests" "$generated_repo/swift/Tests/WebAuthnTests"
 cp -R "$repo_root/swift/Tests/WebAuthnFlowTests" "$generated_repo/swift/Tests/WebAuthnFlowTests"
 xcodegen generate --spec "$generated_root/project.yml" --project "$generated_root" --quiet
@@ -95,4 +95,13 @@ do
   fi
 done
 
-echo "Committed Xcode project matches project.yml with XcodeGen $expected_version."
+compose=sample/compose-passkey-ios
+mkdir -p "$generated_repo/$compose"
+cp "$repo_root/$compose/project.yml" "$generated_repo/$compose/"
+cp -R "$repo_root/$compose/ComposePasskeyIos" "$generated_repo/$compose/"
+xcodegen generate --spec "$generated_repo/$compose/project.yml" --project "$generated_repo/$compose" --quiet
+for file in project.pbxproj project.xcworkspace/contents.xcworkspacedata xcshareddata/xcschemes/ComposePasskeyIos.xcscheme; do
+  diff -u "$repo_root/$compose/ComposePasskeyIos.xcodeproj/$file" "$generated_repo/$compose/ComposePasskeyIos.xcodeproj/$file"
+done
+
+echo "Both iOS projects match project.yml with XcodeGen $expected_version."
