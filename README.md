@@ -31,7 +31,7 @@ This repo focuses on those needs:
 
 - A JVM/Ktor WebAuthn backend using typed ceremony services. The sample includes an opt-in
   [registration compatibility check](sample/backend-ktor/README.md#fido-server-registration-compatibility-canary).
-- Android and iOS passkey clients with shared Kotlin orchestration.
+- Android and iOS passkey clients with shared Kotlin orchestration or the [native Swift facade](swift/README.md).
 - A [saved-password upgrade](sample/compose-passkey/README.md#sign-in-with-saved-password) on Android and iOS 18+, with a server-authorized conditional registration.
 - [Android restore keys](sample/compose-passkey/README.md#android-restore-credentials-showcase) scoped to the account verified at sign-in.
 - [Account name updates](sample/compose-passkey/README.md#credential-signal-showcase) through Android Credential Manager and the iOS demo's Swift bridge.
@@ -119,6 +119,7 @@ reference integration and focused core, client, and server dependency views.
 
 - `core/` contains reusable protocol, validation, runtime, serialization, and crypto contracts.
 - `client/` contains typed platform operations, generic ceremony flow, platform bridges, Compose helpers, and client transport.
+- `swift/` contains the native Swift package facade, compatibility baseline, and parity contract.
 - `server/` contains JVM server services, Ktor/store adapters, JVM crypto, and optional trust metadata.
 - `sample/` contains runnable samples and demo entry points; these modules are not published.
 - `docs/site/` contains the authored public documentation and site-specific assets; the build stages
@@ -138,6 +139,7 @@ reference integration and focused core, client, and server dependency views.
 - [`webauthn-client-defaults`](./client/webauthn-client-defaults/README.md): recommended platform composition with an explicit Kotlinx codec override seam.
 - [`webauthn-client-compose`](./client/webauthn-client-compose/README.md): Compose integration.
 - [`webauthn-client-prf-crypto`](./client/webauthn-client-prf-crypto/README.md): optional PRF-derived application cryptography.
+- [`WebAuthn` Swift package](./swift/README.md): native Swift passkeys, capabilities, typed errors, and PRF sessions over the shared implementation.
 
 ## How To Read Module Docs
 
@@ -157,6 +159,14 @@ Recommended adoption paths:
 - Add `client-prf-crypto` only when you need PRF-derived application crypto.
 
 ## Install
+
+### Native Swift
+
+For iOS 16+ on arm64 devices and simulators, follow the [native Swift guide](./swift/README.md)
+or try the [SwiftUI sample](./sample/swift-passkey/README.md). The local package needs a built
+XCFramework. Only use tags with a verified Swift manifest and matching release assets.
+
+### Kotlin and JVM
 
 The coordinated release train uses one version for the full published surface. JVM and Android dependency
 configurations can use the BOM; Kotlin Multiplatform common and Native source sets should put that same
@@ -255,6 +265,7 @@ Composition notes:
 - If you only use the shared client abstractions, `commonMain` only needs the common modules.
 - Keep the explicit KMP artifact versions identical; JVM server builds can use the BOM shown below to align them.
 - For a complete source set example, see [`sample/compose-passkey`](./sample/compose-passkey/README.md), [`sample/compose-passkey-android`](./sample/compose-passkey-android/README.md), and [`sample/compose-passkey-ios`](./sample/compose-passkey-ios/README.md).
+- Native Swift applications should use the public [`WebAuthn` facade](./swift/README.md). The generated bridge is internal.
 
 Published to Maven Central (latest version is shown in the Maven Central badge above). Maintainers can still validate publication locally with:
 
@@ -290,6 +301,7 @@ Use:
 - [`webauthn-client-prf-crypto`](./client/webauthn-client-prf-crypto/README.md) for PRF-based key derivation and encryption helpers
 - [`webauthn-client-ktor`](./client/webauthn-client-ktor/README.md) for codec-neutral Ktor backends
 - [`webauthn-client-ktor-kotlinx`](./client/webauthn-client-ktor-kotlinx/README.md) for the default `/webauthn/*` contract
+- [`WebAuthn` Swift package](./swift/README.md) for a native SwiftUI or UIKit host over the shared protocol and platform bridge
 
 ### End-to-end reference app
 
@@ -298,6 +310,7 @@ Start with:
 - [`sample/backend-ktor`](./sample/backend-ktor/README.md)
 - [`sample/compose-passkey`](./sample/compose-passkey/README.md)
 - [`sample/compose-passkey-ios`](./sample/compose-passkey-ios/README.md)
+- [`sample/swift-passkey`](./sample/swift-passkey/README.md)
 - [`sample/passkey-cli`](./sample/passkey-cli/README.md) for a macOS-first experimental native-authenticator CLI POC
 
 Desktop and CLI strategy notes for this repo live in [`docs/DESKTOP_CLI_STRATEGY.md`](./docs/DESKTOP_CLI_STRATEGY.md).
@@ -341,14 +354,6 @@ Current state:
 - Client flows are usable on Android and iOS with generic `PasskeyFlow` orchestration and raw platform responses.
 - iOS external security-key support is still being hardened before it can be documented as fully ready.
 - `kotlinx-serialization` is now on `1.10.0` together with Signum `0.12.0` and indispensable `3.20.0`; captured Android assertion-vector regressions are green on this combined dependency set.
-
-Try the [native SwiftUI demo](sample/swift-passkey/README.md) with the Ktor sample backend.
-For iOS 16 and later, the native [Swift package](Package.swift) exposes `PasskeyClient` and
-`PrfCryptoClient`. Build the [local framework](client/webauthn-client-swift-bridge/README.md)
-before opening the package. See [Swift behavior and checks](swift/API_PARITY.md).
-
-The internal [Swift bridge](client/webauthn-client-swift-bridge/README.md) builds a static
-`WebAuthnBridge.xcframework` for iOS arm64 devices and Apple Silicon simulators. It is not a Maven artifact.
 
 ## Security and Release Hygiene
 

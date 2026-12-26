@@ -1,7 +1,10 @@
 package dev.webauthn.documentation
 
+import java.nio.file.FileVisitResult
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 import kotlin.io.path.absolute
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempFile
@@ -253,19 +256,14 @@ internal class DocumentationVerifier(private val root: Path) {
     private fun validatePublicationIsolation() {
         val documentationRoot = root.resolve("documentation")
         if (Files.exists(documentationRoot)) {
-            val prohibited = Files.walk(documentationRoot).use { paths ->
-                paths
-                    .filter { Files.isRegularFile(it) && it.fileName.toString() == "build.gradle.kts" }
-                    .filter { buildFile ->
-                        val text = Files.readString(buildFile)
-                        "maven-publish" in text ||
-                            "webauthn.published-library" in text ||
-                            "webauthn.published-platform" in text
-                    }
-                    .map { root.relativize(it).invariantSeparatorsPathString }
-                    .sorted()
-                    .toList()
-            }
+            val prohibited = repositoryFiles(documentationRoot) { it.name == "build.gradle.kts" }
+                .filter { buildFile ->
+                    val text = Files.readString(buildFile)
+                    "maven-publish" in text ||
+                        "webauthn.published-library" in text ||
+                        "webauthn.published-platform" in text
+                }
+                .map { root.relativize(it).invariantSeparatorsPathString }
             check(prohibited.isEmpty()) {
                 "Documentation projects must not apply publication plugins: ${prohibited.joinToString()}"
             }
@@ -416,18 +414,28 @@ internal class DocumentationVerifier(private val root: Path) {
     private fun DocumentationBlock.location(): String = "$relativeFile:$openingLine"
 }
 
+// Prune generated trees before visiting their files. Other Gradle tasks can delete them during a scan.
+private fun repositoryFiles(root: Path, include: (Path) -> Boolean): List<Path> {
+    val files = mutableListOf<Path>()
+    Files.walkFileTree(root, object : SimpleFileVisitor<Path>() {
+        override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult =
+            when (root.relativize(dir).fileName.toString()) {
+                ".git", ".gradle", ".gradle-local", "build" -> FileVisitResult.SKIP_SUBTREE
+                else -> FileVisitResult.CONTINUE
+            }
+
+        override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+            if (attrs.isRegularFile && include(file)) files.add(file)
+            return FileVisitResult.CONTINUE
+        }
+    })
+    return files.sorted()
+}
+
 internal class DocumentationScanner(private val root: Path) {
     fun scan(): List<DocumentationBlock> {
-        val candidates = Files.walk(root).use { paths ->
-            paths
-                .filter { Files.isRegularFile(it) }
-                .filter { it.extension == "md" || it.extension == "kt" }
-                .filter { !isExcluded(it) }
-                .sorted()
-                .toList()
-        }
-
-        val blocks = candidates.flatMap(::parseFile)
+        val blocks = repositoryFiles(root) { (it.extension == "md" || it.extension == "kt") && !isExcluded(it) }
+            .flatMap(::parseFile)
         val unmanaged = blocks.filter { it.directive.id == UNMANAGED_ID }
         check(unmanaged.isEmpty()) {
             unmanaged.joinToString(
@@ -612,11 +620,7 @@ internal class DocumentationScanner(private val root: Path) {
 
     private fun isExcluded(path: Path): Boolean {
         val relative = root.relativize(path).invariantSeparatorsPathString
-        if (relative == INVENTORY_PATH) return true
-        if (relative.startsWith("documentation/tooling/src/test/")) return true
-        return relative.split('/').any {
-            it in setOf(".git", ".gradle", ".gradle-local", "build")
-        }
+        return relative == INVENTORY_PATH || relative.startsWith("documentation/tooling/src/test/")
     }
 
     private fun normalize(line: String, kotlin: Boolean): String {

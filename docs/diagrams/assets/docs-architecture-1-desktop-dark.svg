@@ -23,14 +23,14 @@ SOFTWARE.
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="935" viewBox="0 0 960 935" role="img" aria-labelledby="docs-architecture-1-desktop-dark-title docs-architecture-1-desktop-dark-desc" data-diagram="docs-architecture-1">
 <title id="docs-architecture-1-desktop-dark-title">Reference integration</title>
 <desc id="docs-architecture-1-desktop-dark-desc">Application and platform responsibilities, with optional metadata explicitly marked.
-Nodes: End user; Reference passkey application; Client application — webauthn-client-flow over client-core and an Android or iOS bridge; Relying-party backend — webauthn-server-core-jvm plus optional adapters; Credential store; Platform passkey API — Credential Manager or AuthenticationServices; Attestation metadata service — (optional).
-Client application webauthn-client-flow over client-core and an Android or iOS bridge belongs to Reference passkey application.
+Nodes: End user; Reference passkey application; Client application — Kotlin flow or Compose on Android and iOS, or the native Swift facade on iOS; Relying-party backend — webauthn-server-core-jvm plus optional adapters; Credential store; Platform passkey API — Credential Manager or AuthenticationServices; Attestation metadata service — (optional).
+Client application Kotlin flow or Compose on Android and iOS, or the native Swift facade on iOS belongs to Reference passkey application.
 Relying-party backend webauthn-server-core-jvm plus optional adapters belongs to Reference passkey application.
 Credential store belongs to Reference passkey application.
-1. End user → Client application webauthn-client-flow over client-core and an Android or iOS bridge: initiates registration or authentication.
-2. Client application webauthn-client-flow over client-core and an Android or iOS bridge → Relying-party backend webauthn-server-core-jvm plus optional adapters: requests ceremony options and submits credential responses.
-3. Relying-party backend webauthn-server-core-jvm plus optional adapters → Client application webauthn-client-flow over client-core and an Android or iOS bridge: returns ceremony options and verification results.
-4. Client application webauthn-client-flow over client-core and an Android or iOS bridge → Platform passkey API Credential Manager or AuthenticationServices: invokes the passkey ceremony.
+1. End user → Client application Kotlin flow or Compose on Android and iOS, or the native Swift facade on iOS: initiates registration or authentication.
+2. Client application Kotlin flow or Compose on Android and iOS, or the native Swift facade on iOS → Relying-party backend webauthn-server-core-jvm plus optional adapters: requests ceremony options and submits credential responses.
+3. Relying-party backend webauthn-server-core-jvm plus optional adapters → Client application Kotlin flow or Compose on Android and iOS, or the native Swift facade on iOS: returns ceremony options and verification results.
+4. Client application Kotlin flow or Compose on Android and iOS, or the native Swift facade on iOS → Platform passkey API Credential Manager or AuthenticationServices: invokes the passkey ceremony.
 5. Relying-party backend webauthn-server-core-jvm plus optional adapters → Credential store: stores registered credentials.
 6. Relying-party backend webauthn-server-core-jvm plus optional adapters → Attestation metadata service (optional): optionally obtains attestation metadata (dashed).</desc>
 <defs><style>svg{--paper:#1d242d;--ink:#edf1f5;--muted:#b4bfcc;--line:#3c4755;--panel:#28313d;--accent:#82b5e8;--soft:#263f58;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}text{font-kerning:normal}</style>
@@ -67,10 +67,10 @@ Credential store belongs to Reference passkey application.
 <g data-node="CLIENT">
 <rect x="354.85" y="398.24" width="250.30" height="156.69" rx="9" fill="var(--soft)" stroke="var(--accent)" />
 <text x="480.00" y="434.71" font-size="19.71" fill="var(--ink)" font-weight="600" text-anchor="middle" >Client application</text>
-<text x="480.00" y="459.34" font-size="19.71" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-flow</text>
-<text x="480.00" y="483.98" font-size="19.71" fill="var(--ink)" font-weight="600" text-anchor="middle" >over client-core and</text>
-<text x="480.00" y="508.61" font-size="19.71" fill="var(--ink)" font-weight="600" text-anchor="middle" >an Android or iOS</text>
-<text x="480.00" y="533.25" font-size="19.71" fill="var(--ink)" font-weight="600" text-anchor="middle" >bridge</text>
+<text x="480.00" y="459.34" font-size="19.71" fill="var(--ink)" font-weight="600" text-anchor="middle" >Kotlin flow or Compose</text>
+<text x="480.00" y="483.98" font-size="19.71" fill="var(--ink)" font-weight="600" text-anchor="middle" >on Android and iOS, or</text>
+<text x="480.00" y="508.61" font-size="19.71" fill="var(--ink)" font-weight="600" text-anchor="middle" >the native Swift</text>
+<text x="480.00" y="533.25" font-size="19.71" fill="var(--ink)" font-weight="600" text-anchor="middle" >facade on iOS</text>
 </g>
 <g data-node="MDS">
 <rect x="354.85" y="151.88" width="250.30" height="107.41" rx="9" fill="var(--panel)" stroke="var(--line)" />
@@ -107,8 +107,8 @@ Credential store belongs to Reference passkey application.
 <text x="70.00" y="757.81" font-size="17" fill="var(--muted)" font-weight="400" text-anchor="start" >optionally obtains attestation metadata</text>
 <text x="32.00" y="806.81" font-size="17" fill="var(--ink)" font-weight="650" text-anchor="start" >Group membership</text>
 <g data-node="APPLICATION">
-<text x="32.00" y="835.81" font-size="17" fill="var(--muted)" font-weight="400" text-anchor="start" >Reference passkey application: Client application — webauthn-client-flow over client-core</text>
-<text x="32.00" y="858.81" font-size="17" fill="var(--muted)" font-weight="400" text-anchor="start" >and an Android or iOS bridge; Relying-party backend — webauthn-server-core-jvm plus</text>
-<text x="32.00" y="881.81" font-size="17" fill="var(--muted)" font-weight="400" text-anchor="start" >optional adapters; Credential store</text>
+<text x="32.00" y="835.81" font-size="17" fill="var(--muted)" font-weight="400" text-anchor="start" >Reference passkey application: Client application — Kotlin flow or Compose on Android and</text>
+<text x="32.00" y="858.81" font-size="17" fill="var(--muted)" font-weight="400" text-anchor="start" >iOS, or the native Swift facade on iOS; Relying-party backend — webauthn-server-core-jvm</text>
+<text x="32.00" y="881.81" font-size="17" fill="var(--muted)" font-weight="400" text-anchor="start" >plus optional adapters; Credential store</text>
 </g>
 </svg>

@@ -6,6 +6,13 @@ The format is based on Keep a Changelog and this project follows coordinated pre
 
 ## Unreleased
 
+### Added
+
+- Native `WebAuthn` Swift package for iOS registration, authentication, capability reporting, typed errors,
+  and PRF-derived AES-GCM sessions, plus a SwiftUI sample for the default backend contract.
+- Compiler-generated Swift public API compatibility checks and a machine-readable Kotlin/bridge/Swift
+  semantic parity gate covering operations, errors, capabilities, PRF lifecycle, and regression evidence.
+
 ### Changed
 
 - Android and iOS 18+ can request conditional creation after password sign-in. The JVM service now
@@ -17,9 +24,17 @@ The format is based on Keep a Changelog and this project follows coordinated pre
 
 - The Compose client and passkey sample now use Compose Multiplatform 1.13.0. Android apps using the Compose client must compile against SDK 37.1 or later. The sample also uses stable Material 3 1.13.0.
 
+- Coordinated `publish-and-release` runs tag the generated Swift package manifest and attach the
+  static XCFramework and checksum at the same version as the Maven artifact train.
+
 ### Fixed
 
 - The Android platform client now exports AndroidX Credentials, so consumers can compile calls to its public constructors with Kotlin 2.5 and warnings treated as errors.
+
+### Security
+
+- The Swift release process strips build-machine debug metadata, bundles a privacy manifest, checks
+  selected required-reason API symbols and pins the binary checksum in the package manifest.
 
 ## 0.4.0 - 2026-08-23
 

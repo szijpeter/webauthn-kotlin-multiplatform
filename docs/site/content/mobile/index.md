@@ -23,9 +23,16 @@ Start with [Mobile quickstart](quickstart.md), then use [`rememberPasskeyClient`
 
 Construct `defaultPasskeyClient(context)` with an Activity-capable host context, then invoke it from a lifecycle-aware coroutine. Continue with [Android integration](android.md).
 
-### SwiftUI or UIKit host with shared Kotlin
+### Native SwiftUI or UIKit
 
-Expose a small shared facade to Swift, construct the client with a presentation-anchor provider when necessary, and preserve coroutine cancellation. Continue with [iOS integration](ios.md).
+Use the [native Swift package guide](swift.md) to build locally or find a verified install version.
+Create a `PasskeyClient` with a window provider tied to the presenting scene. Continue with
+[iOS platform setup](ios.md).
+
+### Compose Multiplatform on iOS
+
+Keep shared ceremony orchestration in Kotlin and use the committed Compose iOS host when the application is
+already multiplatform. Continue with [Compose Multiplatform](compose.md) and [iOS platform setup](ios.md).
 
 ## What the library does—and does not do
 
