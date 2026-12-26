@@ -119,13 +119,14 @@ must still fail first so the omission cannot happen accidentally.
 ## Local checks
 
 The macOS check runs Kotlin PRF and bridge tests, XCFramework validation, direct semantic and complete
-client-surface parity checks, Swift package validation, Debug tests, a Release library-evolution build, and the
-API baseline comparison:
+client-surface parity checks, Debug tests, a Release library-evolution build and both API comparisons.
+It also checks the development and release manifests and builds separate UIKit and SwiftUI consumers.
 
 <!-- doc-example: id=swift-api-parity-bash-2; owner=markdown; verify=syntax; audience=contributor -->
 ```bash
 tools/swift/ci-check.sh
 ```
 
-Set `WEBAUTHN_SWIFT_SIMULATOR_ID` to select a specific iPhone simulator. CI runs tests with
-Xcode 16.4 and 26.6. The pinned 26.6 job owns the normalized public API baseline comparison.
+Set `WEBAUTHN_SWIFT_SIMULATOR_ID` to select a specific iPhone simulator. CI uses the latest stable
+Xcode installed on the runner for the entire check. Locally you can set `DEVELOPER_DIR` to reproduce
+a specific compiler build. Review any compiler formatting changes before updating the baselines.

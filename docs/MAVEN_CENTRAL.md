@@ -122,9 +122,10 @@ tools/swift/prepare-release.sh "$VERSION" "$OUTPUT_DIRECTORY"
 tools/swift/check-release-consumer.sh "$VERSION" "$OUTPUT_DIRECTORY"
 ```
 
-The local consumer verifies the exact manifest and checksum, then compiles against the prepared ZIP
-from an isolated package with only the binary location changed. The read-only `swift-consumer` job
-resolves the public tag after publication. The local test cannot establish public availability.
+The local check verifies the exact manifest and checksum, then changes only the binary location
+in an isolated package. It builds a UIKit consumer with `WebAuthn` alone and a SwiftUI consumer
+with `WebAuthnFlow` against the prepared ZIP. After publication, the read-only `swift-consumer` job
+repeats both builds against the exact public tag. Each job logs the selected stable Xcode build.
 
 Review the XCFramework archive, checksum, and generated `Package.swift`. The release archive supports arm64
 iOS devices and arm64 simulators; `iosX64` is intentionally absent. The root manifest remains local-path based

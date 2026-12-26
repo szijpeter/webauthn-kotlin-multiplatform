@@ -85,13 +85,15 @@ jobs:
         run: ./gradlew :sample:backend-ktor:communityConformanceE2eTest --stacktrace
 
   documentation:
-    runs-on: macos-26
+    runs-on: xcode-27
     needs: [harness]
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Select latest stable Xcode
+        run: python3 tools/swift/select_xcode.py
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -135,13 +137,15 @@ jobs:
         run: ./gradlew :client:webauthn-client-platform:lintAnalyzeAndroidHostTest :client:webauthn-client-platform:assemble :sample:android-passkey:lintDebug :sample:android-passkey:assemble :sample:compose-passkey-android:lintDebug :sample:compose-passkey-android:assemble :sample:compose-passkey-android:compileDebugAndroidTestKotlin --stacktrace
 
   ios-compile:
-    runs-on: macos-26
+    runs-on: xcode-27
     needs: [harness]
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Select latest stable Xcode
+        run: python3 tools/swift/select_xcode.py
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -153,30 +157,16 @@ jobs:
         run: xcodebuild -project sample/compose-passkey-ios/ComposePasskeyIos.xcodeproj -scheme ComposePasskeyIos -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 
   swift:
-    name: Swift (${{ matrix.xcode }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - xcode: '16.4'
-            runner: macos-15
-            developer-dir: /Applications/Xcode_16.4.app/Contents/Developer
-            check-api-baseline: 'false'
-          - xcode: '26.6'
-            runner: macos-26
-            developer-dir: /Applications/Xcode_26.6.app/Contents/Developer
-            check-api-baseline: 'true'
-    runs-on: ${{ matrix.runner }}
+    name: Swift
+    runs-on: xcode-27
     needs: [harness]
     timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: ${{ matrix.developer-dir }}
-      WEBAUTHN_EXPECTED_XCODE_VERSION: ${{ matrix.xcode }}
-      WEBAUTHN_SWIFT_CHECK_API_BASELINE: ${{ matrix.check-api-baseline }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Select latest stable Xcode
+        run: python3 tools/swift/select_xcode.py
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -190,13 +180,15 @@ jobs:
         run: tools/swift/ci-check.sh
 
   release-preflight:
-    runs-on: macos-latest
+    runs-on: xcode-27
     needs: [harness, api-compatibility]
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Select latest stable Xcode
+        run: python3 tools/swift/select_xcode.py
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

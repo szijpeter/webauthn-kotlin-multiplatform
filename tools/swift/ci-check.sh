@@ -7,16 +7,11 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
 fi
 
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+DEVELOPER_DIR="${DEVELOPER_DIR:-$(python3 "$repo_root/tools/swift/select_xcode.py")}"
+export DEVELOPER_DIR
 temporary="$(mktemp -d "${TMPDIR:-/tmp}/webauthn-swift-ci.XXXXXX")"
 trap 'rm -rf "$temporary"' EXIT
 derived_data="${WEBAUTHN_SWIFT_DERIVED_DATA:-$temporary/DerivedData}"
-if [[ -n "${WEBAUTHN_EXPECTED_XCODE_VERSION:-}" ]]; then
-  actual_xcode_version="$(xcodebuild -version | awk 'NR == 1 { print $2 }')"
-  if [[ "$actual_xcode_version" != "$WEBAUTHN_EXPECTED_XCODE_VERSION" ]]; then
-    echo "Expected Xcode $WEBAUTHN_EXPECTED_XCODE_VERSION, found $actual_xcode_version." >&2
-    exit 1
-  fi
-fi
 
 "$repo_root/gradlew" -p "$repo_root" \
   :client:webauthn-client-prf-crypto:jvmTest \
@@ -27,16 +22,16 @@ fi
 "$repo_root/tools/swift/check-xcodegen.sh"
 python3 "$repo_root/tools/swift/test_check_parity.py"
 python3 "$repo_root/tools/swift/test_check_client_parity.py"
+python3 "$repo_root/tools/swift/test_check_package_layout.py"
+python3 "$repo_root/tools/swift/test_select_xcode.py"
 python3 "$repo_root/tools/swift/test_reconcile_release.py"
 "$repo_root/tools/swift/check-parity.py"
 "$repo_root/tools/swift/check-client-parity.py"
-(cd "$repo_root" && swift package dump-package >/dev/null)
-if [[ "${WEBAUTHN_SWIFT_CHECK_API_BASELINE:-true}" == "true" ]]; then
-  version="$(sed -n 's/^VERSION_NAME=//p' "$repo_root/gradle.properties")"
-  version="${version%-SNAPSHOT}"
-  "$repo_root/tools/swift/prepare-release.sh" "$version" "$temporary/release"
-  "$repo_root/tools/swift/check-release-consumer.sh" "$version" "$temporary/release"
-fi
+"$repo_root/tools/swift/check-package-consumer.sh" --local "$repo_root"
+version="$(sed -n 's/^VERSION_NAME=//p' "$repo_root/gradle.properties")"
+version="${version%-SNAPSHOT}"
+"$repo_root/tools/swift/prepare-release.sh" "$version" "$temporary/release"
+"$repo_root/tools/swift/check-release-consumer.sh" "$version" "$temporary/release"
 
 simulator_id="${WEBAUTHN_SWIFT_SIMULATOR_ID:-$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
@@ -76,10 +71,6 @@ common_arguments=(
     build
 )
 python3 "$repo_root/tools/swift/check_doc_examples.py" "$derived_data"
-if [[ "${WEBAUTHN_SWIFT_CHECK_API_BASELINE:-true}" == "true" ]]; then
-  "$repo_root/tools/swift/check-api.sh" "$derived_data"
-else
-  echo "API comparison is reserved for the pinned baseline toolchain."
-fi
+"$repo_root/tools/swift/check-api.sh" "$derived_data"
 
-echo "Swift bridge, package/sample tests and configuration, Release build, parity, and XcodeGen checks passed."
+echo "Swift bridge, package/sample tests, consumers, Release build, API, parity, and XcodeGen checks passed."

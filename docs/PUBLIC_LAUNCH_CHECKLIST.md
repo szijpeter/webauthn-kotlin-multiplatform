@@ -58,7 +58,7 @@ Use this checklist when moving from private to public operation.
    Check [the dependency dashboard](https://github.com/szijpeter/webauthn-kotlin-multiplatform/issues/33) for failed KmmResult and Signum lookups. Revisit the temporary mirror rule once [Mend's Maven Central proxy](https://github.com/renovatebot/renovate/discussions/48599) is active for this repository.
 3. `SECURITY.md` appears in repository security surfaces.
 4. Maven Central artifacts resolve using the published coordinates and BOM.
-5. The release workflow's clean external iOS consumer resolves the exact version and compiles the `WebAuthn` product after publication.
+5. After publication, verify both consumers resolve the exact released version. UIKit uses only `WebAuthn` and SwiftUI adds `WebAuthnFlow`.
 6. The release tag is exactly one manifest-only commit above the recorded source commit; its `Package.swift` bytes and checksum match the retained workflow artifact and downloaded XCFramework.
 7. The GitHub release contains exactly `WebAuthnBridge.xcframework.zip` and its SHA-256 file, while `main` retains the local-development package manifest.
 8. No secret findings exist in baseline scans; if any are found, rotate credentials immediately and evaluate targeted history rewrite.
@@ -71,6 +71,6 @@ requires separate evidence.
 For native demo qualification, use a dedicated backend and stop it after the [controlled rejection check](../sample/backend-ktor/README.md#controlled-authentication-rejection).
 
 Review any changes to the client inventory, Swift mappings and deferral deadlines.
-Swift changes require the SDK matrix, both public interfaces and parity checks, both arm64 slices and per-slice
-metadata/privacy/license checks before merge. Physical-device qualification remains a separate
-release requirement.
+Before merging Swift changes, check the Xcode build recorded by CI, both public interfaces, parity,
+the development and release manifests, and both consumer builds. Verify metadata, privacy declarations
+and licenses for each arm64 slice. Physical-device qualification remains a separate release requirement.

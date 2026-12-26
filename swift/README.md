@@ -7,7 +7,7 @@ optional PRF-derived crypto session without exposing generated Kotlin types to a
 ## Requirements
 
 - iOS 16 or newer
-- Xcode 16.4 or newer with Swift 6 package support
+- Xcode with Swift 6 package support. CI checks the latest stable version on the runner.
 - arm64 iOS devices or arm64 iOS simulators
 - a correctly signed `webcredentials` Associated Domains entitlement and matching relying-party association
 
@@ -172,6 +172,9 @@ checksum and tags a manifest that pins the binary. `publish-only` publishes Mave
 
 Swift CI type-checks this guide against the Release module, runs unit and UI tests in Swift 6 mode,
 and checks both public interfaces, semantic parity, error mapping, library evolution and archive contents.
+A UIKit consumer builds with only `WebAuthn`. A separate SwiftUI consumer adds `WebAuthnFlow`.
+CI checks the dependency direction and builds both consumers against the development package and
+the prepared release ZIP. The release workflow repeats these builds against the exact public version.
 
 See [Swift API parity](API_PARITY.md) for the maintainer workflow and
 [the native Swift sample](../sample/swift-passkey/README.md) for a runnable end-to-end host.

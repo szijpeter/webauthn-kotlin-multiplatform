@@ -64,6 +64,8 @@ The native Swift demo sends credentials directly to a configured HTTPS backend o
 HTTP endpoint. Its optional [controlled rejection](sample/backend-ktor/README.md#controlled-authentication-rejection)
 runs on a dedicated loopback server and cannot make an invalid assertion pass.
 
-The Swift CI matrix checks the public API, simulator behavior and static XCFramework slices. Packaging
-checks require metadata, privacy declarations, licenses, and notices in every expected slice;
-these checks do not establish physical-device qualification.
+Apple jobs in CI, documentation and publishing select the latest stable Xcode on the runner and
+log the version and build. The Swift job verifies the package dependencies and builds separate UIKit
+and SwiftUI consumers against the local package and the checksum-verified ZIP. Packaging checks require
+metadata, privacy declarations, licenses and notices in every slice. Physical-device qualification
+remains a release requirement.

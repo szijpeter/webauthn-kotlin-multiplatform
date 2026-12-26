@@ -64,13 +64,15 @@ concurrency:
 jobs:
   build:
     name: Build and verify
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Select latest stable Xcode
+        run: python3 tools/swift/select_xcode.py
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

@@ -141,7 +141,18 @@ prompts and certification require separate checks.
 
 ## Swift Bridge Validation
 
-The `swift` CI matrix runs `tools/swift/ci-check.sh` on Xcode 16.4 and 26.6. It runs Kotlin and
-Swift tests, links both framework slices, checks Swift/Kotlin parity and builds the package in
-Release. The [native demo](../../sample/swift-passkey/README.md) adds a pinned XcodeGen check,
-unit tests, a UI launch test and inspection of the built app settings. Xcode 26.6 also verifies the release ZIP, compiles a local Swift consumer and compares the public interface. See [Swift API parity](../../swift/API_PARITY.md).
+Apple jobs in CI, public documentation and publishing use the
+[`xcode-27` runner family](https://github.com/actions/runner-images#available-images).
+GitHub currently maps `macos-latest` to an older image. When the runner family changes, update all
+three workflows and review the actionlint label. No Xcode patch or minor version is pinned.
+
+`tools/swift/select_xcode.py` picks the newest installed stable Xcode, logs its version and build,
+and sets `DEVELOPER_DIR` for the job. It recognizes numeric release aliases, including a final build
+that still has a candidate directory name. Beta and candidate names alone do not qualify. Local Swift
+verification and release scripts respect an explicit `DEVELOPER_DIR`. CI covers one compiler at a time.
+
+The `swift` job runs `tools/swift/ci-check.sh`. It tests Kotlin and Swift, links both framework
+slices, checks parity and compares both public interfaces. It validates the actual release manifest
+and builds separate UIKit and SwiftUI consumers against the checkout and the prepared ZIP.
+The [native demo](../../sample/swift-passkey/README.md) adds a pinned XcodeGen check, unit tests,
+a UI launch test and inspection of the built app settings. See [Swift API parity](../../swift/API_PARITY.md).
