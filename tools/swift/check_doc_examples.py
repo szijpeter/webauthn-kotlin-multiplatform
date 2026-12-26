@@ -8,11 +8,11 @@ import tempfile
 
 root = Path(__file__).resolve().parents[2]
 guide = (root / "swift/README.md").read_text()
-setup, ceremonies, capabilities, prf = re.findall(r"^```swift\n(.*?)^```$", guide, re.M | re.S)
+setup, testing, ceremonies, capabilities, prf = re.findall(r"^```swift\n(.*?)^```$", guide, re.M | re.S)
 products = Path(sys.argv[1]) / "Build/Products/Release-iphonesimulator"
 
 # Only the host scene, server interface and application data come from the fixture.
-source = setup + """
+source = setup + testing + """
 @MainActor protocol Backend {
     func startRegistration() async throws -> Data
     func finishRegistration(responseJSON: Data) async throws
