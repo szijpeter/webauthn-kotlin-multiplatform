@@ -56,6 +56,8 @@ The [registration canary](../sample/backend-ktor/README.md#fido-server-registrat
 must pass in CI. Keep its test routes disabled in ordinary deployments. Formal FIDO certification
 requires separate evidence.
 
+For native demo qualification, use a dedicated backend and stop it after the [controlled rejection check](../sample/backend-ktor/README.md#controlled-authentication-rejection).
+
 Swift changes require the SDK matrix, public interface and parity checks, both arm64 slices and per-slice
 metadata/privacy/license checks before merge. Physical-device qualification remains a separate
 release requirement.

@@ -4,7 +4,7 @@
 This inventory is generated from the inline `doc-example` directives. It records every user-facing fenced
 example, its single source of truth, and its strongest automated or illustrative verification level.
 
-Managed blocks: **115**
+Managed blocks: **117**
 
 | ID | File | Purpose | Language | Audience | Owner | Source of truth | Verification | Exception |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ Managed blocks: **115**
 | readme-kotlin-2 | README.md:216 | Compose your stack | kotlin | consumer | configuration | documentation/consumer-smoke/client/build.gradle.kts.template#consumer-client-kmp-dependencies | consumer-compile |  |
 | readme-kotlin-3 | README.md:241 | Compose your stack | kotlin | consumer | configuration | documentation/consumer-smoke/server/build.gradle.kts.template#consumer-server-dependencies | consumer-compile |  |
 | readme-bash-1 | README.md:262 | Compose your stack | bash | maintainer | markdown | Markdown block | syntax |  |
-| readme-bash-2 | README.md:368 | Maintainer Workflow | bash | maintainer | markdown | Markdown block | syntax |  |
+| readme-bash-2 | README.md:369 | Maintainer Workflow | bash | maintainer | markdown | Markdown block | syntax |  |
 | client-webauthn-client-compose-readme-kotlin-1 | client/webauthn-client-compose/README.md:23 | How to use | kotlin | consumer | illustrative | Markdown illustration | illustrative | Snippet is intentionally abbreviated for the Compose integration guide |
 | client-webauthn-client-compose-readme-kotlin-2 | client/webauthn-client-compose/README.md:47 | How to use | kotlin | consumer | illustrative | Markdown illustration | illustrative | Snippet focuses on ownership and omits host-specific dependency injection |
 | client-webauthn-client-defaults-readme-kotlin-1 | client/webauthn-client-defaults/README.md:26 | Android | kotlin | consumer | source | documentation/examples/src/androidMain/kotlin/dev/webauthn/documentation/examples/DefaultAndroidClientExample.kt#default-android-client | platform-compile |  |
@@ -91,8 +91,8 @@ Managed blocks: **115**
 | docs-wiki-quality-and-release-bash-1 | docs/wiki/quality-and-release.md:12 | Default Quality Gates | bash | contributor | markdown | Markdown block | syntax |  |
 | platform-bom-readme-kotlin-1 | platform/bom/README.md:25 | How to use | kotlin | consumer | configuration | documentation/consumer-smoke/server/build.gradle.kts.template#consumer-server-dependencies | consumer-compile |  |
 | sample-backend-ktor-readme-bash-1 | sample/backend-ktor/README.md:22 | Run | bash | consumer | markdown | Markdown block | syntax |  |
-| sample-backend-ktor-readme-bash-3 | sample/backend-ktor/README.md:111 | FIDO server registration compatibility canary | bash | contributor | markdown | Markdown block | syntax |  |
-| sample-backend-ktor-readme-bash-2 | sample/backend-ktor/README.md:120 | ngrok helper | bash | consumer | markdown | Markdown block | syntax |  |
+| sample-backend-ktor-readme-bash-3 | sample/backend-ktor/README.md:125 | FIDO server registration compatibility canary | bash | contributor | markdown | Markdown block | syntax |  |
+| sample-backend-ktor-readme-bash-2 | sample/backend-ktor/README.md:134 | ngrok helper | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-compose-passkey-ios-readme-bash-1 | sample/compose-passkey-ios/README.md:21 | Quick run on a device with a free Apple account | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-compose-passkey-ios-readme-bash-2 | sample/compose-passkey-ios/README.md:47 | Complete passkey path with Associated Domains | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-compose-passkey-ios-readme-bash-3 | sample/compose-passkey-ios/README.md:116 | Maintaining this project | bash | contributor | markdown | Markdown block | syntax |  |
@@ -115,6 +115,8 @@ Managed blocks: **115**
 | sample-passkey-cli-readme-bash-5 | sample/passkey-cli/README.md:74 | Local Smoke Path (opt-in) | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-passkey-cli-readme-bash-6 | sample/passkey-cli/README.md:81 | Local Smoke Path (opt-in) | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-passkey-cli-readme-bash-7 | sample/passkey-cli/README.md:88 | Local Smoke Path (opt-in) | bash | consumer | markdown | Markdown block | syntax |  |
+| sample-swift-passkey-bash-1 | sample/swift-passkey/README.md:25 | Generate and open | bash | contributor | markdown | Markdown block | syntax |  |
+| sample-swift-passkey-bash-2 | sample/swift-passkey/README.md:91 | Tests | bash | contributor | markdown | Markdown block | syntax |  |
 | server-webauthn-attestation-mds-readme-kotlin-1 | server/webauthn-attestation-mds/README.md:18 | How to use | kotlin | consumer | source | documentation/examples/src/jvmMain/kotlin/dev/webauthn/documentation/examples/MdsExample.kt#mds-trust-source | compile |  |
 | server-webauthn-server-core-jvm-readme-kotlin-1 | server/webauthn-server-core-jvm/README.md:22 | How to use | kotlin | consumer | source | documentation/examples/src/jvmMain/kotlin/dev/webauthn/documentation/examples/ServerCoreExample.kt#server-core-services | compile |  |
 | server-webauthn-server-jvm-crypto-readme-kotlin-1 | server/webauthn-server-jvm-crypto/README.md:19 | How to use | kotlin | consumer | source | documentation/examples/src/jvmMain/kotlin/dev/webauthn/documentation/examples/ServerCryptoExample.kt#server-jvm-crypto | compile |  |

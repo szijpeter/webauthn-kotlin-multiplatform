@@ -142,4 +142,5 @@ prompts and certification require separate checks.
 
 The `swift` CI matrix runs `tools/swift/ci-check.sh` on Xcode 16.4 and 26.6. It runs Kotlin and
 Swift tests, links both framework slices, checks Swift/Kotlin parity and builds the package in
-Release. Xcode 26.6 also compares the public Swift interface. See [Swift API parity](../../swift/API_PARITY.md).
+Release. The [native demo](../../sample/swift-passkey/README.md) adds a pinned XcodeGen check,
+unit tests, a UI launch test and inspection of the built app settings. Xcode 26.6 also compares the public Swift interface. See [Swift API parity](../../swift/API_PARITY.md).
