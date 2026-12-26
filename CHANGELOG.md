@@ -8,6 +8,8 @@ The format is based on Keep a Changelog and this project follows coordinated pre
 
 ### Changed
 
+- Conditional passkey creation adds `PlatformCapability.ConditionalCreate`. When recompiling Kotlin clients, add a branch for this case in exhaustive `when` expressions over `PlatformCapability`.
+
 - The Compose client and passkey sample now use Compose Multiplatform 1.13.0. Android apps using the Compose client must compile against SDK 37.1 or later. The sample also uses stable Material 3 1.13.0.
 
 ### Fixed
