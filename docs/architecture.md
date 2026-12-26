@@ -163,6 +163,10 @@ The internal `client:webauthn-client-swift-bridge` module adapts client-platform
 JSON codec into a static XCFramework. Its primitive bridge contracts remain separate from the
 published Kotlin modules and are validated on iOS simulator and device architecture builds.
 
+Native iOS clients import `WebAuthn`. The Swift facade resolves the presentation window,
+preserves cancellation and maps bridge failures. The optional PRF session uses CryptoKit locally.
+Only the assertion goes to the relying party for verification.
+
 ## JVM server stack
 
 The server core remains framework-agnostic and depends on the neutral protocol

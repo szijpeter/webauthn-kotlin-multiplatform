@@ -140,6 +140,6 @@ prompts and certification require separate checks.
 
 ## Swift Bridge Validation
 
-The `swift-bridge` CI job runs Kotlin/Native simulator tests, assembles the release XCFramework,
-and verifies every expected framework slice with `tools/swift/check-xcframework.sh`. Run these
-checks when changing the bridge or its compiler/SKIE baseline.
+The `swift` CI matrix runs `tools/swift/ci-check.sh` on Xcode 16.4 and 26.6. It runs Kotlin and
+Swift tests, links both framework slices, checks Swift/Kotlin parity and builds the package in
+Release. Xcode 26.6 also compares the public Swift interface. See [Swift API parity](../../swift/API_PARITY.md).

@@ -56,6 +56,6 @@ The [registration canary](../sample/backend-ktor/README.md#fido-server-registrat
 must pass in CI. Keep its test routes disabled in ordinary deployments. Formal FIDO certification
 requires separate evidence.
 
-Swift bridge changes require simulator tests, both arm64 XCFramework slices, and per-slice
+Swift changes require the SDK matrix, public interface and parity checks, both arm64 slices and per-slice
 metadata/privacy/license checks before merge. Physical-device qualification remains a separate
 release requirement.
