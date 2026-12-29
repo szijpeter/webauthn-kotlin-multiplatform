@@ -40,6 +40,7 @@ public final class dev/webauthn/core/AuthenticationValidationOutput {
 
 public final class dev/webauthn/core/CeremonyType : java/lang/Enum {
 	public static final field AUTHENTICATION Ldev/webauthn/core/CeremonyType;
+	public static final field CONDITIONAL_REGISTRATION Ldev/webauthn/core/CeremonyType;
 	public static final field REGISTRATION Ldev/webauthn/core/CeremonyType;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Ldev/webauthn/core/CeremonyType;
@@ -175,6 +176,7 @@ public final class dev/webauthn/core/WebAuthnCoreValidator {
 	public static synthetic fun validateAuthenticatorData$default (Ldev/webauthn/core/WebAuthnCoreValidator;Ldev/webauthn/model/AuthenticatorData;JLdev/webauthn/core/UserVerificationPolicy;ILjava/lang/Object;)Ldev/webauthn/model/ValidationResult;
 	public final fun validateClientData-bfWEliE (Ldev/webauthn/model/CollectedClientData;Ldev/webauthn/core/WebAuthnClientDataType;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;)Ldev/webauthn/model/ValidationResult;
 	public static synthetic fun validateClientData-bfWEliE$default (Ldev/webauthn/core/WebAuthnCoreValidator;Ldev/webauthn/model/CollectedClientData;Ldev/webauthn/core/WebAuthnClientDataType;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;ILjava/lang/Object;)Ldev/webauthn/model/ValidationResult;
+	public final fun validateConditionalRegistration (Ldev/webauthn/core/RegistrationValidationInput;)Ldev/webauthn/model/ValidationResult;
 	public final fun validateRegistration (Ldev/webauthn/core/RegistrationValidationInput;)Ldev/webauthn/model/ValidationResult;
 }
 

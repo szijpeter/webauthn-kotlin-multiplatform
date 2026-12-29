@@ -170,15 +170,14 @@ internal fun defaultCredentialDescriptor(
 }
 
 internal fun storedCredentialFromAttestedData(
-    response: RegistrationResponse,
-    request: RegistrationStartRequest,
+    input: RegistrationValidationInput,
 ): StoredCredential {
-    val attested: AttestedCredentialData = response.attestedCredentialData
+    val attested: AttestedCredentialData = input.response.attestedCredentialData
     return StoredCredential(
         credentialId = attested.credentialId,
-        userId = request.userHandle,
-        rpId = request.rpId,
+        userId = input.options.user.id,
+        rpId = input.options.rp.id,
         publicKeyCose = attested.cosePublicKey,
-        signCount = response.rawAuthenticatorData.signCount,
+        signCount = input.response.rawAuthenticatorData.signCount,
     )
 }

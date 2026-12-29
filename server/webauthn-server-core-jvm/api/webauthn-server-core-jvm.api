@@ -63,6 +63,10 @@ public abstract interface class dev/webauthn/server/ChallengeStore {
 	public abstract fun put (Ldev/webauthn/core/ChallengeSession;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class dev/webauthn/server/ConditionalRegistration {
+	public final fun getOptions ()Ldev/webauthn/model/PublicKeyCredentialCreationOptions;
+}
+
 public abstract interface class dev/webauthn/server/CredentialStore {
 	public abstract fun findById-p0pl7WU (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun findByUserId-g1vyaHY (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -105,7 +109,9 @@ public final class dev/webauthn/server/RegistrationService {
 	public fun <init> (Ldev/webauthn/server/ChallengeStore;Ldev/webauthn/server/CredentialStore;Ldev/webauthn/server/UserAccountStore;Ldev/webauthn/crypto/AttestationVerifier;Ldev/webauthn/crypto/RpIdHasher;Ldev/webauthn/json/CollectedClientDataDecoder;Ldev/webauthn/server/AttestationPolicy;Ljava/util/List;Ldev/webauthn/core/OriginMetadataProvider;Lkotlin/jvm/functions/Function0;)V
 	public synthetic fun <init> (Ldev/webauthn/server/ChallengeStore;Ldev/webauthn/server/CredentialStore;Ldev/webauthn/server/UserAccountStore;Ldev/webauthn/crypto/AttestationVerifier;Ldev/webauthn/crypto/RpIdHasher;Ldev/webauthn/json/CollectedClientDataDecoder;Ldev/webauthn/server/AttestationPolicy;Ljava/util/List;Ldev/webauthn/core/OriginMetadataProvider;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun finish (Ldev/webauthn/server/RegistrationFinishRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun finishConditional (Ldev/webauthn/server/RegistrationFinishRequest;Ldev/webauthn/server/ConditionalRegistration;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun start (Ldev/webauthn/server/RegistrationStartRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun startConditional (Ldev/webauthn/server/RegistrationStartRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class dev/webauthn/server/RegistrationStartRequest {

@@ -20,6 +20,8 @@ import dev.webauthn.model.WebAuthnExtension
 public enum class CeremonyType {
     REGISTRATION,
     AUTHENTICATION,
+    /** One-use registration issued after the RP authenticated the account by another method. */
+    CONDITIONAL_REGISTRATION,
 }
 
 /**
