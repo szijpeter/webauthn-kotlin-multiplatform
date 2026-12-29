@@ -63,7 +63,10 @@ fun ActionsCard(
                     enabled = actionsEnabled && autoCreateAvailable,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(if (autoCreateAvailable) "Auto Create" else "Auto Create (Unavailable)")
+                    Text(if (autoCreateAvailable) "Sign in with saved password" else "Auto Create (Unavailable)")
+                }
+                if (autoCreateAvailable) {
+                    Text("Use a saved demo password. Your provider may add a passkey after sign-in.")
                 }
             }
         }

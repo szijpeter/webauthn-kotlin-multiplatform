@@ -122,11 +122,14 @@ if [[ -z "$ANDROID_SHA256" ]]; then
 fi
 
 echo "Starting ngrok tunnel on port $PORT..."
+tunnel_args=(http "$PORT")
 if [[ -n "$NGROK_DOMAIN" ]]; then
-    ngrok http "$PORT" --domain="$NGROK_DOMAIN" >/dev/null 2>&1 &
-else
-    ngrok http "$PORT" >/dev/null 2>&1 &
+    tunnel_args+=("--domain=$NGROK_DOMAIN")
 fi
+if [[ -n "${WEBAUTHN_DEMO_PASSWORD:-}" ]]; then
+    tunnel_args+=(--inspect=false)
+fi
+env -u WEBAUTHN_DEMO_PASSWORD ngrok "${tunnel_args[@]}" >/dev/null 2>&1 &
 NGROK_PID=$!
 
 NGROK_URL=""
@@ -183,6 +186,7 @@ echo "Rebuild app after this script starts to bake updated values."
 
 (
     cd "$ROOT_DIR"
+    export WEBAUTHN_DEMO_RP_ID="$RP_ID"
     PORT="$PORT" \
     ANDROID_PACKAGE_NAME="$ANDROID_PACKAGE_NAME" \
     ANDROID_SHA256="$ANDROID_SHA256" \

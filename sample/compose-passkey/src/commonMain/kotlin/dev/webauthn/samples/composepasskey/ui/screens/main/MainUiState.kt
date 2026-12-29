@@ -5,6 +5,7 @@ import dev.webauthn.samples.composepasskey.domain.prf.PrfCryptoDemoSessionState
 
 internal data class MainUiState(
     val userName: String = "",
+    val upgradeMessage: String? = null,
     val capabilities: PasskeyCapabilities = PasskeyCapabilities(),
     val busy: Boolean = false,
     val supportsPrf: Boolean = false,

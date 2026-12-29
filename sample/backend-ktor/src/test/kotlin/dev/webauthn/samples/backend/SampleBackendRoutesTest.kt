@@ -9,13 +9,23 @@ import dev.webauthn.server.RegistrationService
 import dev.webauthn.server.crypto.JvmRpIdHasher
 import dev.webauthn.server.crypto.JvmSignatureVerifier
 import dev.webauthn.server.crypto.StrictAttestationVerifier
+import io.ktor.client.request.basicAuth
+import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -38,6 +48,7 @@ class SampleBackendRoutesTest {
             )
         }
 
+        assertEquals(HttpStatusCode.NotFound, client.post("/webauthn/upgrade/start").status)
         val healthPayload = Json.parseToJsonElement(client.get("/health").bodyAsText()).jsonObject
         assertEquals("ok", healthPayload.getValue("status").jsonPrimitive.content)
 
@@ -81,6 +92,39 @@ class SampleBackendRoutesTest {
         assertTrue(cliBrowserPage.contains("Passkey CLI Browser Handoff"))
         assertTrue(cliBrowserPage.contains("navigator.credentials.create"))
         assertTrue(cliBrowserPage.contains("navigator.credentials.get"))
+    }
+
+    @Test
+    fun passwordUpgradeBindsTheConfiguredAccountAndConsumesOnlyTheLatestSession() = testApplication {
+        val secret = UUID.randomUUID().toString()
+        val config = SampleBackendConfig(upgradeUser = "alice", upgradeRpId = "example.test")
+        application { installSampleBackend(registrationService(), authenticationService(), config, secret) }
+
+        suspend fun start(password: String = secret, origin: String = "https://example.test") =
+            client.post("/webauthn/upgrade/start") {
+                basicAuth("alice", password)
+                header("X-WebAuthn-Origin", origin)
+            }
+
+        suspend fun finish(token: String) = client.post("/webauthn/upgrade/finish") {
+            bearerAuth(token)
+            contentType(ContentType.Application.Json)
+            setBody("""{"response":{"id":"AQ","rawId":"AQ","type":"public-key",
+                "response":{"clientDataJSON":"AA","attestationObject":"AA"}}}""")
+        }
+
+        assertEquals(HttpStatusCode.Unauthorized, start(password = "wrong").status)
+        assertEquals(HttpStatusCode.Forbidden, start(origin = "https://other.test").status)
+        val first = start()
+        assertEquals(HttpStatusCode.OK, first.status)
+        assertEquals("no-store", first.headers[HttpHeaders.CacheControl])
+        val options = Json.parseToJsonElement(first.bodyAsText()).jsonObject
+        assertEquals("alice", options.getValue("user").jsonObject.getValue("name").jsonPrimitive.content)
+        assertEquals("example.test", options.getValue("rp").jsonObject.getValue("id").jsonPrimitive.content)
+        val token = checkNotNull(start().headers["X-Upgrade-Session"])
+        assertEquals(HttpStatusCode.Unauthorized, finish(checkNotNull(first.headers["X-Upgrade-Session"])).status)
+        assertEquals(HttpStatusCode.BadRequest, finish(token).status)
+        assertEquals(HttpStatusCode.Unauthorized, finish(token).status)
     }
 
     @Test

@@ -8,7 +8,12 @@ The format is based on Keep a Changelog and this project follows coordinated pre
 
 ### Changed
 
-- Conditional passkey creation adds `PlatformCapability.ConditionalCreate`. When recompiling Kotlin clients, add a branch for this case in exhaustive `when` expressions over `PlatformCapability`.
+- Android and iOS 18+ can request conditional creation after password sign-in. The JVM service now
+  binds this upgrade to an authenticated account and one-use challenge. Add branches for
+  `PlatformCapability.ConditionalCreate` and `CeremonyType.CONDITIONAL_REGISTRATION` in exhaustive
+  Kotlin `when` expressions. Custom challenge stores must preserve the new ceremony type.
+- Android reports no eligible creation option as `PasskeyClientError.NoCredential`. iOS platform
+  registration forwards excluded credential IDs on iOS 17.4 and later.
 
 - The Compose client and passkey sample now use Compose Multiplatform 1.13.0. Android apps using the Compose client must compile against SDK 37.1 or later. The sample also uses stable Material 3 1.13.0.
 

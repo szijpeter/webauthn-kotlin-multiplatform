@@ -13,8 +13,8 @@ import dev.webauthn.client.CeremonyResult
 import dev.webauthn.client.PasskeyCapabilities
 import dev.webauthn.client.PasskeyCapability
 import dev.webauthn.client.PasskeyClient
-import dev.webauthn.client.PasskeyCreateOptions
 import dev.webauthn.client.PasskeyFlow
+import dev.webauthn.client.PasskeyPhase
 import dev.webauthn.client.PlatformCapability
 import dev.webauthn.client.compose.rememberPasskeyFlow
 import dev.webauthn.network.kotlinx.DefaultPasskeyFinishResult
@@ -22,12 +22,15 @@ import dev.webauthn.samples.composepasskey.app.LocalShowDebugLogs
 import dev.webauthn.samples.composepasskey.app.auth.AuthDemoCoordinator
 import dev.webauthn.samples.composepasskey.data.logging.DebugLogStore
 import dev.webauthn.samples.composepasskey.data.network.DemoPasskeyBackend
+import dev.webauthn.samples.composepasskey.data.network.PasswordUpgradeBackend
 import dev.webauthn.samples.composepasskey.data.session.AppSessionStore
 import dev.webauthn.samples.composepasskey.domain.passkey.DemoCeremonyError
 import dev.webauthn.samples.composepasskey.domain.passkey.DemoCeremonyState
 import dev.webauthn.samples.composepasskey.domain.passkey.DemoPasskeyAction
 import dev.webauthn.samples.composepasskey.domain.passkey.PasskeyDemoConfig
 import dev.webauthn.samples.composepasskey.domain.passkey.areCeremonyActionsEnabled
+import dev.webauthn.samples.composepasskey.domain.passkey.rememberPasswordPicker
+import dev.webauthn.samples.composepasskey.domain.passkey.signInAndUpgrade
 import dev.webauthn.samples.composepasskey.domain.passkey.toAuthenticationStartPayload
 import dev.webauthn.samples.composepasskey.domain.passkey.toDemoStatus
 import dev.webauthn.samples.composepasskey.domain.passkey.toRegistrationStartPayload
@@ -42,6 +45,8 @@ internal fun AuthRoute() {
     val sessionStore: AppSessionStore = koinInject()
     val passkeyClient: PasskeyClient = koinInject()
     val backend: DemoPasskeyBackend = koinInject()
+    val upgradeBackend: PasswordUpgradeBackend = koinInject()
+    val pickPassword = rememberPasswordPicker()
     // docs-region compose-sample-auth-route
     val flow = rememberPasskeyFlow(passkeyClient)
     val scope = rememberCoroutineScope()
@@ -79,13 +84,12 @@ internal fun AuthRoute() {
         onAutoCreate = {
             if (canStartConditionalRegistration(actionsEnabled, canRegister, conditionalCreateAvailable)) {
                 coordinator.onAutoCreateClicked()
+                val action = DemoPasskeyAction.PASSWORD_UPGRADE
+                state = DemoCeremonyState.InProgress(action, PasskeyPhase.STARTING)
                 scope.launch {
-                    state = runRegistration(
-                        flow = flow,
-                        backend = backend,
-                        config = config,
-                        createOptions = PasskeyCreateOptions.Conditional,
-                    ) { state = it }
+                    state = signInAndUpgrade(flow, upgradeBackend, pickPassword) {
+                        state = DemoCeremonyState.InProgress(action, it)
+                    }
                 }
             }
         },
@@ -118,7 +122,6 @@ private suspend fun runRegistration(
     flow: PasskeyFlow,
     backend: DemoPasskeyBackend,
     config: PasskeyDemoConfig,
-    createOptions: PasskeyCreateOptions = PasskeyCreateOptions.Default,
     onPhaseChanged: (DemoCeremonyState) -> Unit,
 ): DemoCeremonyState {
     val action = DemoPasskeyAction.REGISTER
@@ -127,7 +130,6 @@ private suspend fun runRegistration(
             val result = flow.register(
                 input = config.toRegistrationStartPayload(),
                 backend = backend.registration,
-                createOptions = createOptions,
                 onPhaseChanged = { onPhaseChanged(DemoCeremonyState.InProgress(action, it)) },
             )
         ) {

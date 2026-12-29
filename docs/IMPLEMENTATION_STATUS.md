@@ -15,6 +15,9 @@ remain subject to the repository's coordinated pre-1.0 compatibility policy.
 
 ## Overall Snapshot
 
+- Android and iOS 18+ clients support conditional creation. The [demo](../sample/compose-passkey/README.md#sign-in-with-saved-password)
+  covers password login, conditional registration and subsequent sign-in. Live upgrade eligibility
+  depends on a saved password, the provider and verified app association.
 - Kotlin 2.4.20: the model JVM API baseline includes compiler-generated no-argument constructors for
   `LargeBlobExtensionInput` and `LargeBlobExtensionOutput`. Both constructors initialize every property
   to `null`, matching the existing Kotlin default arguments.

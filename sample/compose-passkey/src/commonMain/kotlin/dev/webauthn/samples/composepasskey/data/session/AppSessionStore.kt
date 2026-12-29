@@ -8,6 +8,7 @@ internal sealed interface AppSessionState {
 
     data class SignedIn(
         val userName: String,
+        val upgradeMessage: String? = null,
     ) : AppSessionState
 }
 
@@ -15,8 +16,8 @@ internal class AppSessionStore {
     val state: StateFlow<AppSessionState> field =
         MutableStateFlow<AppSessionState>(AppSessionState.SignedOut)
 
-    fun signIn(userName: String) {
-        state.value = AppSessionState.SignedIn(userName = userName)
+    fun signIn(userName: String, upgradeMessage: String? = null) {
+        state.value = AppSessionState.SignedIn(userName, upgradeMessage)
     }
 
     fun signOut() {
