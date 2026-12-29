@@ -15,6 +15,7 @@ A Compose Multiplatform app for a minimal end-to-end passkey flow against `sampl
 8. Explicit `Logs` action in the shared header opening an in-app debug log sheet (wall-clock timestamps, level, source, message).
 9. Structured ceremony + network logs emitted with tag `PasskeyDemo`.
 10. [Android Restore Credentials](#android-restore-credentials-showcase) for the account verified at sign-in.
+11. A [credential signal](#credential-signal-showcase) after verified, explicit registration on supported hosts.
 
 These values are baked into the shared app during build:
 
@@ -144,6 +145,7 @@ The sample emits structured logs with tag `PasskeyDemo` and uses the same entrie
 - `capabilities`: probe start/success/failure
 - `action`: register/auto-create/sign-in taps
 - `prf`: PRF sign-in/session/encrypt/decrypt outcomes
+- `signals`: platform credential-manager signal outcomes
 - `flow`: state transitions (`STARTING`, `PLATFORM_PROMPT`, `FINISHING`, terminal outcomes)
 - `http`: Ktor request/response metadata (method, URL, and status)
 
@@ -167,8 +169,13 @@ The auth screen is intentionally the cleanest API example in the repo:
 ```kotlin
     val flow = rememberPasskeyFlow(passkeyClient)
     val scope = rememberCoroutineScope()
-    val coordinator = remember(config, debugLogs, sessionStore) {
-        AuthDemoCoordinator(config, debugLogs, sessionStore)
+    val coordinator = remember(config, debugLogs, sessionStore, credentialSignalClient) {
+        AuthDemoCoordinator(
+            config = config,
+            debugLogs = debugLogs,
+            sessionStore = sessionStore,
+            credentialSignalClient = credentialSignalClient,
+        )
     }
     var state by remember { mutableStateOf<DemoCeremonyState>(DemoCeremonyState.Idle) }
     val canRegister by coordinator.canRegister.collectAsState()
@@ -178,6 +185,7 @@ The auth screen is intentionally the cleanest API example in the repo:
 Sample-only side effects stay outside the library API surface:
 
 - `AuthDemoCoordinator` logs taps/state transitions.
+- `AuthDemoCoordinator` sends the platform current-user-details signal after verified explicit registration on a supported host.
 - `AppSessionStore` handles local signed-in navigation state.
 
 ## Android Restore Credentials showcase
@@ -200,6 +208,24 @@ The demo app requires API 30+. The card is disabled on iOS and when Android prer
 This signed-in card tests create, retrieve, verify and clear. A real migration requires a device
 transfer or backup restore and verification on the destination before issuing a new session.
 Apple's synchronized passkeys have a different lifecycle. The demo exposes no iOS restore-key API.
+
+## Credential signal showcase
+
+Tap **Register**, then open **Logs**. After Ktor verifies the credential, the demo reports the RP ID,
+user handle and name from that ceremony's server options. A `signals` entry shows whether the
+platform accepted the report. A failed or skipped report leaves registration intact. Acceptance
+does not confirm a change in a password manager.
+
+- Android 15+ uses `AndroidCredentialSignalClient`. The demo checks for enabled Google Play
+  services version 254625000 or newer, as required by its AndroidX Credentials 1.6.0 adapter.
+  The provider may still decline. Android receives both the name and display name.
+- On iOS 26.2+ the [Swift host](../compose-passkey-ios/README.md#ios-credential-signal-bridge)
+  injects `IosCredentialSignalBridge`. Apple's update accepts only the name.
+- Older or unsupported hosts skip the call. So do rejected registrations, password upgrades and
+  discoverable sign-ins. The last can select a different account and return no profile.
+
+The demo has no authoritative passkey inventory or definitive unknown-ID result. It never sends
+either signal. See [when to use each signal](../../client/webauthn-client-platform/README.md#credential-signals).
 
 ## Compose previews
 

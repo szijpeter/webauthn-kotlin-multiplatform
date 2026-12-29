@@ -1,19 +1,25 @@
 package dev.webauthn.samples.composepasskey.app.auth
 
+import dev.webauthn.client.PasskeyResult
+import dev.webauthn.runtime.suspendCatchingNonCancellation
 import dev.webauthn.samples.composepasskey.data.logging.DebugLogStore
 import dev.webauthn.samples.composepasskey.data.session.AppSessionStore
 import dev.webauthn.samples.composepasskey.domain.model.DebugLogLevel
-import dev.webauthn.samples.composepasskey.domain.passkey.PasskeyDemoConfig
 import dev.webauthn.samples.composepasskey.domain.passkey.DemoCeremonyState
-import dev.webauthn.samples.composepasskey.domain.passkey.DemoPasskeyAction
+import dev.webauthn.samples.composepasskey.domain.passkey.PasskeyDemoConfig
 import dev.webauthn.samples.composepasskey.domain.passkey.demoTransitionEvent
+import dev.webauthn.samples.composepasskey.domain.signals.CredentialSignalDemoClient
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withTimeoutOrNull
+
+private const val SIGNAL_TIMEOUT_MS = 5_000L
 
 internal class AuthDemoCoordinator(
     private val config: PasskeyDemoConfig,
     private val debugLogs: DebugLogStore,
     private val sessionStore: AppSessionStore,
+    private val credentialSignalClient: CredentialSignalDemoClient,
 ) {
     val canRegister: StateFlow<Boolean> field = MutableStateFlow<Boolean>(true)
 
@@ -30,8 +36,7 @@ internal class AuthDemoCoordinator(
     fun onRegisterClicked() {
         debugLogs.i(
             source = "action",
-            message = "Register tapped endpoint=${config.endpointBase} " +
-                "rpId=${config.rpId}",
+            message = "Register tapped endpoint=${config.endpointBase} rpId=${config.rpId}",
         )
     }
 
@@ -46,12 +51,11 @@ internal class AuthDemoCoordinator(
     fun onSignInClicked() {
         debugLogs.i(
             source = "action",
-            message = "Sign In tapped endpoint=${config.endpointBase} " +
-                "rpId=${config.rpId}",
+            message = "Sign In tapped endpoint=${config.endpointBase} rpId=${config.rpId}",
         )
     }
 
-    fun onCeremonyStateChanged(current: DemoCeremonyState) {
+    suspend fun onCeremonyStateChanged(current: DemoCeremonyState) {
         demoTransitionEvent(previous = previousState, current = current)?.let { event ->
             when (event.level) {
                 DebugLogLevel.DEBUG -> debugLogs.d(source = "flow", message = event.message)
@@ -61,21 +65,42 @@ internal class AuthDemoCoordinator(
             }
         }
 
-        when {
-            current is DemoCeremonyState.PasswordSignedIn -> {
+        if (previousState == current) return
+        previousState = current
+        when (current) {
+            is DemoCeremonyState.PasswordSignedIn -> {
                 debugLogs.i(source = "upgrade", message = current.outcome.message)
                 sessionStore.signIn(current.userName, current.outcome.message)
             }
 
-            current is DemoCeremonyState.Success && current.action == DemoPasskeyAction.REGISTER -> {
+            is DemoCeremonyState.Registered -> {
                 canRegister.value = false
+                signalCurrentUserDetails(current)
             }
 
-            current is DemoCeremonyState.Success && current.action == DemoPasskeyAction.SIGN_IN -> {
-                sessionStore.signIn("Passkey user")
+            // A discoverable passkey can belong to any account on this RP.
+            DemoCeremonyState.SignedIn -> sessionStore.signIn("Passkey user")
+            else -> Unit
+        }
+    }
+
+    private suspend fun signalCurrentUserDetails(registration: DemoCeremonyState.Registered) {
+        if (!credentialSignalClient.isAvailable) return
+        val result = withTimeoutOrNull(SIGNAL_TIMEOUT_MS) {
+            suspendCatchingNonCancellation {
+                credentialSignalClient.signalCurrentUserDetails(
+                    rpId = registration.rpId,
+                    userId = registration.user.id,
+                    name = registration.user.name,
+                    displayName = registration.user.displayName,
+                )
             }
         }
-
-        previousState = current
+        when {
+            result == null -> debugLogs.w("signals", "Current user details signal timed out")
+            result.getOrNull() is PasskeyResult.Success ->
+                debugLogs.i("signals", "Current user details signal accepted")
+            else -> debugLogs.w("signals", "Current user details signal failed")
+        }
     }
 }

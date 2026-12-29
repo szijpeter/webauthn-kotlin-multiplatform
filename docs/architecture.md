@@ -35,6 +35,10 @@ to the signed-in account. The backend keeps those keys out of passkey inventorie
 restore assertions with separate challenges and storage. Logout ends the local session even if
 the provider is slow to clear the key.
 
+After explicit registration, the demo uses the verified ceremony's RP and profile to send a
+[provider hint](../sample/compose-passkey/README.md#credential-signal-showcase) through Android
+Credential Manager or the iOS host's Swift bridge. Provider feedback never changes server acceptance.
+
 This view shows where the library is used in a typical passkey application. The
 SDK is represented inside the client and backend descriptions rather than as a
 separate runtime system.

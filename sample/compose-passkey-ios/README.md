@@ -9,6 +9,7 @@ Use this sample when you want to run the passkey demo on a connected iPhone from
 - A committed Xcode app project (`ComposePasskeyIos.xcodeproj`).
 - UIKit scene delegate that sets Kotlin `MainViewController()` as the window’s root view controller.
 - Build phase script that runs `:sample:compose-passkey:embedAndSignAppleFrameworkForXcode`.
+- Swift bridge for iOS credential signals using `ASCredentialDataManager` when running on iOS 26.2+.
 
 ## Quick run on a device with a free Apple account
 
@@ -65,6 +66,19 @@ Expected result:
 - `Sign In` completes.
 - Signed-in extension demo screen is shown after successful sign-in.
 - `PasskeyDemo` logs appear in the Xcode console and in the sheet opened by **Logs**.
+- On iOS 26.2+, the app reports the registered user name to AuthenticationServices through the Swift credential-signal bridge.
+
+## iOS credential signal bridge
+
+The shared Kotlin module exports `IosCredentialSignalBridge` because Kotlin/Native does not currently
+expose Swift-only `ASCredentialDataManager` bindings under `platform.AuthenticationServices`.
+`AuthenticationServicesCredentialSignalBridge` implements that protocol in Swift and is passed into
+`MainViewController(...)` by the host app.
+
+After Ktor verifies an explicit registration, the bridge calls `reportPublicKeyCredentialUpdate(...)`
+on iOS 26.2+ with the server's RP ID, user handle and name. Apple has no separate display-name
+parameter. Older releases skip the report. Check **Logs** for the result and inspect the password
+manager separately to confirm a change. A failed report leaves registration successful.
 
 ## Environment variables used by the shared sample
 
