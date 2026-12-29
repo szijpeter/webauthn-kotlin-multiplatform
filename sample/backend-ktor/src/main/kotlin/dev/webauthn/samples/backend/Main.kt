@@ -4,6 +4,7 @@ package dev.webauthn.samples.backend
 
 import dev.webauthn.server.AttestationPolicy
 import dev.webauthn.server.AuthenticationService
+import dev.webauthn.server.CredentialStore
 import dev.webauthn.server.InMemoryChallengeStore
 import dev.webauthn.server.InMemoryCredentialStore
 import dev.webauthn.server.InMemoryUserAccountStore
@@ -66,7 +67,7 @@ public fun main(): Unit {
     // Keep the optional password exchange on loopback. Use an HTTPS tunnel for device tests.
     val host = if (password.isNullOrBlank()) "0.0.0.0" else "127.0.0.1"
     embeddedServer(Netty, host = host, port = config.port) {
-        installSampleBackend(registrationService, authenticationService, config, password)
+        installSampleBackend(registrationService, authenticationService, config, password, credentialStore)
     }.start(wait = true)
 }
 
@@ -75,6 +76,7 @@ public fun Application.installSampleBackend(
     authenticationService: AuthenticationService,
     config: SampleBackendConfig,
     upgradePassword: String? = null,
+    passkeys: CredentialStore? = null,
 ): Unit {
     install(ContentNegotiation) {
         json()
@@ -91,8 +93,10 @@ public fun Application.installSampleBackend(
     }
     installWebAuthnRoutes(registrationService, authenticationService)
     routing {
+        val restore = RestoreSessions(config)
+        if (passkeys != null) restoreRoutes(restore, authenticationService, passkeys)
         if (!upgradePassword.isNullOrBlank()) {
-            passwordUpgradeRoutes(registrationService, config, upgradePassword)
+            passwordUpgradeRoutes(registrationService, config, upgradePassword, restore)
         }
         get("/health") {
             call.respond(HttpStatusPayload(status = "ok"))

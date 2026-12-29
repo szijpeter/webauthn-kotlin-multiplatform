@@ -1,11 +1,21 @@
 package dev.webauthn.samples.backend
 
+import dev.webauthn.model.Base64UrlBytes
+import dev.webauthn.model.CosePublicKey
+import dev.webauthn.model.CredentialId
+import dev.webauthn.model.Origin
+import dev.webauthn.model.RpId
+import dev.webauthn.model.UserHandle
+import dev.webauthn.model.getOrThrow
+import dev.webauthn.serialization.KotlinxWebAuthnJsonCodec
 import dev.webauthn.server.AttestationPolicy
 import dev.webauthn.server.AuthenticationService
+import dev.webauthn.server.AuthenticationStartRequest
 import dev.webauthn.server.InMemoryChallengeStore
 import dev.webauthn.server.InMemoryCredentialStore
 import dev.webauthn.server.InMemoryUserAccountStore
 import dev.webauthn.server.RegistrationService
+import dev.webauthn.server.StoredCredential
 import dev.webauthn.server.crypto.JvmRpIdHasher
 import dev.webauthn.server.crypto.JvmSignatureVerifier
 import dev.webauthn.server.crypto.StrictAttestationVerifier
@@ -21,15 +31,15 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 class SampleBackendRoutesTest {
     @Test
@@ -128,6 +138,44 @@ class SampleBackendRoutesTest {
     }
 
     @Test
+    fun restoreSessionUsesSelectedPasskeyOwnerEvenWhenDemoProfileIsAlice() = testApplication {
+        val config = SampleBackendConfig(androidSha256 = "01".repeat(32), upgradeUser = "alice")
+        val rp = RpId.parseOrThrow(config.upgradeRpId)
+        val origin = checkNotNull(RestoreSessions(config).androidOrigin)
+        val passkeys = InMemoryCredentialStore()
+        val bob = UserHandle.fromBytes("bob".encodeToByteArray())
+        val id = CredentialId.fromBytes(byteArrayOf(1, 2))
+        passkeys.save(StoredCredential(id, bob, rp, CosePublicKey.fromBytes(byteArrayOf(1)), 0))
+        val auth = AuthenticationService(
+            InMemoryChallengeStore(), passkeys, InMemoryUserAccountStore(),
+            signatureVerifier = { _, _, _, _ -> true },
+            rpIdHasher = JvmRpIdHasher(),
+            clientDataDecoder = KotlinxWebAuthnJsonCodec(),
+        )
+        application { installSampleBackend(registrationService(), auth, config, passkeys = passkeys) }
+        val start = auth.start(AuthenticationStartRequest(rp, origin)).getOrThrow()
+        val response = demoAssertion(id, rp, origin, start.challenge.value.encoded())
+        suspend fun login() = client.post("/webauthn/restore/session") {
+            contentType(ContentType.Application.Json)
+            setBody(response)
+        }
+        val path = "/webauthn/restore/registration/start"
+        assertEquals(HttpStatusCode.Unauthorized, client.post(path).status)
+        val token = checkNotNull(login().headers["X-Restore-Session"])
+        assertEquals(HttpStatusCode.Unauthorized, login().status)
+        suspend fun create() = client.post(path) {
+            bearerAuth(token)
+            contentType(ContentType.Application.Json)
+            setBody("""{"userName":"alice","userHandle":"AQID"}""")
+        }
+        val options = KotlinxWebAuthnJsonCodec().decodeCreationOptions(create().bodyAsText()).getOrThrow()
+        assertEquals(bob, options.user.id)
+        assertTrue(options.excludeCredentials.isEmpty())
+        assertEquals(HttpStatusCode.NoContent, client.post("/webauthn/restore/logout") { bearerAuth(token) }.status)
+        assertEquals(HttpStatusCode.Unauthorized, create().status)
+    }
+
+    @Test
     fun sampleBackendConfigDefaultsToAttestationStrictAndSupportsExplicitNone() {
         val defaultConfig = SampleBackendConfig.fromEnvironment(
             mapOf(
@@ -207,7 +255,7 @@ private fun registrationService(): RegistrationService {
         userAccountStore = userStore,
         attestationVerifier = StrictAttestationVerifier(),
         rpIdHasher = JvmRpIdHasher(),
-        clientDataDecoder = dev.webauthn.serialization.KotlinxWebAuthnJsonCodec(),
+        clientDataDecoder = KotlinxWebAuthnJsonCodec(),
         attestationPolicy = AttestationPolicy.None,
     )
 }
@@ -222,6 +270,16 @@ private fun authenticationService(): AuthenticationService {
         userAccountStore = userStore,
         signatureVerifier = JvmSignatureVerifier(),
         rpIdHasher = JvmRpIdHasher(),
-        clientDataDecoder = dev.webauthn.serialization.KotlinxWebAuthnJsonCodec(),
+        clientDataDecoder = KotlinxWebAuthnJsonCodec(),
     )
+}
+
+private fun demoAssertion(id: CredentialId, rp: RpId, origin: Origin, challenge: String): String {
+    val data = """{"type":"webauthn.get","challenge":"$challenge","origin":"${origin.value}"}"""
+    val client = Base64UrlBytes.fromBytes(data.encodeToByteArray()).encoded()
+    val bytes = JvmRpIdHasher().hashRpId(rp.value).bytes() + byteArrayOf(1, 0, 0, 0, 1)
+    val auth = Base64UrlBytes.fromBytes(bytes).encoded()
+    val rawId = id.value.encoded()
+    return """{"response":{"type":"public-key","id":"$rawId","rawId":"$rawId",
+        "response":{"clientDataJSON":"$client","authenticatorData":"$auth","signature":"AQ"}}}"""
 }

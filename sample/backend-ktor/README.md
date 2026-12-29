@@ -59,6 +59,20 @@ This is an in-memory demo. Restarting it clears accounts, challenges and keys. P
 should use their existing authenticated session, password policies, rate limits and durable storage.
 Do not deploy the sample's open registration routes as account management.
 
+## Android restore keys
+
+Set `ANDROID_SHA256` and `WEBAUTHN_DEMO_RP_ID` to match the Android app. The
+[restore card](../compose-passkey/README.md#android-restore-credentials-showcase) uses a ten-minute
+in-memory session issued after password verification or `POST /webauthn/restore/session`.
+The latter verifies the normal passkey assertion and looks up its owner by credential ID.
+Only the configured RP and Android signing origin qualify.
+
+The restore registration and authentication routes under `/webauthn/restore` use a bearer session.
+They take no account input, isolate challenges per login and keep restore keys in a separate store
+per verified account. Only the signed-in test flow is implemented. Clearing the device key leaves
+the server record intact. Logout invalidates the session and server restart clears all demo records.
+Production services need durable storage and explicit revocation and migration policies.
+
 ## ngrok helper
 
 For physical-device flows with associated domains:

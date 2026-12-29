@@ -6,12 +6,14 @@ Manager; its iOS source set uses Authentication Services.
 ## What it provides
 
 - `AndroidPasskeyClient`
+- `AndroidRestoreCredentialClient`
 - `IosPasskeyClient`
 - Android and iOS `PasskeyClient` implementations that return byte-preserving raw registration and authentication responses
 - A platform adapter designed to be orchestrated by `webauthn-client-core`
 - Typed capability reporting via `PasskeyCapabilities.supportOf(...)` and `CapabilitySupport`
 - Conditional passkey creation on Android and iOS 18+ through the shared
   `PasskeyCreateOptions.Conditional` contract
+- Android Restore Credentials create/get/clear operations with raw WebAuthn responses
 
 ## When to use
 
@@ -35,6 +37,50 @@ fun androidPasskeyClient(activity: Activity): PasskeyClient {
 
 Real-world scenario: your shared app logic receives the raw response and sends it to its server trust boundary, while `AndroidPasskeyClient` performs the platform call into Credential Manager.
 
+Use the same explicit codec for Android restore keys at three separate events.
+
+<!-- doc-example: id=client-webauthn-client-platform-readme-kotlin-3; owner=source; verify=platform-compile; audience=consumer; source=documentation/examples/src/androidMain/kotlin/dev/webauthn/documentation/examples/AndroidRestoreCredentialExample.kt#android-restore-client -->
+```kotlin
+import android.app.Activity
+import dev.webauthn.client.PasskeyResult
+import dev.webauthn.client.android.AndroidRestoreCredentialClient
+import dev.webauthn.model.PublicKeyCredentialCreationOptions
+import dev.webauthn.model.PublicKeyCredentialRequestOptions
+import dev.webauthn.model.RawAuthenticationResponse
+import dev.webauthn.model.RawRegistrationResponse
+import dev.webauthn.serialization.KotlinxWebAuthnJsonCodec
+
+/** Handle creation, restored launch and logout as separate events for the signed-in account. */
+class RestoreEvents(activity: Activity) {
+    private val keys = AndroidRestoreCredentialClient(activity.applicationContext, KotlinxWebAuthnJsonCodec())
+
+    // Request options from the authenticated restore endpoint and verify the response there.
+    suspend fun afterSignIn(
+        options: PublicKeyCredentialCreationOptions,
+        cloudBackup: Boolean,
+    ): PasskeyResult<RawRegistrationResponse> = keys.createRestoreCredential(options, cloudBackup)
+
+    // Only a successful server verification of this assertion can establish a new session.
+    suspend fun onRestoredLaunch(
+        options: PublicKeyCredentialRequestOptions,
+    ): PasskeyResult<RawAuthenticationResponse> = keys.getRestoreCredential(options)
+
+    suspend fun onSignOut(): PasskeyResult<Unit> = keys.clearRestoreCredential()
+}
+```
+
+Run these handlers at separate lifecycle events. The server should bind restore registration to
+the authenticated user and a fresh challenge. Omit ordinary passkey exclusions, request discouraged
+user verification and use a discoverable assertion. Verify the signed response before issuing a
+session. Reserve restore IDs for recovery and keep them out of passkey management and provider signals.
+
+On creation, `PasskeyClientError.NoCredential` identifies unavailable encrypted backup. Offer a
+device-transfer-only retry with `isCloudBackupEnabled = false` if your policy allows it.
+Serialize app-wide mutations so cleanup after a malformed creation response cannot delete a newer
+key. At logout, this client clears only the local restore key. End the app session independently,
+clear any active provider session separately and define server-side expiration and revocation.
+See [Android's lifecycle guidance](https://developer.android.com/identity/sign-in/restore-credentials-implementation).
+
 ### iOS
 
 <!-- doc-example: id=client-webauthn-client-platform-readme-kotlin-2; owner=source; verify=platform-compile; audience=consumer; source=documentation/examples/src/iosMain/kotlin/dev/webauthn/documentation/examples/IosClientExample.kt#ios-client -->
@@ -55,8 +101,10 @@ fun iosPasskeyClient(anchorProvider: PasskeyPresentationAnchorProvider): Passkey
 flowchart LR
     UI["Android or iOS UI"] --> CORE["webauthn-client-core raw client"]
     CORE --> ANDROID["AndroidPasskeyClient"]
+    CORE --> RESTORE["AndroidRestoreCredentialClient"]
     CORE --> IOS["IosPasskeyClient"]
     ANDROID --> CM["Credential Manager"]
+    RESTORE --> CM
     IOS --> AS["Authentication Services"]
 ```
 
@@ -77,6 +125,15 @@ flowchart LR
   - `PasskeyCapability.Platform(PlatformCapability.ConditionalCreate)` when conditional creation is supported.
 - Conditional creation is intended for automatic passkey upgrades after a successful non-passkey
   sign-in or sign-up. Keep explicit user-initiated registration on `createCredential(options)`.
+- Restore Credentials are Android-only and system-managed. Keep them separate from user-managed
+  passkeys in product UI, prefer cloud backup unless local-only recovery is intentional, and do not
+  claim device-transfer coverage without exercising Android backup/restore or restored first launch.
+- Restore Credentials require Android 9+, Google Play services core 242200000+ (24.22), and
+  `androidx.credentials` 1.5+ (this repository uses 1.6). The platform supports one restore account
+  per application, so multi-account products must select a single primary or most-recent account.
+- Restore keys can use the same WebAuthn verification path as passkeys, but the application server
+  should record their restore purpose separately from user-managed passkeys so lifecycle and UI
+  policy cannot confuse the two credential types.
 - Android maps conditional creation to Credential Manager's `isConditional` and
   `preferImmediatelyAvailableCredentials` flags. A provider reporting no eligible create option
   returns `PasskeyClientError.NoCredential`. Keep the login and skip the upgrade in that case.

@@ -14,6 +14,7 @@ A Compose Multiplatform app for a minimal end-to-end passkey flow against `sampl
 7. PRF crypto demo flow: caller-owned salt loading or generation, `Sign In + PRF`, session-key derivation, AES-GCM encryption and decryption, and explicit session clearing.
 8. Explicit `Logs` action in the shared header opening an in-app debug log sheet (wall-clock timestamps, level, source, message).
 9. Structured ceremony + network logs emitted with tag `PasskeyDemo`.
+10. [Android Restore Credentials](#android-restore-credentials-showcase) for the account verified at sign-in.
 
 These values are baked into the shared app during build:
 
@@ -178,6 +179,27 @@ Sample-only side effects stay outside the library API surface:
 
 - `AuthDemoCoordinator` logs taps/state transitions.
 - `AppSessionStore` handles local signed-in navigation state.
+
+## Android Restore Credentials showcase
+
+The [Android API](https://developer.android.com/identity/sign-in/restore-credentials-implementation)
+requires Android 9+, Google Play services 242200000+ (24.22) and AndroidX Credentials 1.5+.
+The demo app requires API 30+. The card is disabled on iOS and when Android prerequisites are missing.
+
+1. Set `ANDROID_SHA256` on the sample server to the app's signing fingerprint. Set the same RP ID
+   on the app and server. Use the associated HTTPS host or loopback with `adb reverse`.
+2. Sign in with a passkey or the saved demo password. The [backend](../backend-ktor/README.md#android-restore-keys)
+   derives the account from the verified login. Without a restore session, Create and Test stay disabled.
+3. Choose **Create with backup** for encrypted cloud backup. Enable backup and a secure screen lock.
+   If unavailable, choose **Device transfer only** explicitly. Either action replaces the one
+   system-managed restore key for this app.
+4. **Test restore key** requests a fresh challenge and verifies the assertion for this account.
+   **Clear Restore Key** removes the local key. **Local Logout** ends the app session immediately
+   and queues bounded cleanup. Check Logs for unconfirmed cleanup.
+
+This signed-in card tests create, retrieve, verify and clear. A real migration requires a device
+transfer or backup restore and verification on the destination before issuing a new session.
+Apple's synchronized passkeys have a different lifecycle. The demo exposes no iOS restore-key API.
 
 ## Compose previews
 

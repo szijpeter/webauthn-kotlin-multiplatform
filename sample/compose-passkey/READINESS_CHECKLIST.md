@@ -84,7 +84,21 @@ Suggested crash check:
 adb logcat -d | rg "FATAL EXCEPTION|AndroidRuntime"
 ```
 
-## 4. Debug trace verification
+## 4. Android restore credential manual flow (required when restore card changes)
+
+Use an Android API 30+ demo device with Google Play services 242200000+ (24.22) and AndroidX
+Credentials 1.5+. The API itself supports Android 9+. Match the server's signing hash and RP
+to the app. See the [restore setup](README.md#android-restore-credentials-showcase).
+
+1. Sign in and verify the restore card is enabled only for a server-bound session.
+2. Check **Create with backup** with encrypted backup and screen lock enabled. When unavailable,
+   verify the explanation and explicitly select **Device transfer only**. Verify server acceptance.
+3. **Test restore key** must verify a fresh assertion for this account.
+4. Clear and repeat Test. Expect a missing key. Recreate, then use **Local Logout**. Confirm
+   the app returns to Auth even if cleanup fails. After successful cleanup, sign in and test again.
+5. Check cloud restore and device transfer separately on a destination device before claiming migration.
+
+## 5. Debug trace verification
 
 Run:
 
@@ -105,7 +119,7 @@ For an isolated debugging session, build with
 explicit escape hatch does not redact WebAuthn or PRF material; never use its logs
 as shareable test evidence.
 
-## 5. Optional emulator smoke run
+## 6. Optional emulator smoke run
 
 Run (with emulator/device connected):
 

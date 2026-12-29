@@ -30,6 +30,11 @@ in that session. The client passes `PasskeyCreateOptions.Conditional` to the pla
 Only the server-held challenge type and matching account authorize the conditional
 presence rule. A skipped upgrade leaves password sign-in intact.
 
+The demo binds [Android restore keys](../sample/compose-passkey/README.md#android-restore-credentials-showcase)
+to the signed-in account. The backend keeps those keys out of passkey inventories. It verifies
+restore assertions with separate challenges and storage. Logout ends the local session even if
+the provider is slow to clear the key.
+
 This view shows where the library is used in a typical passkey application. The
 SDK is represented inside the client and backend descriptions rather than as a
 separate runtime system.

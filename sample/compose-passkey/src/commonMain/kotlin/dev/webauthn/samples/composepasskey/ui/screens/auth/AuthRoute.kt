@@ -21,6 +21,7 @@ import dev.webauthn.network.kotlinx.DefaultPasskeyFinishResult
 import dev.webauthn.samples.composepasskey.app.LocalShowDebugLogs
 import dev.webauthn.samples.composepasskey.app.auth.AuthDemoCoordinator
 import dev.webauthn.samples.composepasskey.data.logging.DebugLogStore
+import dev.webauthn.samples.composepasskey.data.network.DemoLoginBackend
 import dev.webauthn.samples.composepasskey.data.network.DemoPasskeyBackend
 import dev.webauthn.samples.composepasskey.data.network.PasswordUpgradeBackend
 import dev.webauthn.samples.composepasskey.data.session.AppSessionStore
@@ -45,6 +46,7 @@ internal fun AuthRoute() {
     val sessionStore: AppSessionStore = koinInject()
     val passkeyClient: PasskeyClient = koinInject()
     val backend: DemoPasskeyBackend = koinInject()
+    val login: DemoLoginBackend = koinInject()
     val upgradeBackend: PasswordUpgradeBackend = koinInject()
     val pickPassword = rememberPasswordPicker()
     // docs-region compose-sample-auth-route
@@ -97,7 +99,7 @@ internal fun AuthRoute() {
             if (actionsEnabled) {
                 coordinator.onSignInClicked()
                 scope.launch {
-                    state = runAuthentication(flow, backend, config) { state = it }
+                    state = runAuthentication(flow, login, config) { state = it }
                 }
             }
         },
@@ -145,13 +147,13 @@ private suspend fun runRegistration(
 @Suppress("TooGenericExceptionCaught")
 private suspend fun runAuthentication(
     flow: PasskeyFlow,
-    backend: DemoPasskeyBackend,
+    backend: DemoLoginBackend,
     config: PasskeyDemoConfig,
     onPhaseChanged: (DemoCeremonyState) -> Unit,
 ): DemoCeremonyState {
     val action = DemoPasskeyAction.SIGN_IN
     return try {
-        when (val result = flow.signIn(config.toAuthenticationStartPayload(), backend.authentication) {
+        when (val result = flow.signIn(config.toAuthenticationStartPayload(), backend) {
             onPhaseChanged(DemoCeremonyState.InProgress(action, it))
         }) {
             is CeremonyResult.Success -> result.value.toState(action)

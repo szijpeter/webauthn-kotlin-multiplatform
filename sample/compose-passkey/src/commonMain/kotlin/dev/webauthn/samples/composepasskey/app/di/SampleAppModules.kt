@@ -3,12 +3,14 @@ package dev.webauthn.samples.composepasskey.app.di
 import dev.webauthn.client.PasskeyClient
 import dev.webauthn.samples.composepasskey.app.navigation.AppRoute
 import dev.webauthn.samples.composepasskey.data.logging.DebugLogStore
+import dev.webauthn.samples.composepasskey.data.network.DemoLoginBackend
 import dev.webauthn.samples.composepasskey.data.network.DemoPasskeyBackend
 import dev.webauthn.samples.composepasskey.data.network.PasswordUpgradeBackend
 import dev.webauthn.samples.composepasskey.data.session.AppSessionStore
 import dev.webauthn.samples.composepasskey.domain.passkey.PasskeyDemoConfig
 import dev.webauthn.samples.composepasskey.domain.prf.InMemoryPrfSaltStore
 import dev.webauthn.samples.composepasskey.domain.prf.PrfSaltStore
+import dev.webauthn.samples.composepasskey.domain.restore.RestoreCredentialDemoClient
 import dev.webauthn.samples.composepasskey.ui.screens.auth.AuthRoute
 import dev.webauthn.samples.composepasskey.ui.screens.main.MainRoute
 import dev.webauthn.samples.composepasskey.ui.screens.main.MainViewModel
@@ -24,6 +26,7 @@ internal fun sampleAppModules(
     config: PasskeyDemoConfig,
     debugLogs: DebugLogStore,
     passkeyClient: PasskeyClient,
+    restoreCredentialClient: RestoreCredentialDemoClient,
     backend: DemoPasskeyBackend,
     httpClient: HttpClient,
 ): List<Module> {
@@ -32,8 +35,10 @@ internal fun sampleAppModules(
             single<PasskeyDemoConfig> { config }
             single<DebugLogStore> { debugLogs }
             single<PasskeyClient> { passkeyClient }
+            single<RestoreCredentialDemoClient> { restoreCredentialClient }
             single<DemoPasskeyBackend> { backend }
-            single { PasswordUpgradeBackend(httpClient, config) }
+            single { DemoLoginBackend(backend, httpClient, config, get(), restoreCredentialClient.isAvailable) }
+            single { PasswordUpgradeBackend(httpClient, config, get<DemoLoginBackend>()::bindRestoreSession) }
             single<AppSessionStore> { AppSessionStore() }
             single<PrfSaltStore> { InMemoryPrfSaltStore() }
 
@@ -44,6 +49,7 @@ internal fun sampleAppModules(
                     sessionStore = get(),
                     saltStore = get(),
                     passkeyClient = get(),
+                    restoreCredentialClient = get(),
                     backend = get(),
                 )
             }

@@ -16,6 +16,8 @@ import dev.webauthn.samples.composepasskey.domain.prf.PrfCryptoDemoController
 import dev.webauthn.samples.composepasskey.domain.prf.PrfCryptoDemoSessionState
 import dev.webauthn.samples.composepasskey.domain.prf.PrfDemoResult
 import dev.webauthn.samples.composepasskey.domain.prf.PrfSaltStore
+import dev.webauthn.samples.composepasskey.domain.restore.RestoreCredentialDemoClient
+import dev.webauthn.samples.composepasskey.domain.restore.RestoreCredentialDemoController
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -27,16 +29,27 @@ internal class MainViewModel(
     private val sessionStore: AppSessionStore,
     private val saltStore: PrfSaltStore,
     passkeyClient: PasskeyClient,
+    restoreCredentialClient: RestoreCredentialDemoClient,
     backend: DemoPasskeyBackend,
 ) : ViewModel() {
     val uiState: StateFlow<MainUiState> field =
-        MutableStateFlow<MainUiState>(MainUiState(userName = config.userName))
+        MutableStateFlow<MainUiState>(MainUiState())
 
     private val prfCapability = PasskeyCapability.Extension(WebAuthnExtension.Prf)
     private val prfDemoController = PrfCryptoDemoController(
         passkeyClient = passkeyClient,
         backend = backend,
         saltStore = saltStore,
+    )
+    val restoreCredentialActions = RestoreCredentialUiActions(
+        debugLogs = debugLogs,
+        controller = RestoreCredentialDemoController(
+            restoreCredentialClient = restoreCredentialClient,
+            backend = sessionStore.restore,
+        ),
+        uiState = uiState,
+        scope = viewModelScope,
+        setBusy = ::setBusy,
     )
 
     init {
@@ -45,6 +58,9 @@ internal class MainViewModel(
             it.copy(
                 sessionState = PrfCryptoDemoSessionState.NoSession,
                 decryptedText = null,
+                restoreCredentialAvailable = restoreCredentialActions.isAvailable,
+                restoreSessionVerified = sessionStore.restore != null,
+                restoreStatusMessage = restoreCredentialActions.initialStatus(),
             )
         }
         loadCapabilities(passkeyClient)
@@ -77,18 +93,11 @@ internal class MainViewModel(
     }
 
     fun onLogoutClicked() {
-        prfDemoController.clearSession().let { clearResult ->
-            if (clearResult is PrfDemoResult.Success) {
-                debugLogs.i(source = "session", message = clearResult.message)
-            }
-        }
+        onClearSessionClicked()
+        restoreCredentialActions.clearForLogout()
         sessionStore.signOut()
         uiState.update {
-            it.copy(
-                decryptedText = null,
-                sessionState = PrfCryptoDemoSessionState.NoSession,
-                statusMessage = "Logged out. Sign in again to re-open PRF demo.",
-            )
+            it.copy(decryptedText = null, sessionState = PrfCryptoDemoSessionState.NoSession, busy = false)
         }
     }
 

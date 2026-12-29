@@ -72,7 +72,7 @@ internal class AuthDemoCoordinator(
             }
 
             current is DemoCeremonyState.Success && current.action == DemoPasskeyAction.SIGN_IN -> {
-                sessionStore.signIn(config.userName)
+                sessionStore.signIn("Passkey user")
             }
         }
 

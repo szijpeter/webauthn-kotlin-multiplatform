@@ -9,6 +9,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.http.HttpHeaders
+import io.ktor.http.encodedPath
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
@@ -27,7 +28,9 @@ actual fun rememberPlatformHttpClient(onLogLine: (String) -> Unit): HttpClient {
             }
             install(Logging) {
                 // The upgrade exchange contains password and session authorization headers.
-                filter { it.headers[HttpHeaders.Authorization] == null }
+                filter {
+                    it.headers[HttpHeaders.Authorization] == null && !it.url.encodedPath.endsWith("/restore/session")
+                }
                 level = httpLogLevel(PasskeyDemoBuildConfig.UNSAFE_HTTP_BODY_LOGGING)
                 logger = object : Logger {
                     override fun log(message: String) {

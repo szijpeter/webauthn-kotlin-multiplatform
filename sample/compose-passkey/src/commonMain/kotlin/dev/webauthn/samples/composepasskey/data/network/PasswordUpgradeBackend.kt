@@ -15,6 +15,7 @@ import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
@@ -25,15 +26,13 @@ import io.ktor.http.contentType
 internal class PasswordUpgradeBackend(
     private val client: HttpClient,
     private val config: PasskeyDemoConfig,
+    private val onVerified: (HttpResponse) -> Unit = {},
 ) : RegistrationBackend<SavedPassword, String, Boolean> {
     private val base = config.endpointBase.normalizedEndpoint() + "/webauthn/upgrade"
     private val codec = KotlinxKtorPasskeyContractCodec()
 
     override suspend fun start(input: SavedPassword): CeremonyStart<String, PublicKeyCredentialCreationOptions> {
-        val url = Url(base)
-        val local = url.protocol == URLProtocol.HTTP && config.rpId == "localhost" &&
-            (url.host == "localhost" || url.host == "127.0.0.1")
-        require(local || (url.protocol == URLProtocol.HTTPS && url.host == config.rpId))
+        require(config.allowsCredentials())
         require(input.name == config.userName)
         val result = client.post("$base/start") {
             basicAuth(input.name, input.password)
@@ -43,6 +42,7 @@ internal class PasswordUpgradeBackend(
         val token = checkNotNull(result.headers["X-Upgrade-Session"])
         val options = codec.decodeRegistrationStart(result.bodyAsText()).getOrThrow().options
         check(options.rp.id.value == config.rpId && options.user.name == input.name)
+        onVerified(result)
         return CeremonyStart(token, options)
     }
 
@@ -55,4 +55,11 @@ internal class PasswordUpgradeBackend(
         return result.status == HttpStatusCode.OK &&
             codec.decodeRegistrationFinish(result.bodyAsText()) == DefaultPasskeyFinishResult.Verified
     }
+}
+
+internal fun PasskeyDemoConfig.allowsCredentials(): Boolean {
+    val url = Url(endpointBase.normalizedEndpoint())
+    val local = url.protocol == URLProtocol.HTTP && rpId == "localhost" &&
+        (url.host == "localhost" || url.host == "127.0.0.1")
+    return local || (url.protocol == URLProtocol.HTTPS && url.host == rpId)
 }
