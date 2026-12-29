@@ -78,12 +78,14 @@ flowchart LR
 - Conditional creation is intended for automatic passkey upgrades after a successful non-passkey
   sign-in or sign-up. Keep explicit user-initiated registration on `createCredential(options)`.
 - Android maps conditional creation to Credential Manager's `isConditional` and
-  `preferImmediatelyAvailableCredentials` flags. A provider may report that no create option is
-  available; this is a valid conditional outcome, not permission to show an explicit prompt.
+  `preferImmediatelyAvailableCredentials` flags. A provider reporting no eligible create option
+  returns `PasskeyClientError.NoCredential`. Keep the login and skip the upgrade in that case.
   Android reporting this capability as `SUPPORTED` means the bridge can issue that conditional
   request; it is not a runtime probe that every installed credential provider will accept it.
 - iOS maps conditional creation to AuthenticationServices' conditional registration request style
-  on iOS 18+. Cross-platform security-key attachment is rejected for this mediation mode.
+  on iOS 18+. The platform request includes the RP's excluded credential IDs where supported
+  (iOS 17.4+). Conditional requests reject security-key-only attachment. A generic authorization
+  error cannot establish why a provider declined.
 - Keep the backend contract aligned with your chosen client and server implementations.
 - If the platform reports `RP ID cannot be validated`, verify:
   - RP ID and HTTPS origin/domain alignment.

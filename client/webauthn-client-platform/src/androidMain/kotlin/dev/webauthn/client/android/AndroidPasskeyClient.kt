@@ -23,7 +23,6 @@ import dev.webauthn.client.PasskeyCapabilities
 import dev.webauthn.client.PasskeyCapability
 import dev.webauthn.client.PasskeyClient
 import dev.webauthn.client.PasskeyClientError
-import dev.webauthn.client.PasskeyCreateMediation
 import dev.webauthn.client.PasskeyCreateOptions
 import dev.webauthn.client.PasskeyPlatformBridge
 import dev.webauthn.client.PlatformCapability
@@ -115,7 +114,7 @@ internal class AndroidPasskeyPlatformBridge(
     ): RawRegistrationResponse {
         val context = requirePromptContext()
         val credentialManager = credentialManagerFactory(context)
-        val conditionalCreate = createOptions.mediation == PasskeyCreateMediation.CONDITIONAL
+        val conditionalCreate = createOptions == PasskeyCreateOptions.Conditional
         return runTypedCeremony(
             options = options,
             encodeOptions = codec::encodeCreationOptions,
@@ -165,7 +164,7 @@ internal class AndroidPasskeyPlatformBridge(
     override fun mapPlatformError(throwable: Throwable): PasskeyClientError = when (throwable) {
         is CreateCredentialCancellationException,
         is GetCredentialCancellationException -> PasskeyClientError.UserCancelled()
-        is CreateCredentialNoCreateOptionException -> PasskeyClientError.Platform(
+        is CreateCredentialNoCreateOptionException -> PasskeyClientError.NoCredential(
             "No credential creation option is available",
         )
         is NoCredentialException -> PasskeyClientError.NoCredential()

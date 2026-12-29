@@ -11,7 +11,7 @@ public sealed interface PasskeyClientError {
         override val message: String = "The user cancelled the passkey prompt",
     ) : PasskeyClientError
 
-    /** The selected provider had no credential available for the requested assertion. */
+    /** No matching credential or eligible creation option was available from the provider. */
     public data class NoCredential(
         override val message: String = "No passkey credential was available",
     ) : PasskeyClientError

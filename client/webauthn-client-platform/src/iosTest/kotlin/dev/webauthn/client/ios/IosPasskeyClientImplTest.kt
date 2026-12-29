@@ -7,6 +7,8 @@ import dev.webauthn.model.AuthenticationExtensionsClientOutputs
 import dev.webauthn.model.AuthenticationExtensionsPRFValues
 import dev.webauthn.model.Base64UrlBytes
 import dev.webauthn.model.Challenge
+import dev.webauthn.model.CredentialId
+import dev.webauthn.model.PublicKeyCredentialDescriptor
 import dev.webauthn.model.PrfExtensionOutput
 import dev.webauthn.model.PublicKeyCredentialCreationOptions
 import dev.webauthn.model.PublicKeyCredentialParameters
@@ -21,7 +23,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import platform.AuthenticationServices.ASAuthorizationErrorCanceled
 import platform.AuthenticationServices.ASAuthorizationErrorDomain
+import platform.AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialRegistrationRequestProtocol
+import platform.AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialDescriptor
 import platform.Foundation.NSError
+import kotlin.test.assertContentEquals
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -54,6 +59,21 @@ class IosPasskeyClientImplTest {
         challenge = Challenge.fromBytes(ByteArray(32) { 0 }),
         pubKeyCredParams = [PublicKeyCredentialParameters(PublicKeyCredentialType.PUBLIC_KEY, -7)]
     )
+
+    @Test
+    fun conditionalRequestPreservesExcludedCredentialIds() {
+        val bridge = AuthenticationServicesAuthorizationBridge(UIKitPasskeyPresentationAnchorProvider)
+        val id = CredentialId.fromBytes(byteArrayOf(0, 1, -1))
+        val options = mockOptions().copy(
+            excludeCredentials = [PublicKeyCredentialDescriptor(PublicKeyCredentialType.PUBLIC_KEY, id)],
+        )
+        val request = bridge.buildPlatformRegistrationRequest(
+            options,
+            conditionalRegistrationRequestStyleFor(PasskeyCreateOptions.Conditional, 18),
+        ) as ASAuthorizationWebBrowserPlatformPublicKeyCredentialRegistrationRequestProtocol
+        val excluded = request.excludedCredentials!!.single() as ASAuthorizationPlatformPublicKeyCredentialDescriptor
+        assertContentEquals(id.value.bytes(), excluded.credentialID.toByteArray())
+    }
 
     private fun mockRequestOptions() = PublicKeyCredentialRequestOptions(
         challenge = Challenge.fromBytes(ByteArray(32) { 0 }),

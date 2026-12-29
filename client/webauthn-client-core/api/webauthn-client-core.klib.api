@@ -18,15 +18,15 @@ final enum class dev.webauthn.client/CapabilitySupport : kotlin/Enum<dev.webauth
     final fun values(): kotlin/Array<dev.webauthn.client/CapabilitySupport> // dev.webauthn.client/CapabilitySupport.values|values#static(){}[0]
 }
 
-final enum class dev.webauthn.client/PasskeyCreateMediation : kotlin/Enum<dev.webauthn.client/PasskeyCreateMediation> { // dev.webauthn.client/PasskeyCreateMediation|null[0]
-    enum entry CONDITIONAL // dev.webauthn.client/PasskeyCreateMediation.CONDITIONAL|null[0]
-    enum entry DEFAULT // dev.webauthn.client/PasskeyCreateMediation.DEFAULT|null[0]
+final enum class dev.webauthn.client/PasskeyCreateOptions : kotlin/Enum<dev.webauthn.client/PasskeyCreateOptions> { // dev.webauthn.client/PasskeyCreateOptions|null[0]
+    enum entry Conditional // dev.webauthn.client/PasskeyCreateOptions.Conditional|null[0]
+    enum entry Default // dev.webauthn.client/PasskeyCreateOptions.Default|null[0]
 
-    final val entries // dev.webauthn.client/PasskeyCreateMediation.entries|#static{}entries[0]
-        final fun <get-entries>(): kotlin.enums/EnumEntries<dev.webauthn.client/PasskeyCreateMediation> // dev.webauthn.client/PasskeyCreateMediation.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val entries // dev.webauthn.client/PasskeyCreateOptions.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<dev.webauthn.client/PasskeyCreateOptions> // dev.webauthn.client/PasskeyCreateOptions.entries.<get-entries>|<get-entries>#static(){}[0]
 
-    final fun valueOf(kotlin/String): dev.webauthn.client/PasskeyCreateMediation // dev.webauthn.client/PasskeyCreateMediation.valueOf|valueOf#static(kotlin.String){}[0]
-    final fun values(): kotlin/Array<dev.webauthn.client/PasskeyCreateMediation> // dev.webauthn.client/PasskeyCreateMediation.values|values#static(){}[0]
+    final fun valueOf(kotlin/String): dev.webauthn.client/PasskeyCreateOptions // dev.webauthn.client/PasskeyCreateOptions.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<dev.webauthn.client/PasskeyCreateOptions> // dev.webauthn.client/PasskeyCreateOptions.values|values#static(){}[0]
 }
 
 abstract interface dev.webauthn.client/PasskeyClient { // dev.webauthn.client/PasskeyClient|null[0]
@@ -217,24 +217,4 @@ final class dev.webauthn.client/PasskeyCapabilities { // dev.webauthn.client/Pas
     final fun supportOf(dev.webauthn.client/PasskeyCapability): dev.webauthn.client/CapabilitySupport // dev.webauthn.client/PasskeyCapabilities.supportOf|supportOf(dev.webauthn.client.PasskeyCapability){}[0]
     final fun supports(dev.webauthn.client/PasskeyCapability): kotlin/Boolean // dev.webauthn.client/PasskeyCapabilities.supports|supports(dev.webauthn.client.PasskeyCapability){}[0]
     final fun toString(): kotlin/String // dev.webauthn.client/PasskeyCapabilities.toString|toString(){}[0]
-}
-
-final class dev.webauthn.client/PasskeyCreateOptions { // dev.webauthn.client/PasskeyCreateOptions|null[0]
-    constructor <init>(dev.webauthn.client/PasskeyCreateMediation = ...) // dev.webauthn.client/PasskeyCreateOptions.<init>|<init>(dev.webauthn.client.PasskeyCreateMediation){}[0]
-
-    final val mediation // dev.webauthn.client/PasskeyCreateOptions.mediation|{}mediation[0]
-        final fun <get-mediation>(): dev.webauthn.client/PasskeyCreateMediation // dev.webauthn.client/PasskeyCreateOptions.mediation.<get-mediation>|<get-mediation>(){}[0]
-
-    final fun component1(): dev.webauthn.client/PasskeyCreateMediation // dev.webauthn.client/PasskeyCreateOptions.component1|component1(){}[0]
-    final fun copy(dev.webauthn.client/PasskeyCreateMediation = ...): dev.webauthn.client/PasskeyCreateOptions // dev.webauthn.client/PasskeyCreateOptions.copy|copy(dev.webauthn.client.PasskeyCreateMediation){}[0]
-    final fun equals(kotlin/Any?): kotlin/Boolean // dev.webauthn.client/PasskeyCreateOptions.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // dev.webauthn.client/PasskeyCreateOptions.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // dev.webauthn.client/PasskeyCreateOptions.toString|toString(){}[0]
-
-    final object Companion { // dev.webauthn.client/PasskeyCreateOptions.Companion|null[0]
-        final val Conditional // dev.webauthn.client/PasskeyCreateOptions.Companion.Conditional|{}Conditional[0]
-            final fun <get-Conditional>(): dev.webauthn.client/PasskeyCreateOptions // dev.webauthn.client/PasskeyCreateOptions.Companion.Conditional.<get-Conditional>|<get-Conditional>(){}[0]
-        final val Default // dev.webauthn.client/PasskeyCreateOptions.Companion.Default|{}Default[0]
-            final fun <get-Default>(): dev.webauthn.client/PasskeyCreateOptions // dev.webauthn.client/PasskeyCreateOptions.Companion.Default.<get-Default>|<get-Default>(){}[0]
-    }
 }

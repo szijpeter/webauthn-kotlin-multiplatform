@@ -2,7 +2,6 @@
 
 package dev.webauthn.client.ios
 
-import dev.webauthn.client.PasskeyCreateMediation
 import dev.webauthn.client.PasskeyCreateOptions
 import dev.webauthn.model.AttestationConveyancePreference
 import dev.webauthn.model.AuthenticationExtensionsClientOutputs
@@ -16,6 +15,8 @@ import dev.webauthn.model.PublicKeyCredentialRequestOptions
 import dev.webauthn.model.ResidentKeyRequirement
 import dev.webauthn.model.UserVerificationRequirement
 import dev.webauthn.model.ValidationResult
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
@@ -28,21 +29,23 @@ import platform.AuthenticationServices.ASAuthorizationErrorDomain
 import platform.AuthenticationServices.ASAuthorizationErrorUnknown
 import platform.AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialAssertion
 import platform.AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialAssertionRequest
+import platform.AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialDescriptor
 import platform.AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialProvider
 import platform.AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistration
+import platform.AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest
 import platform.AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialRegistrationRequestStyle
 import platform.AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFAssertionInput
 import platform.AuthenticationServices.ASAuthorizationPublicKeyCredentialPRFAssertionInputValues
 import platform.AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialAssertion
 import platform.AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialProvider
 import platform.AuthenticationServices.ASAuthorizationSecurityKeyPublicKeyCredentialRegistration
+import platform.AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialRegistrationRequestProtocol
 import platform.Foundation.NSClassFromString
 import platform.Foundation.NSError
 import platform.Foundation.NSProcessInfo
+import platform.Foundation.NSSelectorFromString
 import platform.UIKit.UIWindow
 import platform.darwin.NSObject
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 private const val MIN_PRF_IOS_VERSION = 18
 private const val MIN_SECURITY_KEY_IOS_VERSION = 15
@@ -145,10 +148,10 @@ internal class AuthenticationServicesAuthorizationBridge(
         return requests
     }
 
-    private fun buildPlatformRegistrationRequest(
+    internal fun buildPlatformRegistrationRequest(
         options: PublicKeyCredentialCreationOptions,
         requestStyle: ASAuthorizationPlatformPublicKeyCredentialRegistrationRequestStyle?,
-    ): Any {
+    ): ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest {
         val provider = ASAuthorizationPlatformPublicKeyCredentialProvider(options.rp.id.value)
         val request = if (requestStyle != null) {
             provider.createCredentialRegistrationRequestWithChallenge(
@@ -163,6 +166,16 @@ internal class AuthenticationServicesAuthorizationBridge(
                 options.user.name,
                 options.user.id.value.bytes().toNSData(),
             )
+        }
+        // Platform exclusions were added in iOS 17.4, including for the iOS 18 conditional style.
+        if (options.excludeCredentials.isNotEmpty() &&
+            request.respondsToSelector(NSSelectorFromString("setExcludedCredentials:"))
+        ) {
+            val exclusions = options.excludeCredentials.map {
+                ASAuthorizationPlatformPublicKeyCredentialDescriptor(it.id.value.bytes().toNSData())
+            }
+            (request as ASAuthorizationWebBrowserPlatformPublicKeyCredentialRegistrationRequestProtocol)
+                .setExcludedCredentials(exclusions)
         }
         request.setUserVerificationPreference(options.userVerification.toPreferenceValue())
         options.attestation?.let { request.setAttestationPreference(it.toPreferenceValue()) }
@@ -393,7 +406,7 @@ internal fun conditionalRegistrationRequestStyleFor(
 }
 
 internal fun isConditionalCreateRequested(createOptions: PasskeyCreateOptions): Boolean {
-    return createOptions.mediation == PasskeyCreateMediation.CONDITIONAL
+    return createOptions == PasskeyCreateOptions.Conditional
 }
 
 internal fun validateConditionalCreateRequest(

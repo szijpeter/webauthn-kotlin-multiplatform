@@ -281,7 +281,7 @@ class DefaultPasskeyClientTest {
 
         val failure = assertIs<PasskeyResult.Failure>(result)
         assertIs<PasskeyClientError.Platform>(failure.error)
-        assertTrue(failure.error.message.contains("CONDITIONAL"))
+        assertTrue(failure.error.message.contains("Conditional"))
     }
 
     @Test

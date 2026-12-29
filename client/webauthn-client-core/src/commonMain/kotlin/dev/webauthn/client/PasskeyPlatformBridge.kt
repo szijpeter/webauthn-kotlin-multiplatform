@@ -21,7 +21,7 @@ public interface PasskeyPlatformBridge {
             return createCredential(options)
         }
         throw UnsupportedOperationException(
-            "Passkey create mediation ${createOptions.mediation} is not supported",
+            "Passkey create mediation $createOptions is not supported",
         )
     }
 

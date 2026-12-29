@@ -98,8 +98,10 @@ flowchart LR
 - A `PasskeyFlow` instance allows one ceremony at a time; concurrent calls are rejected, not queued.
 - `onPhaseChanged` is synchronous and application-owned. Do not perform blocking work in it.
 - Do not decode or reinterpret opaque continuation state inside the flow layer.
-- Conditional creation is a registration mediation hint, not a separate backend contract; the same
-  opaque start state and raw finish response rules apply.
+- `PasskeyCreateOptions.Conditional` uses the same opaque state and raw response contract.
+  The [server](../../server/webauthn-server-core-jvm/README.md#conditional-registration) must bind
+  conditional creation to the signed-in account and challenge. Never infer that permission from
+  a client option or an absent user presence flag.
 - The flow does not own retries, backend exception mapping, navigation, dialogs, or persisted UI state.
 
 ## Status

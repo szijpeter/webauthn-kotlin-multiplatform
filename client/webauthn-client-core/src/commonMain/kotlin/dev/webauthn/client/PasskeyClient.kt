@@ -31,7 +31,7 @@ public interface PasskeyClient {
         }
         return PasskeyResult.Failure(
             PasskeyClientError.Platform(
-                "Passkey create mediation ${createOptions.mediation} is not supported",
+                "Passkey create mediation $createOptions is not supported",
             ),
         )
     }

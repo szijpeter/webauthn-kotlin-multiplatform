@@ -14,13 +14,7 @@ public class DefaultPasskeyClient(
 ) : PasskeyClient {
     override suspend fun createCredential(
         options: PublicKeyCredentialCreationOptions,
-    ): PasskeyResult<RawRegistrationResponse> {
-        return runOperation(
-            options = options,
-            validate = ::requireCreationOptions,
-            operation = bridge::createCredential,
-        )
-    }
+    ): PasskeyResult<RawRegistrationResponse> = createCredential(options, PasskeyCreateOptions.Default)
 
     override suspend fun createCredential(
         options: PublicKeyCredentialCreationOptions,

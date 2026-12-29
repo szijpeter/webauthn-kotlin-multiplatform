@@ -12,9 +12,9 @@ Platform-neutral passkey operations and result and error contracts at the raw pl
 `PasskeyPlatformBridge` is the public SPI for custom target-specific integrations. Application code should normally depend on `PasskeyClient` or the platform/defaults modules instead.
 
 Use `PasskeyCreateOptions.Conditional` only for an opportunistic passkey upgrade after a successful
-non-passkey sign-in or sign-up. Check
-`PasskeyCapability.Platform(PlatformCapability.ConditionalCreate)` first; integrations that do not
-support the hint return a typed platform failure rather than silently falling back to explicit UI.
+password sign-in. Check `PasskeyCapability.Platform(PlatformCapability.ConditionalCreate)` first.
+Keep the login on a skipped upgrade and reserve `PasskeyCreateOptions.Default` for explicit registration.
+The [server must authorize the upgrade](../../server/webauthn-server-core-jvm/README.md#conditional-registration).
 
 ## Status
 

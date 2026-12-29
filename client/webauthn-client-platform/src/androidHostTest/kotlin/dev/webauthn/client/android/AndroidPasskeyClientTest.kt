@@ -244,7 +244,7 @@ class AndroidPasskeyClientTest {
     }
 
     @Test
-    fun createCredential_maps_missing_conditional_option_to_platform_error() = runBlocking {
+    fun createCredential_maps_missing_conditional_option_to_no_credential() = runBlocking {
         val mockCredentialManager = mockk<CredentialManager>(relaxed = true)
         val client = testClient(credentialManager = mockCredentialManager)
         coEvery {
@@ -258,7 +258,7 @@ class AndroidPasskeyClientTest {
 
         assertTrue("Result should be Failure but was $result", result is PasskeyResult.Failure)
         val failure = result as PasskeyResult.Failure
-        assertTrue(failure.error is PasskeyClientError.Platform)
+        assertTrue(failure.error is PasskeyClientError.NoCredential)
         assertTrue(failure.error.message.contains("No credential creation option"))
     }
 
