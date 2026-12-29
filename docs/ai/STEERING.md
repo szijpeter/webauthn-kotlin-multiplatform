@@ -20,6 +20,19 @@ Build the most robust and standards-first WebAuthn Kotlin Multiplatform library,
 10. Security-facing workflow/policy changes require synchronized docs updates (`SECURITY.md`, public launch checklist, and affected workflow docs).
 11. Documentation trace is mandatory when public API/integration surface changes: BCV-covered API deltas must keep corresponding module READMEs current, and public integration-path changes must update root and architecture docs in the same change.
 
+## Six-C review and implementation standard
+
+Check the agreed behavior against the requirements, the affected callers and the applicable standards. Use the same six questions for implementation and review.
+
+- **Clean** — Does each decision live in the right layer? Keep protocol rules in pure common code, shared client behavior in client-core, OS calls in platform adapters, and account policy on the server.
+- **Correct** — Does the actual path work from caller to result? Trace state ownership, cancellation and partial failures. Check the relevant challenge, origin, RP, account and authenticator invariants.
+- **Compliant** — Which WebAuthn provisions and native API contracts govern this change? Verify those rules, supported OS versions and release obligations. Limit claims to the behavior demonstrated.
+- **Consistent** — Do names, types, errors and defaults match existing contracts? Share behavior where platforms agree, expose differences explicitly and preserve published API compatibility.
+- **Concise** — Is this the smallest complete change? Reuse existing paths, avoid speculative public abstractions and keep each test focused on a distinct risk.
+- **Complete** — Are affected callers, platforms, demo flows, documentation and migrations covered? Prove success, unsupported and failure cases where relevant. Run the scoped quality gates below and distinguish simulated results from live provider evidence.
+
+Report merge blockers separately from existing limitations and optional improvements. Give each blocker an observable consequence and a way to verify the fix.
+
 ## Release Mode Policy
 
 1. Use one coordinated release-train version for all published artifacts.
