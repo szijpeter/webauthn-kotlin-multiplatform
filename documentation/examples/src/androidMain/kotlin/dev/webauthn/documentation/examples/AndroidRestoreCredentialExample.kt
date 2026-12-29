@@ -10,6 +10,7 @@ import dev.webauthn.model.RawAuthenticationResponse
 import dev.webauthn.model.RawRegistrationResponse
 import dev.webauthn.serialization.KotlinxWebAuthnJsonCodec
 
+/** Handle creation, restored launch and logout as separate events for the signed-in account. */
 class RestoreEvents(activity: Activity) {
     private val keys = AndroidRestoreCredentialClient(activity.applicationContext, KotlinxWebAuthnJsonCodec())
 

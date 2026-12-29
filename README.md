@@ -32,6 +32,7 @@ This repo focuses on those needs:
 - A JVM/Ktor WebAuthn backend using typed ceremony services.
 - Android and iOS passkey clients with shared Kotlin orchestration.
 - A [saved-password upgrade](sample/compose-passkey/README.md#sign-in-with-saved-password) on Android and iOS 18+, with a server-authorized conditional registration.
+- [Android restore keys](sample/compose-passkey/README.md#android-restore-credentials-showcase) scoped to the account verified at sign-in.
 - A client/server setup that shares model and validation semantics instead of duplicating protocol assumptions.
 - A modular stack where server, client, transport, storage, and attestation trust can be adopted separately.
 
