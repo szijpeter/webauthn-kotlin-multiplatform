@@ -8,6 +8,7 @@
 // Library unique name: <io.github.szijpeter:webauthn-core>
 final enum class dev.webauthn.core/CeremonyType : kotlin/Enum<dev.webauthn.core/CeremonyType> { // dev.webauthn.core/CeremonyType|null[0]
     enum entry AUTHENTICATION // dev.webauthn.core/CeremonyType.AUTHENTICATION|null[0]
+    enum entry CONDITIONAL_REGISTRATION // dev.webauthn.core/CeremonyType.CONDITIONAL_REGISTRATION|null[0]
     enum entry REGISTRATION // dev.webauthn.core/CeremonyType.REGISTRATION|null[0]
 
     final val entries // dev.webauthn.core/CeremonyType.entries|#static{}entries[0]
@@ -231,6 +232,7 @@ final object dev.webauthn.core/WebAuthnCoreValidator { // dev.webauthn.core/WebA
     final fun validateAuthentication(dev.webauthn.core/AuthenticationValidationInput): dev.webauthn.model/ValidationResult<dev.webauthn.core/AuthenticationValidationOutput> // dev.webauthn.core/WebAuthnCoreValidator.validateAuthentication|validateAuthentication(dev.webauthn.core.AuthenticationValidationInput){}[0]
     final fun validateAuthenticatorData(dev.webauthn.model/AuthenticatorData, kotlin/Long, dev.webauthn.core/UserVerificationPolicy = ...): dev.webauthn.model/ValidationResult<kotlin/Unit> // dev.webauthn.core/WebAuthnCoreValidator.validateAuthenticatorData|validateAuthenticatorData(dev.webauthn.model.AuthenticatorData;kotlin.Long;dev.webauthn.core.UserVerificationPolicy){}[0]
     final fun validateClientData(dev.webauthn.model/CollectedClientData, dev.webauthn.core/WebAuthnClientDataType, dev.webauthn.model/Challenge, dev.webauthn.model/Origin, kotlin.collections/Set<dev.webauthn.model/Origin> = ...): dev.webauthn.model/ValidationResult<kotlin/Unit> // dev.webauthn.core/WebAuthnCoreValidator.validateClientData|validateClientData(dev.webauthn.model.CollectedClientData;dev.webauthn.core.WebAuthnClientDataType;dev.webauthn.model.Challenge;dev.webauthn.model.Origin;kotlin.collections.Set<dev.webauthn.model.Origin>){}[0]
+    final fun validateConditionalRegistration(dev.webauthn.core/RegistrationValidationInput): dev.webauthn.model/ValidationResult<dev.webauthn.core/RegistrationValidationOutput> // dev.webauthn.core/WebAuthnCoreValidator.validateConditionalRegistration|validateConditionalRegistration(dev.webauthn.core.RegistrationValidationInput){}[0]
     final fun validateRegistration(dev.webauthn.core/RegistrationValidationInput): dev.webauthn.model/ValidationResult<dev.webauthn.core/RegistrationValidationOutput> // dev.webauthn.core/WebAuthnCoreValidator.validateRegistration|validateRegistration(dev.webauthn.core.RegistrationValidationInput){}[0]
 }
 

@@ -29,6 +29,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 private const val DEFAULT_PORT: Int = 8080
+private const val DEFAULT_UPGRADE_USER = "Zaphod Beeblebrox"
 private const val DEFAULT_ANDROID_PACKAGE_NAME: String = "dev.webauthn.samples.composepasskey.android"
 private const val DEFAULT_ANDROID_SHA256: String = "PUT_SHA256_FINGERPRINT_HERE"
 private const val DEFAULT_IOS_APP_ID: String = "TEAMID.com.example.app"
@@ -61,8 +62,11 @@ public fun main(): Unit {
         clientDataDecoder = dev.webauthn.serialization.KotlinxWebAuthnJsonCodec(),
     )
 
-    embeddedServer(Netty, port = config.port) {
-        installSampleBackend(registrationService, authenticationService, config)
+    val password = System.getenv("WEBAUTHN_DEMO_PASSWORD")
+    // Keep the optional password exchange on loopback. Use an HTTPS tunnel for device tests.
+    val host = if (password.isNullOrBlank()) "0.0.0.0" else "127.0.0.1"
+    embeddedServer(Netty, host = host, port = config.port) {
+        installSampleBackend(registrationService, authenticationService, config, password)
     }.start(wait = true)
 }
 
@@ -70,6 +74,7 @@ public fun Application.installSampleBackend(
     registrationService: RegistrationService,
     authenticationService: AuthenticationService,
     config: SampleBackendConfig,
+    upgradePassword: String? = null,
 ): Unit {
     install(ContentNegotiation) {
         json()
@@ -86,6 +91,9 @@ public fun Application.installSampleBackend(
     }
     installWebAuthnRoutes(registrationService, authenticationService)
     routing {
+        if (!upgradePassword.isNullOrBlank()) {
+            passwordUpgradeRoutes(registrationService, config, upgradePassword)
+        }
         get("/health") {
             call.respond(HttpStatusPayload(status = "ok"))
         }
@@ -166,6 +174,8 @@ public data class SampleBackendConfig(
     val iosAppId: String = DEFAULT_IOS_APP_ID,
     val iosAppIdWarning: String? = null,
     val attestationPolicy: AttestationPolicy = AttestationPolicy.Strict,
+    val upgradeRpId: String = "localhost",
+    val upgradeUser: String = DEFAULT_UPGRADE_USER,
 ) {
     public companion object {
         public fun fromEnvironment(
@@ -189,6 +199,8 @@ public data class SampleBackendConfig(
                 iosAppId = configuredIosAppId.appId,
                 iosAppIdWarning = configuredIosAppId.warning,
                 attestationPolicy = attestationPolicy,
+                upgradeRpId = environment["WEBAUTHN_DEMO_RP_ID"].orIfBlank("localhost"),
+                upgradeUser = environment["WEBAUTHN_DEMO_USER_NAME"].orIfBlank(DEFAULT_UPGRADE_USER),
             )
         }
 

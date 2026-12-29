@@ -37,6 +37,28 @@ Environment variables:
 2. Else if both `IOS_TEAM_ID` and `IOS_BUNDLE_ID` are set, backend derives `IOS_APP_ID=${IOS_TEAM_ID}.${IOS_BUNDLE_ID}`.
 3. Else backend uses placeholder `TEAMID.com.example.app` and logs a warning.
 
+## Password upgrade
+
+The [Compose demo](../compose-passkey/README.md#sign-in-with-saved-password) can sign in one
+test account and try conditional registration. Both upgrade routes are absent by default.
+
+- Set `WEBAUTHN_DEMO_PASSWORD` in the server process only, using a unique disposable password.
+  Set `WEBAUTHN_DEMO_USER_NAME` (default `Zaphod Beeblebrox`) and `WEBAUTHN_DEMO_RP_ID`
+  (default `localhost`) to match the app. The server creates an opaque account handle in memory.
+- With the password set, the server binds to `127.0.0.1`. For device testing, use HTTPS on the
+  associated RP domain and configure the Android signing certificate or iOS app ID above.
+  Disable request capture on the tunnel or proxy. Keep authorization and session headers out of logs.
+- `POST /webauthn/upgrade/start` verifies the account using HTTP Basic and checks
+  `X-WebAuthn-Origin` against the configured HTTPS origin or Android signing hash. It returns
+  creation options and a single-use `X-Upgrade-Session`. A new login replaces the previous grant.
+- `POST /webauthn/upgrade/finish` accepts that session as a bearer token and the usual registration
+  response. It checks the challenge, expiry and account before enrolling a credential. Explicit
+  registration and assertion endpoints always require user presence.
+
+This is an in-memory demo. Restarting it clears accounts, challenges and keys. Production RPs
+should use their existing authenticated session, password policies, rate limits and durable storage.
+Do not deploy the sample's open registration routes as account management.
+
 ## ngrok helper
 
 For physical-device flows with associated domains:
@@ -48,7 +70,8 @@ For physical-device flows with associated domains:
 
 This helper updates root `local.properties` with `WEBAUTHN_DEMO_ENDPOINT`,
 `WEBAUTHN_DEMO_RP_ID`, and the iOS/web `WEBAUTHN_DEMO_ORIGIN`, then starts the
-backend with matching association values. The Android host derives its
+backend with matching association values. When the demo password is set, the helper
+disables tunnel inspection and keeps the password out of the ngrok environment. The Android host derives its
 `android:apk-key-hash:...` ceremony origin from the installed app's signing
 certificate; `ANDROID_SHA256` must describe that same certificate for the served
 Digital Asset Links statement.

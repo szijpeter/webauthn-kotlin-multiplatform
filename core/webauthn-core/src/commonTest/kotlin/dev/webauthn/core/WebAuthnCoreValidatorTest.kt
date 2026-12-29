@@ -352,6 +352,22 @@ class WebAuthnCoreValidatorTest {
     }
 
     @Test
+    fun authenticationAlwaysRequiresUserPresence() {
+        val challenge = sampleChallenge(9)
+        val result = WebAuthnCoreValidator.validateAuthentication(
+            AuthenticationValidationInput(
+                options = sampleRequestOptions(challenge),
+                response = sampleAuthenticationResponse(sampleCredentialId(8), flags = 0),
+                clientData = CollectedClientData(type = "webauthn.get", challenge = challenge, origin = sampleOrigin()),
+                expectedOrigin = sampleOrigin(),
+                previousSignCount = 0,
+            ),
+        )
+        assertTrue(result is ValidationResult.Invalid)
+        assertTrue(result.errors.any { it.field == "authenticatorData.flags" })
+    }
+
+    @Test
     fun validateAuthenticationReturnsCredentialIdAndSignCountForValidInput() {
         val challenge = sampleChallenge(9)
         val credential = sampleCredentialId(8)

@@ -66,6 +66,21 @@ fun passkeyServices(): PasskeyServices {
 
 Real-world scenario: run start/finish ceremonies in your backend service layer, then expose them via Ktor routes or your own HTTP transport.
 
+## Conditional registration
+
+After a fresh password login, call `RegistrationService.startConditional` using the authenticated
+account and trusted RP and origin configuration. Keep the returned `ConditionalRegistration`
+in the same server-side session. Send only its `options` to the client. Use `finishConditional`
+with that stored value and the raw finish request. Consume the grant once and discard it on logout
+or expiry. The [sample routes](../../sample/backend-ktor/README.md#password-upgrade) show the exchange.
+
+The challenge store distinguishes `CeremonyType.CONDITIONAL_REGISTRATION` from ordinary registration
+and authentication. Custom stores and exhaustive Kotlin branches must handle the new value and
+consume by both challenge and type. Conditional creation can omit user presence under
+[WebAuthn §7.1](https://www.w3.org/TR/webauthn-3/#sctn-registering-a-new-credential).
+Required user verification, origin, RP ID, challenge, account and attestation checks still apply.
+Never dispatch on a client-provided mediation flag. Keep `start` and `finish` for explicit creation.
+
 ## How it fits
 
 <!-- doc-example: id=server-webauthn-server-core-jvm-readme-mermaid-1; owner=illustrative; verify=illustrative; audience=consumer; reason=Diagram is rendered by the Markdown host -->

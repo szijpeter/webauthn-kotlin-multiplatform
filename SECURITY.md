@@ -28,6 +28,11 @@ Please do not open public issues for suspected vulnerabilities.
 
 ## Scope Notes
 
+Conditional registration may accept a clear user presence flag only for a challenge issued to
+a recently authenticated account. Keep that authorization server-side. Use disposable credentials
+for [local demo upgrades](sample/backend-ktor/README.md#password-upgrade) and exclude authorization
+and session headers from logs and reports.
+
 When reporting, include affected module(s), threat model assumptions, and whether behavior conflicts with WebAuthn/RFC requirements. This helps triage quickly for security-sensitive validation and attestation paths.
 
 ## Automated Security Checks

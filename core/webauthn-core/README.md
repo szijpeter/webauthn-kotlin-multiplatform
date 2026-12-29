@@ -97,6 +97,15 @@ Important API behavior:
 - Kotlin consumers that enable `-Xreturn-value-checker=check` are warned when core validation or extension-hook results are ignored.
 - This module does not verify signatures or attestation statements.
 
+## Conditional creation
+
+`validateRegistration`, `validateAuthentication` and `validateAuthenticatorData` require user
+presence. Select `validateConditionalRegistration` only from a server-authorized conditional
+registration session bound to a recently authenticated account. It permits the UP flag to be
+clear and preserves required UV and flag consistency checks. See
+[WebAuthn §7.1](https://www.w3.org/TR/webauthn-3/#sctn-registering-a-new-credential) and the
+[JVM service](../../server/webauthn-server-core-jvm/README.md#conditional-registration).
+
 ## Composable extension hooks
 
 Each L3 extension ships as a standalone `WebAuthnExtensionHook` implementation:

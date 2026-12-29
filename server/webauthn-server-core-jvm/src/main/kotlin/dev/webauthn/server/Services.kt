@@ -30,6 +30,14 @@ import dev.webauthn.model.UserHandle
 import dev.webauthn.model.ValidationResult
 import java.security.MessageDigest
 
+/**
+ * Server-held continuation for a recently authenticated account. Return only [options] to the
+ * client and retain this object in that account's session until finish or expiry.
+ */
+public class ConditionalRegistration internal constructor(
+    public val options: PublicKeyCredentialCreationOptions,
+)
+
 /** Server registration ceremony service (WebAuthn L3 §7.1). */
 public class RegistrationService(
     private val challengeStore: ChallengeStore,
@@ -45,7 +53,20 @@ public class RegistrationService(
         NoOpOriginMetadataProvider,
     private val nowEpochMs: () -> Long = { System.currentTimeMillis() },
 ) {
-    public suspend fun start(request: RegistrationStartRequest): PublicKeyCredentialCreationOptions {
+    public suspend fun start(request: RegistrationStartRequest): PublicKeyCredentialCreationOptions =
+        start(request, CeremonyType.REGISTRATION)
+
+    /**
+     * Start a passkey upgrade only after authenticating the user. Derive the account, RP and
+     * allowed origin on the server. Never accept a client-selected conditional policy.
+     */
+    public suspend fun startConditional(request: RegistrationStartRequest): ConditionalRegistration =
+        ConditionalRegistration(start(request, CeremonyType.CONDITIONAL_REGISTRATION))
+
+    private suspend fun start(
+        request: RegistrationStartRequest,
+        type: CeremonyType,
+    ): PublicKeyCredentialCreationOptions {
         val challenge = ChallengeGenerator.generate()
         challengeStore.put(
             ChallengeSession(
@@ -55,7 +76,7 @@ public class RegistrationService(
                 userName = request.userName,
                 createdAtEpochMs = currentEpochMs(nowEpochMs),
                 expiresAtEpochMs = challengeExpirationEpochMs(nowEpochMs, request.timeoutMs),
-                type = CeremonyType.REGISTRATION,
+                type = type,
                 extensions = request.extensions,
                 userVerification = request.userVerification,
             ),
@@ -91,8 +112,19 @@ public class RegistrationService(
     /**
      * W3C WebAuthn L3: §7.1. Registering a New Credential
      */
-    @Suppress("LongMethod")
-    public suspend fun finish(request: RegistrationFinishRequest): ValidationResult<RegistrationResponse> {
+    public suspend fun finish(request: RegistrationFinishRequest): ValidationResult<RegistrationResponse> =
+        finishRegistration(request, null)
+
+    /** Finish only with the continuation held in the same authenticated session as [startConditional]. */
+    public suspend fun finishConditional(
+        request: RegistrationFinishRequest,
+        registration: ConditionalRegistration,
+    ): ValidationResult<RegistrationResponse> = finishRegistration(request, registration)
+
+    private suspend fun finishRegistration(
+        request: RegistrationFinishRequest,
+        registration: ConditionalRegistration?,
+    ): ValidationResult<RegistrationResponse> {
         val clientData = when (
             val decoded = clientDataDecoder.decodeCollectedClientData(request.response.clientDataJson)
         ) {
@@ -105,7 +137,11 @@ public class RegistrationService(
         }
         val response = (parsed as ValidationResult.Valid).value
 
-        val session = challengeStore.consume(clientData.challenge, CeremonyType.REGISTRATION)
+        if (registration != null && registration.options.challenge != clientData.challenge) {
+            return failure("challenge", "Registration does not match the authenticated session")
+        }
+        val type = if (registration == null) CeremonyType.REGISTRATION else CeremonyType.CONDITIONAL_REGISTRATION
+        val session = challengeStore.consume(clientData.challenge, type)
             ?: return failure("challenge", "Unknown or expired registration challenge")
 
         if (currentEpochMs(nowEpochMs) > session.expiresAtEpochMs) {
@@ -119,71 +155,62 @@ public class RegistrationService(
             is ValidationResult.Invalid -> return result
         }
 
-        val sessionUser = when (val result = resolveRegistrationSessionUser(session, userAccountStore)) {
-            is ValidationResult.Valid -> result.value
-            is ValidationResult.Invalid -> return result
+        val options = when (val resolved = resolveRegistrationOptions(session, registration, userAccountStore)) {
+            is ValidationResult.Valid -> resolved.value
+            is ValidationResult.Invalid -> return resolved
         }
-        val options = registrationOptionsFor(session, sessionUser.userHandle, sessionUser.userName)
-
-        val validation = WebAuthnCoreValidator.validateRegistration(
-            RegistrationValidationInput(
-                options = options,
-                response = response,
-                clientData = clientData,
-                expectedOrigin = session.origin,
-                allowedOrigins = allowedOrigins,
-                userVerificationPolicy = session.userVerification.toPolicy(),
-            ),
+        val input = RegistrationValidationInput(
+            options = options,
+            response = response,
+            clientData = clientData,
+            expectedOrigin = session.origin,
+            allowedOrigins = allowedOrigins,
+            userVerificationPolicy = session.userVerification.toPolicy(),
         )
+        return validateAndStore(input, type)
+    }
+
+    private suspend fun validateAndStore(
+        input: RegistrationValidationInput,
+        type: CeremonyType,
+    ): ValidationResult<RegistrationResponse> {
+        val response = input.response
+        val conditional = type == CeremonyType.CONDITIONAL_REGISTRATION
+        val validation = if (conditional) {
+            WebAuthnCoreValidator.validateConditionalRegistration(input)
+        } else {
+            WebAuthnCoreValidator.validateRegistration(input)
+        }
 
         if (validation is ValidationResult.Invalid) {
             return validation
         }
 
-        val rpHashExpected = rpIdHasher.hashRpId(session.rpId.value)
+        val rpHashExpected = rpIdHasher.hashRpId(input.options.rp.id.value)
         // W3C WebAuthn L3: §7.1 Step 14: Verify that authData.rpIdHash is the
         // SHA-256 hash of the expected RP ID.
         if (response.rawAuthenticatorData.rpIdHash != rpHashExpected) {
             return failure("authenticatorData.rpIdHash", "rpId hash does not match")
         }
 
-        val attestationResult = attestationPolicy.verify(
-            verifier = attestationVerifier,
-            input = RegistrationValidationInput(
-                options = options,
-                response = response,
-                clientData = clientData,
-                expectedOrigin = session.origin,
-                allowedOrigins = allowedOrigins,
-            ),
-        )
-
+        val attestationResult = attestationPolicy.verify(verifier = attestationVerifier, input = input)
         if (attestationResult is ValidationResult.Invalid) {
             return attestationResult
         }
 
         @OptIn(ExperimentalWebAuthnL3Api::class)
         for (hook in extensionHooks) {
-            val hookResult = hook.validateRegistrationExtensions(options.extensions, response.extensions)
+            val hookResult = hook.validateRegistrationExtensions(input.options.extensions, response.extensions)
             if (hookResult is ValidationResult.Invalid) {
                 return hookResult
             }
         }
 
-        credentialStore.save(
-            storedCredentialFromAttestedData(
-                response,
-                request = RegistrationStartRequest(
-                    rpId = session.rpId,
-                    rpName = session.rpId.value,
-                    origin = session.origin,
-                    userName = sessionUser.userName,
-                    userDisplayName = sessionUser.userName,
-                    userHandle = sessionUser.userHandle,
-                ),
-            ),
-        )
-
+        val credential = storedCredentialFromAttestedData(input)
+        if (conditional && credentialStore.findById(credential.credentialId) != null) {
+            return failure("credentialId", "Credential is already registered")
+        }
+        credentialStore.save(credential)
         return ValidationResult.Valid(response)
     }
 }
@@ -378,18 +405,18 @@ private fun authenticationOptionsFor(
     )
 }
 
-private data class RegistrationSessionUser(
-    val userName: String,
-    val userHandle: UserHandle,
-)
-
-private suspend fun resolveRegistrationSessionUser(
+private suspend fun resolveRegistrationOptions(
     session: ChallengeSession,
+    registration: ConditionalRegistration?,
     userAccountStore: UserAccountStore,
-): ValidationResult<RegistrationSessionUser> {
+): ValidationResult<PublicKeyCredentialCreationOptions> {
     val userName = session.userName ?: return failure("userName", "Unknown user")
     val userHandle = userAccountStore.findByName(userName)?.id ?: return failure("userName", "Unknown user")
-    return ValidationResult.Valid(RegistrationSessionUser(userName = userName, userHandle = userHandle))
+    val options = registration?.options ?: registrationOptionsFor(session, userHandle, userName)
+    if (options.user.id != userHandle || options.user.name != userName) {
+        return failure("user", "Registration account changed")
+    }
+    return ValidationResult.Valid(options)
 }
 
 private data class AuthenticationCredentialContext(

@@ -86,6 +86,19 @@ public object WebAuthnCoreValidator {
      */
     public fun validateRegistration(
         input: RegistrationValidationInput,
+    ): ValidationResult<RegistrationValidationOutput> = validateRegistration(input, conditional = false)
+
+    /**
+     * WebAuthn §7.1 step 15 permits absent user presence only for conditional creation.
+     * Select this path from the RP's authenticated registration state, never a response field.
+     */
+    public fun validateConditionalRegistration(
+        input: RegistrationValidationInput,
+    ): ValidationResult<RegistrationValidationOutput> = validateRegistration(input, conditional = true)
+
+    private fun validateRegistration(
+        input: RegistrationValidationInput,
+        conditional: Boolean,
     ): ValidationResult<RegistrationValidationOutput> {
         val clientDataResult = validateClientData(
             clientData = input.clientData,
@@ -102,6 +115,7 @@ public object WebAuthnCoreValidator {
             data = input.response.rawAuthenticatorData,
             previousSignCount = 0L,
             uvPolicy = input.userVerificationPolicy,
+            requirePresence = !conditional,
         )
         if (authDataResult is ValidationResult.Invalid) {
             return authDataResult
@@ -169,13 +183,19 @@ public object WebAuthnCoreValidator {
         data: AuthenticatorData,
         previousSignCount: Long,
         uvPolicy: UserVerificationPolicy = UserVerificationPolicy.PREFERRED,
+    ): ValidationResult<Unit> = validateAuthenticatorData(data, previousSignCount, uvPolicy, requirePresence = true)
+
+    private fun validateAuthenticatorData(
+        data: AuthenticatorData,
+        previousSignCount: Long,
+        uvPolicy: UserVerificationPolicy,
+        requirePresence: Boolean,
     ): ValidationResult<Unit> {
         val errors = mutableListOf<WebAuthnValidationError>()
 
-        // W3C WebAuthn L3 §7.1 Step 15 / §7.2 Step 20: verify that the User Presence
-        // bit of the flags in authData is set.
+        // WebAuthn §7.1 step 15 and §7.2 step 16. Assertions always require presence.
         val upSet = (data.flags and USER_PRESENCE_FLAG) != 0
-        if (!upSet) {
+        if (requirePresence && !upSet) {
             errors += WebAuthnValidationError.InvalidValue(
                 field = "authenticatorData.flags",
                 message = "User presence flag must be set",

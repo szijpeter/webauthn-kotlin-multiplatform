@@ -6,7 +6,9 @@ import dev.webauthn.client.CeremonyResult
 import dev.webauthn.client.CeremonyStart
 import dev.webauthn.client.PasskeyClient
 import dev.webauthn.client.PasskeyClientError
+import dev.webauthn.client.PasskeyCreateOptions
 import dev.webauthn.client.PasskeyFlow
+import dev.webauthn.client.PasskeyPhase
 import dev.webauthn.client.PasskeyResult
 import dev.webauthn.client.RegistrationBackend
 import dev.webauthn.model.Base64UrlBytes
@@ -22,20 +24,40 @@ import dev.webauthn.model.RawAuthenticationResponse
 import dev.webauthn.model.RawRegistrationResponse
 import dev.webauthn.model.RpId
 import dev.webauthn.model.UserHandle
-import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.yield
-import kotlinx.coroutines.test.runTest
+import dev.webauthn.samples.composepasskey.app.auth.AuthDemoCoordinator
+import dev.webauthn.samples.composepasskey.data.logging.DebugLogStore
+import dev.webauthn.samples.composepasskey.data.network.PasswordUpgradeBackend
+import dev.webauthn.samples.composepasskey.data.session.AppSessionState
+import dev.webauthn.samples.composepasskey.data.session.AppSessionStore
+import dev.webauthn.samples.composepasskey.domain.passkey.DemoCeremonyState
+import dev.webauthn.samples.composepasskey.domain.passkey.PasskeyDemoConfig
+import dev.webauthn.samples.composepasskey.domain.passkey.SavedPassword
+import dev.webauthn.samples.composepasskey.domain.passkey.UpgradeOutcome
+import dev.webauthn.samples.composepasskey.domain.passkey.signInAndUpgrade
+import dev.webauthn.serialization.KotlinxWebAuthnJsonCodec
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 
 class PasskeyDemoFlowIntegrationTest {
     @Test
     fun registration_carries_opaque_state_to_typed_finish_output() = runTest {
         val client = FakePasskeyClient()
         val flow = PasskeyFlow(client)
-        val phases = mutableListOf<dev.webauthn.client.PasskeyPhase>()
+        val phases = mutableListOf<PasskeyPhase>()
         val backend = object : RegistrationBackend<Unit, String, String> {
             override suspend fun start(input: Unit): CeremonyStart<String, PublicKeyCredentialCreationOptions> =
                 CeremonyStart("continuation-42", validCreationOptions())
@@ -52,9 +74,9 @@ class PasskeyDemoFlowIntegrationTest {
         assertEquals(CeremonyResult.Success("application-output"), result)
         assertEquals(
             listOf(
-                dev.webauthn.client.PasskeyPhase.STARTING,
-                dev.webauthn.client.PasskeyPhase.PLATFORM_PROMPT,
-                dev.webauthn.client.PasskeyPhase.FINISHING,
+                PasskeyPhase.STARTING,
+                PasskeyPhase.PLATFORM_PROMPT,
+                PasskeyPhase.FINISHING,
             ),
             phases,
         )
@@ -99,13 +121,106 @@ class PasskeyDemoFlowIntegrationTest {
     }
 }
 
+class PasswordUpgradeIntegrationTest {
+    private val config = PasskeyDemoConfig(
+        endpointBase = "https://example.test",
+        rpId = "example.test",
+        origin = "https://example.test",
+        userName = "alice",
+    )
+    private val password = SavedPassword("alice", "test-only")
+    private val platform = FakePasskeyClient()
+    private var startStatus = HttpStatusCode.OK
+    private var finishStatus = HttpStatusCode.OK
+    private val engine = MockEngine { request ->
+        when (request.url.encodedPath) {
+            "/webauthn/upgrade/start" -> respond(
+                KotlinxWebAuthnJsonCodec().encodeCreationOptions(validCreationOptions()),
+                startStatus,
+                headersOf("X-Upgrade-Session", "one-use"),
+            )
+            "/webauthn/upgrade/finish" -> respond("""{"status":"ok"}""", finishStatus)
+            else -> error("Unexpected route")
+        }
+    }
+
+    private suspend fun upgrade(
+        client: FakePasskeyClient = platform,
+        settings: PasskeyDemoConfig = config,
+        pick: suspend () -> SavedPassword? = { password },
+    ): DemoCeremonyState = HttpClient(engine).use { http ->
+        signInAndUpgrade(PasskeyFlow(client), PasswordUpgradeBackend(http, settings), pick) {}
+    }
+
+    @Test
+    fun verifiedPasswordStartsOnlyConditionalCreationAndUsesTheSessionAtFinish() = runTest {
+        assertEquals(DemoCeremonyState.PasswordSignedIn("alice", UpgradeOutcome.CREATED), upgrade())
+        assertEquals(listOf(PasskeyCreateOptions.Conditional), platform.modes)
+        val (start, finish) = engine.requestHistory
+        assertTrue(start.headers[HttpHeaders.Authorization].orEmpty().startsWith("Basic "))
+        assertEquals(config.origin, start.headers["X-WebAuthn-Origin"])
+        assertEquals("Bearer one-use", finish.headers[HttpHeaders.Authorization])
+    }
+
+    @Test
+    fun noCreateOptionKeepsPasswordSessionWithoutExplicitFallbackOrFinish() = runTest {
+        val unavailable = FakePasskeyClient(
+            registrationResult = PasskeyResult.Failure(PasskeyClientError.NoCredential()),
+        )
+        val state = upgrade(unavailable)
+        assertEquals(DemoCeremonyState.PasswordSignedIn("alice", UpgradeOutcome.SKIPPED), state)
+        assertEquals(listOf(PasskeyCreateOptions.Conditional), unavailable.modes)
+        assertEquals(1, engine.requestHistory.size)
+        val sessions = AppSessionStore()
+        AuthDemoCoordinator(config, DebugLogStore(), sessions).onCeremonyStateChanged(state)
+        assertEquals(AppSessionState.SignedIn("alice", UpgradeOutcome.SKIPPED.message), sessions.state.value)
+    }
+
+    @Test
+    fun finishErrorKeepsPasswordSessionWithoutClaimingSuccess() = runTest {
+        finishStatus = HttpStatusCode.BadRequest
+        assertEquals(DemoCeremonyState.PasswordSignedIn("alice", UpgradeOutcome.FAILED), upgrade())
+        assertEquals(2, engine.requestHistory.size)
+    }
+
+    @Test
+    fun rejectedPasswordDoesNotReachTheProvider() = runTest {
+        startStatus = HttpStatusCode.Unauthorized
+        assertIs<DemoCeremonyState.Failure>(upgrade())
+        assertTrue(platform.modes.isEmpty())
+        assertEquals(1, engine.requestHistory.size)
+    }
+
+    @Test
+    fun invalidAccountEndpointOrCancelledPickerNeverSendsCredentials() = runTest {
+        assertIs<DemoCeremonyState.Failure>(upgrade { null })
+        assertFailsWith<CancellationException> { upgrade { throw CancellationException() } }
+        assertIs<DemoCeremonyState.Failure>(upgrade(settings = config.copy(userName = "bob")))
+        assertIs<DemoCeremonyState.Failure>(upgrade(settings = config.copy(endpointBase = "http://example.test")))
+        assertIs<DemoCeremonyState.Failure>(upgrade(settings = config.copy(endpointBase = "https://other.test")))
+        assertTrue(engine.requestHistory.isEmpty())
+        assertTrue(platform.modes.isEmpty())
+    }
+}
+
 private class FakePasskeyClient(
     val registrationResponse: RawRegistrationResponse = validRegistrationResponse(),
     private val registrationResult: PasskeyResult<RawRegistrationResponse> =
         PasskeyResult.Success(registrationResponse),
 ) : PasskeyClient {
-    override suspend fun createCredential(options: PublicKeyCredentialCreationOptions): PasskeyResult<RawRegistrationResponse> =
-        registrationResult
+    val modes = mutableListOf<PasskeyCreateOptions>()
+
+    override suspend fun createCredential(
+        options: PublicKeyCredentialCreationOptions,
+    ): PasskeyResult<RawRegistrationResponse> = createCredential(options, PasskeyCreateOptions.Default)
+
+    override suspend fun createCredential(
+        options: PublicKeyCredentialCreationOptions,
+        createOptions: PasskeyCreateOptions,
+    ): PasskeyResult<RawRegistrationResponse> {
+        modes += createOptions
+        return registrationResult
+    }
 
     override suspend fun getAssertion(options: PublicKeyCredentialRequestOptions): PasskeyResult<RawAuthenticationResponse> =
         PasskeyResult.Success(validAuthenticationResponse())

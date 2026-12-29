@@ -42,6 +42,7 @@ fun App(platformOrigin: String? = null) {
             debugLogs = debugLogs,
             passkeyClient = passkeyClient,
             backend = backend,
+            httpClient = httpClient,
         )
     }
     val koinConfig = remember(modules) {

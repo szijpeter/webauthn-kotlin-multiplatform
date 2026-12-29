@@ -20,6 +20,7 @@ Use this checklist when moving from private to public operation.
    - `./gradlew publishToMavenLocal --stacktrace`
    - `bash tools/agent/check-published-consumer-smoke.sh`
 6. Demo/sample runtime security defaults are explicit (sample backend attestation mode defaults to `STRICT`; relaxed `NONE` mode is opt-in only).
+   - Password upgrades are disabled unless a disposable server password is configured. Check that explicit registration and assertions still reject a missing user presence flag.
 7. If a temporary release execution-map doc is active, keep it current with scope/sequence changes.
 
 ## GitHub Repository Settings

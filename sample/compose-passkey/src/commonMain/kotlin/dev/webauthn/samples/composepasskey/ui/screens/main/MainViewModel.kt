@@ -97,11 +97,11 @@ internal class MainViewModel(
             sessionStore.state.collect { state ->
                 when (state) {
                     AppSessionState.SignedOut -> {
-                        uiState.update { it.copy(userName = "") }
+                        uiState.update { it.copy(userName = "", upgradeMessage = null) }
                     }
 
                     is AppSessionState.SignedIn -> {
-                        uiState.update { it.copy(userName = state.userName) }
+                        uiState.update { it.copy(userName = state.userName, upgradeMessage = state.upgradeMessage) }
                     }
                 }
             }

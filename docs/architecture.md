@@ -24,6 +24,12 @@ projects, samples, documentation utilities, and transitive dependencies.
 
 ## Reference integration
 
+For a password upgrade, the RP authenticates the account and retains the
+[conditional registration](../server/webauthn-server-core-jvm/README.md#conditional-registration)
+in that session. The client passes `PasskeyCreateOptions.Conditional` to the platform.
+Only the server-held challenge type and matching account authorize the conditional
+presence rule. A skipped upgrade leaves password sign-in intact.
+
 This view shows where the library is used in a typical passkey application. The
 SDK is represented inside the client and backend descriptions rather than as a
 separate runtime system.

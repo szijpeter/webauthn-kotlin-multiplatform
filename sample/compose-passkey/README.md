@@ -4,8 +4,9 @@ A Compose Multiplatform app for a minimal end-to-end passkey flow against `sampl
 
 ## What this demonstrates
 
-1. Runtime capability probing via `PasskeyCapabilities.supports(...)` (PRF extension, Large Blob extension, security key support).
+1. Runtime capability probing via `PasskeyCapabilities.supports(...)` (PRF extension, Large Blob extension, security key support, conditional create support).
 2. End-to-end passkey registration against `POST /webauthn/registration/start` + `/webauthn/registration/finish`.
+   For password upgrades, use [Sign in with saved password](#sign-in-with-saved-password) below.
 3. End-to-end passkey sign-in against `POST /webauthn/authentication/start` + `/webauthn/authentication/finish`.
 4. Two-screen auth/session flow: `Auth` screen (`Register`, `Sign In`) and signed-in extension demo screen with local logout transition back to `Auth`.
 5. Compose-first authentication wiring via `rememberPasskeyFlow(...)`, with sample-owned state and errors driving UI status and action availability.
@@ -34,6 +35,33 @@ Examples:
 - Android Emulator host alias: `WEBAUTHN_DEMO_ENDPOINT=http://10.0.2.2:8080`
 - Physical phone on LAN: `WEBAUTHN_DEMO_ENDPOINT=http://<laptop-lan-ip>:8080`
 - ngrok tunnel: `WEBAUTHN_DEMO_ENDPOINT=https://<domain>` and set `WEBAUTHN_DEMO_RP_ID/WEBAUTHN_DEMO_ORIGIN` to the same HTTPS domain for the iOS/web association; Android derives its app origin from its signing certificate
+
+## Sign in with saved password
+
+This optional demo requires a disposable saved password and the [upgrade routes](../backend-ktor/README.md#password-upgrade)
+on the same HTTPS domain. Ordinary **Register** and **Sign In** work independently. The app checks
+conditional creation support on launch. The capabilities card is on the signed-in screen.
+
+1. Configure the backend and build the app with the same `WEBAUTHN_DEMO_USER_NAME` and
+   `WEBAUTHN_DEMO_RP_ID`. Set `WEBAUTHN_DEMO_ENDPOINT` to `https://<rp-id>`. For iOS also set
+   `WEBAUTHN_DEMO_ORIGIN` to this HTTPS origin. Keep the password on the server and in your
+   test password manager only. Never put it in a build setting.
+2. On Android, verify Digital Asset Links with the signing fingerprint. On iOS 18+, verify the signed
+   app's `webcredentials:` entitlement and Apple association file. Save a demo password for this
+   account and domain in the device's password manager. Use a dedicated test account.
+3. Tap **Sign in with saved password**. Select the saved account. If the server accepts it, the
+   app asks the same platform for conditional creation via `PasskeyFlow.register`. If the picker
+   closes without a credential or the password is rejected, the app stays signed out.
+4. Check the signed-in screen. **Passkey added** means the server verified registration. Tap
+   **Local Logout**, then **Sign In** and select the new credential. A provider can skip the upgrade.
+   A skip or an unconfirmed registration preserves the password login. The app never opens an
+   explicit registration prompt as a fallback.
+
+For isolated local tests, the app also permits `http://127.0.0.1:8080` with RP ID `localhost`
+(use `adb reverse tcp:8080 tcp:8080` on Android). LAN HTTP and the emulator host alias above
+are unsuitable for passwords. Simulated credentials can exercise the app and server. They cannot
+establish real provider eligibility. See the [Android guidance](https://developer.android.com/identity/passkeys/create-passkeys#automatically-create)
+and [Apple's password upgrade example](https://developer.apple.com/videos/play/wwdc2025/279/).
 
 ## Run (Android)
 
@@ -113,7 +141,7 @@ The sample emits structured logs with tag `PasskeyDemo` and uses the same entrie
 
 - `app`: startup and configuration
 - `capabilities`: probe start/success/failure
-- `action`: register/sign-in taps
+- `action`: register/auto-create/sign-in taps
 - `prf`: PRF sign-in/session/encrypt/decrypt outcomes
 - `flow`: state transitions (`STARTING`, `PLATFORM_PROMPT`, `FINISHING`, terminal outcomes)
 - `http`: Ktor request/response metadata (method, URL, and status)

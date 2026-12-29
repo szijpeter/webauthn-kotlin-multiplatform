@@ -35,6 +35,14 @@ internal class AuthDemoCoordinator(
         )
     }
 
+    fun onAutoCreateClicked() {
+        debugLogs.i(
+            source = "action",
+            message = "Password sign-in tapped endpoint=${config.endpointBase} " +
+                "rpId=${config.rpId}",
+        )
+    }
+
     fun onSignInClicked() {
         debugLogs.i(
             source = "action",
@@ -54,6 +62,11 @@ internal class AuthDemoCoordinator(
         }
 
         when {
+            current is DemoCeremonyState.PasswordSignedIn -> {
+                debugLogs.i(source = "upgrade", message = current.outcome.message)
+                sessionStore.signIn(current.userName, current.outcome.message)
+            }
+
             current is DemoCeremonyState.Success && current.action == DemoPasskeyAction.REGISTER -> {
                 canRegister.value = false
             }

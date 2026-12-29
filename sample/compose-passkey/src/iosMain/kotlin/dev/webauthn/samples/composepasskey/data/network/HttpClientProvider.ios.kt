@@ -8,6 +8,7 @@ import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
+import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
@@ -15,6 +16,7 @@ import kotlinx.serialization.json.Json
 actual fun rememberPlatformHttpClient(onLogLine: (String) -> Unit): HttpClient {
     return remember(onLogLine) {
         HttpClient(Darwin) {
+            followRedirects = false
             install(ContentNegotiation) {
                 json(
                     Json {
@@ -24,6 +26,8 @@ actual fun rememberPlatformHttpClient(onLogLine: (String) -> Unit): HttpClient {
                 )
             }
             install(Logging) {
+                // The upgrade exchange contains password and session authorization headers.
+                filter { it.headers[HttpHeaders.Authorization] == null }
                 level = httpLogLevel(PasskeyDemoBuildConfig.UNSAFE_HTTP_BODY_LOGGING)
                 logger = object : Logger {
                     override fun log(message: String) {

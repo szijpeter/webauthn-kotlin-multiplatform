@@ -1,11 +1,14 @@
 package dev.webauthn.client.ios
 
 import dev.webauthn.client.PasskeyClientError
+import dev.webauthn.client.PasskeyCreateOptions
 import dev.webauthn.client.PasskeyResult
 import dev.webauthn.model.AuthenticationExtensionsClientOutputs
 import dev.webauthn.model.AuthenticationExtensionsPRFValues
 import dev.webauthn.model.Base64UrlBytes
 import dev.webauthn.model.Challenge
+import dev.webauthn.model.CredentialId
+import dev.webauthn.model.PublicKeyCredentialDescriptor
 import dev.webauthn.model.PrfExtensionOutput
 import dev.webauthn.model.PublicKeyCredentialCreationOptions
 import dev.webauthn.model.PublicKeyCredentialParameters
@@ -20,7 +23,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import platform.AuthenticationServices.ASAuthorizationErrorCanceled
 import platform.AuthenticationServices.ASAuthorizationErrorDomain
+import platform.AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKeyCredentialRegistrationRequestProtocol
+import platform.AuthenticationServices.ASAuthorizationPlatformPublicKeyCredentialDescriptor
 import platform.Foundation.NSError
+import kotlin.test.assertContentEquals
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -32,7 +38,13 @@ class IosPasskeyClientImplTest {
         var createResult: Result<IosRegistrationPayload>? = null,
         var getResult: Result<IosAuthenticationPayload>? = null,
     ) : IosAuthorizationBridge {
-        override suspend fun createCredential(options: PublicKeyCredentialCreationOptions): IosRegistrationPayload {
+        var receivedCreateOptions: PasskeyCreateOptions? = null
+
+        override suspend fun createCredential(
+            options: PublicKeyCredentialCreationOptions,
+            createOptions: PasskeyCreateOptions,
+        ): IosRegistrationPayload {
+            receivedCreateOptions = createOptions
             return createResult?.getOrThrow() ?: throw IllegalStateException("Not configured")
         }
 
@@ -47,6 +59,21 @@ class IosPasskeyClientImplTest {
         challenge = Challenge.fromBytes(ByteArray(32) { 0 }),
         pubKeyCredParams = [PublicKeyCredentialParameters(PublicKeyCredentialType.PUBLIC_KEY, -7)]
     )
+
+    @Test
+    fun conditionalRequestPreservesExcludedCredentialIds() {
+        val bridge = AuthenticationServicesAuthorizationBridge(UIKitPasskeyPresentationAnchorProvider)
+        val id = CredentialId.fromBytes(byteArrayOf(0, 1, -1))
+        val options = mockOptions().copy(
+            excludeCredentials = [PublicKeyCredentialDescriptor(PublicKeyCredentialType.PUBLIC_KEY, id)],
+        )
+        val request = bridge.buildPlatformRegistrationRequest(
+            options,
+            conditionalRegistrationRequestStyleFor(PasskeyCreateOptions.Conditional, 18),
+        ) as ASAuthorizationWebBrowserPlatformPublicKeyCredentialRegistrationRequestProtocol
+        val excluded = request.excludedCredentials!!.single() as ASAuthorizationPlatformPublicKeyCredentialDescriptor
+        assertContentEquals(id.value.bytes(), excluded.credentialID.toByteArray())
+    }
 
     private fun mockRequestOptions() = PublicKeyCredentialRequestOptions(
         challenge = Challenge.fromBytes(ByteArray(32) { 0 }),
@@ -75,6 +102,29 @@ class IosPasskeyClientImplTest {
         val result = delegate.createCredential(mockOptions())
         assertTrue(result is PasskeyResult.Success)
         assertEquals("MzMzMzMzMzMzMzMzMzMzMw", result.value.credentialId.value.encoded())
+        assertEquals(PasskeyCreateOptions.Default, bridge.receivedCreateOptions)
+    }
+
+    @Test
+    fun createCredential_forwards_conditional_create_options() = runBlocking {
+        val bridge = FakeAuthorizationBridge(
+            createResult = Result.success(
+                IosRegistrationPayload(
+                    credentialId = decode("AQID"),
+                    rawId = decode("AQID"),
+                    clientDataJson = decode("BAUG"),
+                    attestationObject = decode("AQID"),
+                ),
+            ),
+        )
+
+        val result = IosPasskeyClientImpl(bridge).createCredential(
+            mockOptions(),
+            PasskeyCreateOptions.Conditional,
+        )
+
+        assertTrue(result is PasskeyResult.Success)
+        assertEquals(PasskeyCreateOptions.Conditional, bridge.receivedCreateOptions)
     }
 
     @Test
@@ -251,7 +301,10 @@ class IosPasskeyClientImplTest {
     @Test
     fun getAssertion_returns_InvalidOptions_when_rp_id_is_missing() = runBlocking {
         val bridge = object : IosAuthorizationBridge {
-            override suspend fun createCredential(options: PublicKeyCredentialCreationOptions): IosRegistrationPayload {
+            override suspend fun createCredential(
+                options: PublicKeyCredentialCreationOptions,
+                createOptions: PasskeyCreateOptions,
+            ): IosRegistrationPayload {
                 throw IllegalStateException("unused")
             }
 

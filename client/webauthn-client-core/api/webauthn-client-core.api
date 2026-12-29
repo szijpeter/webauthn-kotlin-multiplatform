@@ -10,6 +10,7 @@ public final class dev/webauthn/client/CapabilitySupport : java/lang/Enum {
 public final class dev/webauthn/client/DefaultPasskeyClient : dev/webauthn/client/PasskeyClient {
 	public fun <init> (Ldev/webauthn/client/PasskeyPlatformBridge;)V
 	public fun capabilities (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun createCredential (Ldev/webauthn/model/PublicKeyCredentialCreationOptions;Ldev/webauthn/client/PasskeyCreateOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun createCredential (Ldev/webauthn/model/PublicKeyCredentialCreationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun getAssertion (Ldev/webauthn/model/PublicKeyCredentialRequestOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -53,12 +54,14 @@ public final class dev/webauthn/client/PasskeyCapability$Platform : dev/webauthn
 
 public abstract interface class dev/webauthn/client/PasskeyClient {
 	public fun capabilities (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun createCredential (Ldev/webauthn/model/PublicKeyCredentialCreationOptions;Ldev/webauthn/client/PasskeyCreateOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun createCredential (Ldev/webauthn/model/PublicKeyCredentialCreationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getAssertion (Ldev/webauthn/model/PublicKeyCredentialRequestOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class dev/webauthn/client/PasskeyClient$DefaultImpls {
 	public static fun capabilities (Ldev/webauthn/client/PasskeyClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun createCredential (Ldev/webauthn/client/PasskeyClient;Ldev/webauthn/model/PublicKeyCredentialCreationOptions;Ldev/webauthn/client/PasskeyCreateOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class dev/webauthn/client/PasskeyClientError {
@@ -124,8 +127,17 @@ public final class dev/webauthn/client/PasskeyClientError$UserCancelled : dev/we
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class dev/webauthn/client/PasskeyCreateOptions : java/lang/Enum {
+	public static final field Conditional Ldev/webauthn/client/PasskeyCreateOptions;
+	public static final field Default Ldev/webauthn/client/PasskeyCreateOptions;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/webauthn/client/PasskeyCreateOptions;
+	public static fun values ()[Ldev/webauthn/client/PasskeyCreateOptions;
+}
+
 public abstract interface class dev/webauthn/client/PasskeyPlatformBridge {
 	public fun capabilities (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun createCredential (Ldev/webauthn/model/PublicKeyCredentialCreationOptions;Ldev/webauthn/client/PasskeyCreateOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun createCredential (Ldev/webauthn/model/PublicKeyCredentialCreationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getAssertion (Ldev/webauthn/model/PublicKeyCredentialRequestOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun mapPlatformError (Ljava/lang/Throwable;)Ldev/webauthn/client/PasskeyClientError;
@@ -133,6 +145,7 @@ public abstract interface class dev/webauthn/client/PasskeyPlatformBridge {
 
 public final class dev/webauthn/client/PasskeyPlatformBridge$DefaultImpls {
 	public static fun capabilities (Ldev/webauthn/client/PasskeyPlatformBridge;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun createCredential (Ldev/webauthn/client/PasskeyPlatformBridge;Ldev/webauthn/model/PublicKeyCredentialCreationOptions;Ldev/webauthn/client/PasskeyCreateOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class dev/webauthn/client/PasskeyResult {
@@ -161,6 +174,13 @@ public final class dev/webauthn/client/PasskeyResult$Success : dev/webauthn/clie
 }
 
 public abstract interface class dev/webauthn/client/PlatformCapability {
+}
+
+public final class dev/webauthn/client/PlatformCapability$ConditionalCreate : dev/webauthn/client/PlatformCapability {
+	public static final field INSTANCE Ldev/webauthn/client/PlatformCapability$ConditionalCreate;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class dev/webauthn/client/PlatformCapability$Custom : dev/webauthn/client/PlatformCapability {

@@ -17,7 +17,7 @@ internal data class PasskeyDemoConfig(
     val userName: String = PasskeyDemoBuildConfig.USER_NAME,
 )
 
-internal enum class DemoPasskeyAction { REGISTER, SIGN_IN }
+internal enum class DemoPasskeyAction { REGISTER, SIGN_IN, PASSWORD_UPGRADE }
 
 internal sealed interface DemoCeremonyError {
     val message: String
@@ -45,6 +45,8 @@ internal sealed interface DemoCeremonyState {
 
     data class Success(val action: DemoPasskeyAction) : DemoCeremonyState
 
+    data class PasswordSignedIn(val userName: String, val outcome: UpgradeOutcome) : DemoCeremonyState
+
     data class Failure(
         val action: DemoPasskeyAction,
         val error: DemoCeremonyError,
@@ -66,11 +68,13 @@ internal fun DemoCeremonyState.toDemoStatus(): PasskeyDemoStatus {
         is DemoCeremonyState.InProgress -> PasskeyDemoStatus(
             tone = StatusTone.WORKING,
             headline = "${action.label()} in progress",
-            detail = when (phase) {
-                PasskeyPhase.STARTING -> "Loading server options."
-                PasskeyPhase.PLATFORM_PROMPT -> "Waiting for the platform passkey prompt."
-                PasskeyPhase.FINISHING -> "Verifying the passkey response."
-            },
+            detail = phaseDetail(),
+        )
+
+        is DemoCeremonyState.PasswordSignedIn -> PasskeyDemoStatus(
+            tone = StatusTone.SUCCESS,
+            headline = "Signed in",
+            detail = outcome.message,
         )
 
         is DemoCeremonyState.Success -> PasskeyDemoStatus(
@@ -79,11 +83,14 @@ internal fun DemoCeremonyState.toDemoStatus(): PasskeyDemoStatus {
             detail = when (action) {
                 DemoPasskeyAction.REGISTER -> "Passkey created. Run Sign In to verify the round trip."
                 DemoPasskeyAction.SIGN_IN -> "Authenticated successfully. Opening the extension demo."
+                DemoPasskeyAction.PASSWORD_UPGRADE -> "Signed in with a saved password."
             },
         )
 
         is DemoCeremonyState.Failure -> PasskeyDemoStatus(
-            tone = if (error is DemoCeremonyError.Platform && error.error is PasskeyClientError.UserCancelled) {
+            tone = if (error is DemoCeremonyError.Platform &&
+                (error.error is PasskeyClientError.UserCancelled || error.error is PasskeyClientError.NoCredential)
+            ) {
                 StatusTone.WARNING
             } else {
                 StatusTone.ERROR
@@ -91,6 +98,19 @@ internal fun DemoCeremonyState.toDemoStatus(): PasskeyDemoStatus {
             headline = error.label(),
             detail = "[${error.label()}] ${error.message.withProviderDependencyHint()}",
         )
+    }
+}
+
+private fun DemoCeremonyState.InProgress.phaseDetail(): String {
+    val upgrading = action == DemoPasskeyAction.PASSWORD_UPGRADE
+    return when (phase) {
+        PasskeyPhase.STARTING -> if (upgrading) "Signing in with a saved password." else "Loading server options."
+        PasskeyPhase.PLATFORM_PROMPT -> if (upgrading) {
+            "Signed in. Checking whether your provider can add a passkey."
+        } else {
+            "Waiting for the platform passkey prompt."
+        }
+        PasskeyPhase.FINISHING -> "Verifying the passkey response."
     }
 }
 
@@ -136,6 +156,7 @@ private fun DemoCeremonyError.label(): String = when (this) {
 private fun DemoPasskeyAction.label(): String = when (this) {
     DemoPasskeyAction.REGISTER -> "Register"
     DemoPasskeyAction.SIGN_IN -> "Sign In"
+    DemoPasskeyAction.PASSWORD_UPGRADE -> "Password sign-in and upgrade"
 }
 
 private fun PasskeyPhase.logLabel(): String = when (this) {

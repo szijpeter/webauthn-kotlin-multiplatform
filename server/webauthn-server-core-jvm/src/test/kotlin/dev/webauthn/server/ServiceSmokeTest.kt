@@ -14,7 +14,9 @@ import dev.webauthn.model.CosePublicKey
 import dev.webauthn.model.CredentialId
 import dev.webauthn.model.ExperimentalWebAuthnL3Api
 import dev.webauthn.model.Origin
+import dev.webauthn.model.RawRegistrationResponse
 import dev.webauthn.model.RpId
+import dev.webauthn.model.UserVerificationRequirement
 import dev.webauthn.model.RpIdHash
 import dev.webauthn.model.UserHandle
 import dev.webauthn.model.ValidationResult
@@ -64,60 +66,120 @@ class ServiceSmokeTest {
 
     @Test
     fun registrationFinishStoresCredential() = runBlocking {
-        val challengeStore = InMemoryChallengeStore()
-        val credentialStore = InMemoryCredentialStore()
-        val userStore = InMemoryUserAccountStore()
-        val rpIdHasher = JvmRpIdHasher()
-        val registrationService = RegistrationService(
-            challengeStore = challengeStore,
-            credentialStore = credentialStore,
-            userAccountStore = userStore,
-            attestationVerifier = { ValidationResult.Valid(Unit) },
-            rpIdHasher = rpIdHasher,
-            clientDataDecoder = TestCollectedClientDataDecoder,
-            attestationPolicy = AttestationPolicy.Strict,
-        )
+        val options = registrations.start(account)
+        val request = registrationResponse(options.challenge, flags = 0x41)
+        assertTrue(registrations.finish(request) is ValidationResult.Valid)
+        assertEquals(account.userHandle, credentials.findById(request.response.credentialId)?.userId)
+    }
 
-        val startRequest = RegistrationStartRequest(
-            rpId = RpId.parseOrThrow("example.com"),
-            rpName = "Example",
-            origin = Origin.parseOrThrow("https://example.com"),
-            userName = "alice",
-            userDisplayName = "Alice",
-            userHandle = UserHandle.fromBytes(ByteArray(16) { 7 }),
+    @Test
+    fun onlyAuthenticatedConditionalRegistrationAcceptsAbsentPresence() = runBlocking {
+        val ordinary = registrations.start(account)
+        val upgrade = registrations.startConditional(account)
+        val response = registrationResponse(upgrade.options.challenge, flags = 0x40)
+        val explicit = registrationResponse(ordinary.challenge, flags = 0x40)
+
+        assertTrue(registrations.finishConditional(explicit, upgrade) is ValidationResult.Invalid)
+        val absent = registrations.finish(explicit)
+        assertTrue(absent is ValidationResult.Invalid)
+        assertEquals("authenticatorData.flags", absent.errors.single().field)
+        assertTrue(registrations.finish(response) is ValidationResult.Invalid)
+        assertTrue(credentials.findById(response.response.credentialId) == null)
+        assertTrue(registrations.finishConditional(response, upgrade) is ValidationResult.Valid)
+        assertEquals(account.userHandle, credentials.findById(response.response.credentialId)?.userId)
+        assertTrue(registrations.finishConditional(response, upgrade) is ValidationResult.Invalid)
+    }
+
+    @Test
+    fun conditionalRegistrationCannotReplaceAnExistingCredential() = runBlocking {
+        val first = registrations.start(account)
+        val response = registrationResponse(first.challenge, 0x41)
+        assertTrue(registrations.finish(response) is ValidationResult.Valid)
+        val grant = registrations.startConditional(account)
+        assertEquals(response.response.credentialId, grant.options.excludeCredentials.single().id)
+        val duplicate = registrationResponse(grant.options.challenge, 0x40)
+        val rejected = registrations.finishConditional(duplicate, grant)
+        assertTrue(rejected is ValidationResult.Invalid)
+        assertEquals("credentialId", rejected.errors.single().field)
+    }
+
+    @Test
+    fun conditionalRegistrationRequiresOriginalAccountAndUnexpiredSession() = runBlocking {
+        val grant = registrations.startConditional(account)
+        val response = registrationResponse(grant.options.challenge, flags = 0x40)
+        users.save(UserAccount(UserHandle.fromBytes(byteArrayOf(9)), account.userName, "Other"))
+        val changed = registrations.finishConditional(response, grant)
+        assertTrue(changed is ValidationResult.Invalid)
+        assertEquals("user", changed.errors.single().field)
+
+        val expired = registrations.startConditional(account)
+        clock += account.timeoutMs + 1
+        val late = registrations.finishConditional(registrationResponse(expired.options.challenge, 0x40), expired)
+        assertTrue(late is ValidationResult.Invalid)
+        assertEquals("challenge", late.errors.single().field)
+        assertTrue(credentials.findById(response.response.credentialId) == null)
+    }
+
+    @Test
+    fun conditionalRegistrationStillEnforcesUserVerificationAndOrigin() = runBlocking {
+        val upgrade = registrations.startConditional(
+            account.copy(userVerification = UserVerificationRequirement.REQUIRED),
         )
-        val options = registrationService.start(startRequest)
-        val credentialId = CredentialId.fromBytes(ByteArray(16) { 0x21 })
-        val attestationObject = attestationObjectWithAuthData(
-            registrationAuthenticatorDataBytes(
-                rpIdHash = rpIdHasher.hashRpId("example.com"),
-                flags = 0x41,
-                signCount = 1,
-                credentialId = credentialId.value.bytes(),
-                cosePublicKey = byteArrayOf(0xA1.toByte(), 0x01, 0x02),
+        val response = registrationResponse(upgrade.options.challenge, 0x40)
+        val failed = registrations.finishConditional(response, upgrade)
+        assertTrue(failed is ValidationResult.Invalid)
+        assertTrue(failed.errors.single().message.contains("User verification"))
+        val next = registrations.startConditional(account)
+        val origin = Origin.parseOrThrow("https://other.example")
+        val wrongOrigin = registrationResponse(next.options.challenge, 0x40, origin)
+        assertTrue(registrations.finishConditional(wrongOrigin, next) is ValidationResult.Invalid)
+        assertTrue(credentials.findById(response.response.credentialId) == null)
+    }
+
+    private val credentials = InMemoryCredentialStore()
+    private val users = InMemoryUserAccountStore()
+    private var clock = 1_000L
+    private val registrations = RegistrationService(
+        challengeStore = InMemoryChallengeStore(),
+        credentialStore = credentials,
+        userAccountStore = users,
+        attestationVerifier = { ValidationResult.Valid(Unit) },
+        rpIdHasher = JvmRpIdHasher(),
+        clientDataDecoder = TestCollectedClientDataDecoder,
+        nowEpochMs = { clock },
+    )
+    private val account = RegistrationStartRequest(
+        rpId = RpId.parseOrThrow("example.com"),
+        rpName = "Example",
+        origin = Origin.parseOrThrow("https://example.com"),
+        userName = "alice",
+        userDisplayName = "Alice",
+        userHandle = UserHandle.fromBytes(ByteArray(16) { 7 }),
+    )
+
+    private fun registrationResponse(
+        challenge: Challenge,
+        flags: Int,
+        origin: Origin = account.origin,
+    ): RegistrationFinishRequest {
+        val id = CredentialId.fromBytes(ByteArray(16) { 0x21 })
+        val data = registrationAuthenticatorDataBytes(
+            rpIdHash = JvmRpIdHasher().hashRpId(account.rpId.value),
+            flags = flags,
+            signCount = 1,
+            credentialId = id.value.bytes(),
+            cosePublicKey = byteArrayOf(0xA1.toByte(), 0x01, 0x02),
+        )
+        return RegistrationFinishRequest(
+            RawRegistrationResponse(
+                credentialId = id,
+                clientDataJson = Base64UrlBytes.parse(
+                    encodeTestCollectedClientData("webauthn.create", challenge, origin),
+                    "clientDataJSON",
+                ).getOrThrow(),
+                attestationObject = Base64UrlBytes.fromBytes(attestationObjectWithAuthData(data)),
             ),
         )
-
-        val finish = registrationService.finish(
-            RegistrationFinishRequest(
-                rawResponse = WebAuthnDtoMapper.toRawModel(RegistrationResponseDto(
-                    id = credentialId.value.encoded(),
-                    rawId = credentialId.value.encoded(),
-                    response = RegistrationResponsePayloadDto(
-                        clientDataJson = Base64UrlBytes.fromBytes(byteArrayOf(1, 2, 3)).encoded(),
-                        attestationObject = Base64UrlBytes.fromBytes(attestationObject).encoded(),
-                    ),
-                )).getOrThrow(),
-                clientData = CollectedClientData(
-                    type = "webauthn.create",
-                    challenge = options.challenge,
-                    origin = startRequest.origin,
-                ),
-            ),
-        )
-
-        assertTrue(finish is ValidationResult.Valid)
-        assertTrue(credentialStore.findById(credentialId) != null)
     }
 
     @Test
