@@ -103,7 +103,7 @@ def validate_evidence(root: Path, items: Any, label: str) -> None:
 
 def validate_inventory(root: Path, manifest: dict[str, Any], today: date | None = None) -> None:
     root = root.resolve()
-    if not isinstance(manifest, dict) or manifest.get("schemaVersion") != 1:
+    if not isinstance(manifest, dict) or manifest.get("schemaVersion") != 2:
         raise ClientParityError("Unsupported client parity inventory schema")
     scope = manifest.get("scope")
     if not isinstance(scope, dict):
@@ -129,12 +129,17 @@ def validate_inventory(root: Path, manifest: dict[str, Any], today: date | None 
     if not isinstance(modules, list) or not modules:
         raise ClientParityError("Client parity inventory requires monitored modules")
 
-    swift_interface_path = repository_path(
-        root,
-        require_nonempty_string(manifest, "swiftInterface", "Client parity inventory"),
-        "Client parity Swift interface",
-    )
-    swift_interface = {line.strip() for line in read(root, swift_interface_path).splitlines()}
+    interfaces = manifest.get("swiftInterfaces")
+    if not isinstance(interfaces, list) or not interfaces or not all(
+        isinstance(path, str) and path.strip() for path in interfaces
+    ):
+        raise ClientParityError("Client parity inventory requires Swift interface paths")
+    if len(set(interfaces)) != len(interfaces):
+        raise ClientParityError("Duplicate Swift interface path")
+    swift_interface: set[str] = set()
+    for path in interfaces:
+        contents = read(root, repository_path(root, path, "Client parity Swift interface"))
+        swift_interface.update(line.strip() for line in contents.splitlines())
     effective_today = today or date.today()
     seen_modules: set[str] = set()
     reviewed_api_dumps: set[str] = set()

@@ -113,6 +113,31 @@ final class DemoViewModelTests: XCTestCase {
         XCTAssertEqual(fixture.viewModel.ceremonyState.status.tone, .warning)
     }
 
+    func testConcurrentActionPreservesActiveCeremony() async {
+        let fixture = Fixture()
+        let model = fixture.viewModel
+        fixture.backend.onStart = {
+            await model.register()
+            XCTAssertEqual(model.ceremonyState, .inProgress(action: .signIn, phase: .starting))
+        }
+        await model.signIn()
+        fixture.backend.onStart = nil
+        XCTAssertEqual(fixture.backend.registrationStarts, 0)
+        XCTAssertEqual(model.ceremonyState, .success(action: .signIn))
+        XCTAssertEqual(model.route, .main)
+    }
+
+    func testSignOutDuringStartSkipsPromptAndFinish() async {
+        let fixture = Fixture()
+        let model = fixture.viewModel
+        fixture.backend.onStart = { await model.signOut() }
+        await model.signIn()
+        fixture.backend.onStart = nil
+        XCTAssertEqual(fixture.passkeys.assertionCalls, 0)
+        XCTAssertEqual(fixture.backend.authenticationFinishes, 0)
+        XCTAssertEqual(model.ceremonyState, .idle)
+    }
+
     func testCapabilitiesAndPrfSessionLifecycle() async throws {
         let fixture = Fixture()
         fixture.passkeys.capabilityValue = PasskeyCapabilities(support: [.prf: .supported])
@@ -244,6 +269,7 @@ private final class FakePasskeyService: PasskeyServing {
     let assertionResponseJSON = Data("{\"authentication\":\"fixture-assertion-response\"}".utf8)
     let prfOutputMarker = Data("fixture-prf-output".utf8)
     var capabilityValue = PasskeyCapabilities()
+    var assertionCalls = 0
     var assertionError: Error?
     var registrationCalls = 0
     private(set) var lastPrfSalt: Data?
@@ -254,6 +280,7 @@ private final class FakePasskeyService: PasskeyServing {
     }
 
     func getAssertion(optionsJSON: Data) async throws -> Data {
+        assertionCalls += 1
         if let assertionError { throw assertionError }
         return assertionResponseJSON
     }

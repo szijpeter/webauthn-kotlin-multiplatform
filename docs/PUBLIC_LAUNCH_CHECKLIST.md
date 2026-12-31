@@ -71,6 +71,6 @@ requires separate evidence.
 For native demo qualification, use a dedicated backend and stop it after the [controlled rejection check](../sample/backend-ktor/README.md#controlled-authentication-rejection).
 
 Review any changes to the client inventory, Swift mappings and deferral deadlines.
-Swift changes require the SDK matrix, public interface and parity checks, both arm64 slices and per-slice
+Swift changes require the SDK matrix, both public interfaces and parity checks, both arm64 slices and per-slice
 metadata/privacy/license checks before merge. Physical-device qualification remains a separate
 release requirement.

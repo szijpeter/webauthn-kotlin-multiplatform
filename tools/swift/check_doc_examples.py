@@ -9,6 +9,9 @@ import tempfile
 root = Path(__file__).resolve().parents[2]
 guide = (root / "swift/README.md").read_text()
 setup, testing, ceremonies, capabilities, prf = re.findall(r"^```swift\n(.*?)^```$", guide, re.M | re.S)
+adapter, run_flow = re.findall(
+    r"^```swift\n(.*?)^```$", (root / "swift/FLOW.md").read_text(), re.M | re.S
+)
 products = Path(sys.argv[1]) / "Build/Products/Release-iphonesimulator"
 
 # Only the host scene, server interface and application data come from the fixture.
@@ -23,6 +26,26 @@ source = setup + testing + """
 @MainActor func example(scene: UIWindowScene, backend: any Backend,
                         callerOwnedRandomSalt: Data, secret: Data, accountID: Data) async throws {
 """ + ceremonies + capabilities + prf + "}\n"
+
+source += adapter + """
+typealias AccountRegistration = String
+typealias Account = String
+
+@MainActor protocol BackendClient {
+    func startRegistration(_ input: AccountRegistration) async throws -> (transactionID: String, optionsJSON: Data)
+    func finishRegistration(transactionID: String, responseJSON: Data) async throws -> Account
+}
+
+@MainActor final class ViewState {
+    var phase: PasskeyPhase?
+    var account: Account?
+    var failure: CeremonyFailure?
+    func showUnknownResult() {}
+}
+
+@MainActor func flowExample(passkeys: any PasskeyClientProtocol, registration: AccountRegistration,
+                            api: any BackendClient, viewState: ViewState) async throws {
+""" + run_flow + "}\n"
 
 with tempfile.TemporaryDirectory() as directory:
     example = Path(directory) / "Guide.swift"

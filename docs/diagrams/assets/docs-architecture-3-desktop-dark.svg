@@ -20,10 +20,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="2721" viewBox="0 0 960 2721" role="img" aria-labelledby="docs-architecture-3-desktop-dark-title docs-architecture-3-desktop-dark-desc" data-diagram="docs-architecture-3">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="2597" viewBox="0 0 960 2597" role="img" aria-labelledby="docs-architecture-3-desktop-dark-title docs-architecture-3-desktop-dark-desc" data-diagram="docs-architecture-3">
 <title id="docs-architecture-3-desktop-dark-title">Client stack</title>
 <desc id="docs-architecture-3-desktop-dark-desc">Each panel shows direct project dependencies. A module can appear in several panels.
-Nodes: webauthn-client-compose; webauthn-client-platform — (androidMain and iosMain); webauthn-client-json-core; webauthn-client-prf-crypto — (optional); webauthn-client-defaults — (recommended composition); webauthn-client-ktor-kotlinx — (default JSON contract); webauthn-client-ktor — (codec-neutral transport); webauthn-client-flow; webauthn-client-core; webauthn-json-api; webauthn-json-kotlinx; webauthn-runtime-core; webauthn-model; WebAuthn Swift package; webauthn-client-swift-bridge — (internal XCFramework); CryptoKit — (PRF sessions).
+Nodes: webauthn-client-compose; webauthn-client-platform — (androidMain and iosMain); webauthn-client-json-core; webauthn-client-prf-crypto — (optional); webauthn-client-defaults — (recommended composition); webauthn-client-ktor-kotlinx — (default JSON contract); webauthn-client-ktor — (codec-neutral transport); webauthn-client-flow; webauthn-client-core; webauthn-json-api; webauthn-json-kotlinx; webauthn-runtime-core; webauthn-model; WebAuthn Swift package; webauthn-client-swift-bridge — (internal XCFramework); CryptoKit — (PRF sessions); WebAuthnFlow — (optional orchestration).
 1. webauthn-client-compose → webauthn-client-core.
 2. webauthn-client-compose → webauthn-client-flow.
 3. webauthn-client-compose → webauthn-client-platform (androidMain and iosMain).
@@ -49,7 +49,8 @@ Nodes: webauthn-client-compose; webauthn-client-platform — (androidMain and io
 23. webauthn-client-swift-bridge (internal XCFramework) → webauthn-client-platform (androidMain and iosMain).
 24. webauthn-client-swift-bridge (internal XCFramework) → webauthn-client-json-core.
 25. webauthn-client-swift-bridge (internal XCFramework) → webauthn-json-kotlinx.
-26. webauthn-client-swift-bridge (internal XCFramework) → webauthn-runtime-core.</desc>
+26. webauthn-client-swift-bridge (internal XCFramework) → webauthn-runtime-core.
+27. WebAuthnFlow (optional orchestration) → WebAuthn Swift package.</desc>
 <defs><style>svg{--paper:#1d242d;--ink:#edf1f5;--muted:#b4bfcc;--line:#3c4755;--panel:#28313d;--accent:#82b5e8;--soft:#263f58;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}text{font-kerning:normal}</style>
 <marker id="docs-architecture-3-desktop-dark-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 1 L 7 4 L 0 7 Z" fill="#b4bfcc"/></marker></defs>
 <rect width="100%" height="100%" rx="16" fill="var(--paper)"/>
@@ -190,45 +191,52 @@ Nodes: webauthn-client-compose; webauthn-client-platform — (androidMain and io
 <text x="692.50" y="2052.88" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-runtime-core</text>
 </g>
 <text x="32.00" y="2156.38" font-size="20" fill="var(--ink)" font-weight="650" text-anchor="start" >Native Swift package and internal bridge</text>
-<path d="M 303.33 2372.73 C 316.97 2375.58 330.89 2378.48 344.63 2381.35" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-dark-arrow)" data-edge="e21" data-from="SWIFT" data-to="SWIFT_BRIDGE"/>
-<path d="M 303.33 2320.03 C 316.97 2317.18 330.89 2314.28 344.63 2311.41" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-dark-arrow)" data-edge="e22" data-from="SWIFT" data-to="CRYPTOKIT"/>
-<path d="M 607.33 2437.82 C 620.97 2440.90 634.89 2444.03 648.63 2447.12" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-dark-arrow)" data-edge="e23" data-from="SWIFT_BRIDGE" data-to="PLATFORM"/>
-<path d="M 586.20 2354.46 C 593.42 2349.63 600.43 2344.59 607.00 2339.38 632.89 2318.86 630.22 2303.73 657.00 2284.38 661.50 2281.13 666.21 2278.01 671.07 2275.02" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-dark-arrow)" data-edge="e24" data-from="SWIFT_BRIDGE" data-to="JSON"/>
-<path d="M 607.33 2380.52 C 620.97 2377.40 634.89 2374.22 648.63 2371.08" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-dark-arrow)" data-edge="e25" data-from="SWIFT_BRIDGE" data-to="JSON_KOTLINX"/>
-<path d="M 537.22 2464.17 C 570.28 2494.47 613.93 2531.36 657.00 2558.38 662.83 2562.04 668.94 2565.58 675.19 2568.99" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-dark-arrow)" data-edge="e26" data-from="SWIFT_BRIDGE" data-to="RUNTIME"/>
+<path d="M 461.63 2323.07 C 471.79 2325.19 482.15 2327.35 492.38 2329.49" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-dark-arrow)" data-edge="e21" data-from="SWIFT" data-to="SWIFT_BRIDGE"/>
+<path d="M 461.63 2283.83 C 471.79 2281.71 482.15 2279.55 492.38 2277.42" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-dark-arrow)" data-edge="e22" data-from="SWIFT" data-to="CRYPTOKIT"/>
+<path d="M 687.96 2371.53 C 698.12 2373.82 708.48 2376.15 718.71 2378.45" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-dark-arrow)" data-edge="e23" data-from="SWIFT_BRIDGE" data-to="PLATFORM"/>
+<path d="M 672.23 2309.47 C 677.61 2305.87 682.82 2302.12 687.72 2298.24 706.99 2282.96 705.00 2271.70 724.94 2257.29 728.29 2254.87 731.80 2252.55 735.42 2250.32" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-dark-arrow)" data-edge="e24" data-from="SWIFT_BRIDGE" data-to="JSON"/>
+<path d="M 687.96 2328.87 C 698.12 2326.55 708.48 2324.18 718.71 2321.84" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-dark-arrow)" data-edge="e25" data-from="SWIFT_BRIDGE" data-to="JSON_KOTLINX"/>
+<path d="M 635.38 2391.25 C 660.00 2414.05 692.63 2441.83 724.94 2462.03 728.92 2464.52 733.06 2466.92 737.31 2469.24" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-dark-arrow)" data-edge="e26" data-from="SWIFT_BRIDGE" data-to="RUNTIME"/>
+<path d="M 235.30 2303.45 C 245.36 2303.45 255.63 2303.45 265.77 2303.45" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-3-desktop-dark-arrow)" data-edge="e27" data-from="SWIFT_FLOW" data-to="SWIFT"/>
 <g data-node="CRYPTOKIT">
-<rect x="353.00" y="2241.38" width="254.00" height="84.00" rx="9" fill="var(--soft)" stroke="var(--accent)" />
-<text x="480.00" y="2278.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >CryptoKit</text>
-<text x="480.00" y="2303.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >(PRF sessions)</text>
+<rect x="498.61" y="2225.28" width="189.10" height="62.54" rx="9" fill="var(--soft)" stroke="var(--accent)" />
+<text x="593.16" y="2252.83" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >CryptoKit</text>
+<text x="593.16" y="2271.44" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >(PRF sessions)</text>
 </g>
 <g data-node="JSON">
-<rect x="657.00" y="2186.38" width="254.00" height="84.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
-<text x="784.00" y="2223.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-json-</text>
-<text x="784.00" y="2248.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >core</text>
+<rect x="724.94" y="2184.33" width="189.10" height="62.54" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="819.49" y="2211.88" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-json-</text>
+<text x="819.49" y="2230.49" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >core</text>
 </g>
 <g data-node="JSON_KOTLINX">
-<rect x="657.00" y="2299.38" width="254.00" height="82.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
-<text x="784.00" y="2347.88" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-json-kotlinx</text>
+<rect x="724.94" y="2268.46" width="189.10" height="61.05" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="819.49" y="2304.57" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-json-kotlinx</text>
 </g>
 <g data-node="PLATFORM">
-<rect x="657.00" y="2410.38" width="254.00" height="134.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
-<text x="784.00" y="2447.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-</text>
-<text x="784.00" y="2472.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >platform</text>
-<text x="784.00" y="2497.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >(androidMain and</text>
-<text x="784.00" y="2522.38" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >iosMain)</text>
+<rect x="724.94" y="2351.10" width="189.10" height="99.76" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="819.49" y="2378.65" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-</text>
+<text x="819.49" y="2397.26" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >platform</text>
+<text x="819.49" y="2415.87" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >(androidMain and</text>
+<text x="819.49" y="2434.48" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >iosMain)</text>
 </g>
 <g data-node="RUNTIME">
-<rect x="657.00" y="2573.38" width="254.00" height="82.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
-<text x="784.00" y="2621.88" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-runtime-core</text>
+<rect x="724.94" y="2472.45" width="189.10" height="61.05" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="819.49" y="2508.56" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-runtime-core</text>
 </g>
 <g data-node="SWIFT">
-<rect x="49.00" y="2305.38" width="254.00" height="82.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
-<text x="176.00" y="2353.88" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >WebAuthn Swift package</text>
+<rect x="272.28" y="2272.93" width="189.10" height="61.05" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="366.84" y="2309.04" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >WebAuthn Swift package</text>
 </g>
 <g data-node="SWIFT_BRIDGE">
-<rect x="353.00" y="2354.88" width="254.00" height="109.00" rx="9" fill="var(--panel)" stroke="var(--line)" />
-<text x="480.00" y="2391.88" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-swift-</text>
-<text x="480.00" y="2416.88" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >bridge</text>
-<text x="480.00" y="2441.88" font-size="20.0" fill="var(--ink)" font-weight="600" text-anchor="middle" >(internal XCFramework)</text>
+<rect x="498.61" y="2309.78" width="189.10" height="81.15" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="593.16" y="2337.33" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >webauthn-client-swift-</text>
+<text x="593.16" y="2355.94" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >bridge</text>
+<text x="593.16" y="2374.55" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >(internal XCFramework)</text>
+</g>
+<g data-node="SWIFT_FLOW">
+<rect x="45.96" y="2262.88" width="189.10" height="81.15" rx="9" fill="var(--panel)" stroke="var(--line)" />
+<text x="140.51" y="2290.42" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >WebAuthnFlow</text>
+<text x="140.51" y="2309.04" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >(optional</text>
+<text x="140.51" y="2327.65" font-size="14.89" fill="var(--ink)" font-weight="600" text-anchor="middle" >orchestration)</text>
 </g>
 </svg>

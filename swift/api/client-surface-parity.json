@@ -1,6 +1,9 @@
 {
-  "schemaVersion": 1,
-  "swiftInterface": "swift/api/WebAuthn.swiftinterface",
+  "schemaVersion": 2,
+  "swiftInterfaces": [
+    "swift/api/WebAuthn.swiftinterface",
+    "swift/api/WebAuthnFlow.swiftinterface"
+  ],
   "scope": {
     "apiDumpGlob": "client/webauthn-client-*/api/*.klib.api",
     "apiDumpPathsSha256": "83ea26263dd9f1a76db444424051e1f70bf0553157067c752cb69042e550015a",
@@ -299,170 +302,216 @@
       "declarations": [
         {
           "kotlinRoot": "dev.webauthn.client/AuthenticationBackend",
-          "disposition": "deferred",
-          "rationale": "A source-only native ceremony flow is planned so Swift applications can reuse orchestration without adopting transport or UI state.",
+          "disposition": "adapted",
+          "rationale": "Swift exposes the same application-owned start and finish boundary with associated types and JSON Data at its native facade boundary.",
           "symbolsSha256": "65c51b559d29f0fa9a2803ee94caade9e95ade648e892f7bb6858cfc84e2e98f",
-          "swiftSymbols": [],
+          "swiftSymbols": [
+            "@_Concurrency.MainActor public protocol AuthenticationBackend {"
+          ],
           "tests": [
             {
               "path": "client/webauthn-client-flow/src/commonTest/kotlin/dev/webauthn/client/PasskeyFlowTest.kt",
               "contains": "class PasskeyFlowTest"
+            },
+            {
+              "path": "swift/Tests/WebAuthnFlowTests/PasskeyFlowTests.swift",
+              "contains": "testAuthenticationPreservesResponseStateAndOutput"
             }
           ],
           "documentation": [
             {
               "path": "client/webauthn-client-flow/README.md",
               "contains": "# webauthn-client-flow"
+            },
+            {
+              "path": "swift/FLOW.md",
+              "contains": "## Backend contracts"
             }
           ],
-          "owner": "Swift SDK maintainers",
-          "targetPhase": "P3",
-          "tracking": "swift/API_PARITY.md#planned-native-parity-work",
-          "reviewBy": "2027-03-26",
+          "adaptation": "Kotlin typed options and raw response models become UTF-8 JSON Data at the Swift facade boundary.",
           "symbolCount": 3
         },
         {
           "kotlinRoot": "dev.webauthn.client/CeremonyFailure",
-          "disposition": "deferred",
-          "rationale": "A source-only native ceremony flow is planned so Swift applications can reuse orchestration without adopting transport or UI state.",
+          "disposition": "direct",
+          "rationale": "Both APIs classify only concurrent flow use and typed platform-client failures.",
           "symbolsSha256": "666546df88d9087b3eaf3b91bba442a51aecd7a3811d93eddd80a5dff85f2e23",
-          "swiftSymbols": [],
+          "swiftSymbols": [
+            "public enum CeremonyFailure : Swift.Equatable, Swift.Sendable {"
+          ],
           "tests": [
             {
               "path": "client/webauthn-client-flow/src/commonTest/kotlin/dev/webauthn/client/PasskeyFlowTest.kt",
               "contains": "class PasskeyFlowTest"
+            },
+            {
+              "path": "swift/Tests/WebAuthnFlowTests/PasskeyFlowTests.swift",
+              "contains": "testPlatformFailureIsClassifiedAndBackendFailurePropagates"
             }
           ],
           "documentation": [
             {
               "path": "client/webauthn-client-flow/README.md",
               "contains": "# webauthn-client-flow"
+            },
+            {
+              "path": "swift/FLOW.md",
+              "contains": "## Failure and cancellation policy"
             }
           ],
-          "owner": "Swift SDK maintainers",
-          "targetPhase": "P3",
-          "tracking": "swift/API_PARITY.md#planned-native-parity-work",
-          "reviewBy": "2027-03-26",
           "symbolCount": 14
         },
         {
           "kotlinRoot": "dev.webauthn.client/CeremonyResult",
-          "disposition": "deferred",
-          "rationale": "A source-only native ceremony flow is planned so Swift applications can reuse orchestration without adopting transport or UI state.",
+          "disposition": "direct",
+          "rationale": "Both APIs return application output or a deliberately classified ceremony failure.",
           "symbolsSha256": "6a65b24e661198b8033e086d044f04daaaaf7aed28494beb16359b957babc17c",
-          "swiftSymbols": [],
+          "swiftSymbols": [
+            "public enum CeremonyResult<Output> {"
+          ],
           "tests": [
             {
               "path": "client/webauthn-client-flow/src/commonTest/kotlin/dev/webauthn/client/PasskeyFlowTest.kt",
               "contains": "class PasskeyFlowTest"
+            },
+            {
+              "path": "swift/Tests/WebAuthnFlowTests/PasskeyFlowTests.swift",
+              "contains": "testRegistrationPreservesResponseStateOutputAndPhases"
             }
           ],
           "documentation": [
             {
               "path": "client/webauthn-client-flow/README.md",
               "contains": "# webauthn-client-flow"
+            },
+            {
+              "path": "swift/FLOW.md",
+              "contains": "## Failure and cancellation policy"
             }
           ],
-          "owner": "Swift SDK maintainers",
-          "targetPhase": "P3",
-          "tracking": "swift/API_PARITY.md#planned-native-parity-work",
-          "reviewBy": "2027-03-26",
           "symbolCount": 19
         },
         {
           "kotlinRoot": "dev.webauthn.client/CeremonyStart",
-          "disposition": "deferred",
-          "rationale": "A source-only native ceremony flow is planned so Swift applications can reuse orchestration without adopting transport or UI state.",
+          "disposition": "adapted",
+          "rationale": "Swift forwards the same generic state while representing options as UTF-8 JSON Data for the native client facade.",
           "symbolsSha256": "0fcde77263f13f95d165e55c7a309e6da70c20352b4e05dff20fd97f0c199048",
-          "swiftSymbols": [],
+          "swiftSymbols": [
+            "public struct CeremonyStart<State> {"
+          ],
           "tests": [
             {
               "path": "client/webauthn-client-flow/src/commonTest/kotlin/dev/webauthn/client/PasskeyFlowTest.kt",
               "contains": "class PasskeyFlowTest"
+            },
+            {
+              "path": "swift/Tests/WebAuthnFlowTests/PasskeyFlowTests.swift",
+              "contains": "finishedState"
             }
           ],
           "documentation": [
             {
               "path": "client/webauthn-client-flow/README.md",
               "contains": "# webauthn-client-flow"
+            },
+            {
+              "path": "swift/FLOW.md",
+              "contains": "The flow passes the state through"
             }
           ],
-          "owner": "Swift SDK maintainers",
-          "targetPhase": "P3",
-          "tracking": "swift/API_PARITY.md#planned-native-parity-work",
-          "reviewBy": "2027-03-26",
+          "adaptation": "The native facade intentionally retains Data instead of exporting Kotlin protocol-model graphs.",
           "symbolCount": 12
         },
         {
           "kotlinRoot": "dev.webauthn.client/PasskeyFlow",
-          "disposition": "deferred",
-          "rationale": "A source-only native ceremony flow is planned so Swift applications can reuse orchestration without adopting transport or UI state. Swift uses default creation. The Kotlin overload also accepts typed mediation hints.",
+          "disposition": "adapted",
+          "rationale": "A source-only Swift product preserves start-prompt-finish ordering, opaque state, phase callbacks, one-active-operation behavior, and application output. Swift uses default creation. The Kotlin overload also accepts typed mediation hints.",
           "symbolsSha256": "e2f8070069931c3381f459dba842ff0722675d7010adc2de3643c02d299883f6",
-          "swiftSymbols": [],
+          "swiftSymbols": [
+            "@_Concurrency.MainActor final public class PasskeyFlow {"
+          ],
           "tests": [
             {
               "path": "client/webauthn-client-flow/src/commonTest/kotlin/dev/webauthn/client/PasskeyFlowTest.kt",
               "contains": "class PasskeyFlowTest"
+            },
+            {
+              "path": "swift/Tests/WebAuthnFlowTests/PasskeyFlowTests.swift",
+              "contains": "class PasskeyFlowTests"
             }
           ],
           "documentation": [
             {
               "path": "client/webauthn-client-flow/README.md",
               "contains": "# webauthn-client-flow"
+            },
+            {
+              "path": "swift/FLOW.md",
+              "contains": "# Ceremony flow for native Swift"
             }
           ],
-          "owner": "Swift SDK maintainers",
-          "targetPhase": "P3",
-          "tracking": "swift/API_PARITY.md#planned-native-parity-work",
-          "reviewBy": "2027-03-26",
+          "adaptation": "Swift uses async throws for backend and callback failures while keeping typed client failures in CeremonyResult.",
           "symbolCount": 5
         },
         {
           "kotlinRoot": "dev.webauthn.client/PasskeyPhase",
-          "disposition": "deferred",
-          "rationale": "A source-only native ceremony flow is planned so Swift applications can reuse orchestration without adopting transport or UI state.",
+          "disposition": "direct",
+          "rationale": "Swift reports the same starting, platform-prompt, and finishing phases in the same order.",
           "symbolsSha256": "3d5e9878c5db069c3c6edb4386c04e1098c921d937d213f6aa12ed9325907e2b",
-          "swiftSymbols": [],
+          "swiftSymbols": [
+            "public enum PasskeyPhase : Swift.Equatable, Swift.Sendable {"
+          ],
           "tests": [
             {
               "path": "client/webauthn-client-flow/src/commonTest/kotlin/dev/webauthn/client/PasskeyFlowTest.kt",
               "contains": "class PasskeyFlowTest"
+            },
+            {
+              "path": "swift/Tests/WebAuthnFlowTests/PasskeyFlowTests.swift",
+              "contains": "XCTAssertEqual(phases, [.starting, .platformPrompt, .finishing])"
             }
           ],
           "documentation": [
             {
               "path": "client/webauthn-client-flow/README.md",
               "contains": "# webauthn-client-flow"
+            },
+            {
+              "path": "swift/FLOW.md",
+              "contains": "callbacks run in order"
             }
           ],
-          "owner": "Swift SDK maintainers",
-          "targetPhase": "P3",
-          "tracking": "swift/API_PARITY.md#planned-native-parity-work",
-          "reviewBy": "2027-03-26",
           "symbolCount": 8
         },
         {
           "kotlinRoot": "dev.webauthn.client/RegistrationBackend",
-          "disposition": "deferred",
-          "rationale": "A source-only native ceremony flow is planned so Swift applications can reuse orchestration without adopting transport or UI state.",
+          "disposition": "adapted",
+          "rationale": "Swift exposes the same application-owned start and finish boundary with associated types and JSON Data at its native facade boundary.",
           "symbolsSha256": "69b1fe18520d6cfaae78799e40aa06f83bd43600ff08b7f6f24654fd7f580e00",
-          "swiftSymbols": [],
+          "swiftSymbols": [
+            "@_Concurrency.MainActor public protocol RegistrationBackend {"
+          ],
           "tests": [
             {
               "path": "client/webauthn-client-flow/src/commonTest/kotlin/dev/webauthn/client/PasskeyFlowTest.kt",
               "contains": "class PasskeyFlowTest"
+            },
+            {
+              "path": "swift/Tests/WebAuthnFlowTests/PasskeyFlowTests.swift",
+              "contains": "testRegistrationPreservesResponseStateOutputAndPhases"
             }
           ],
           "documentation": [
             {
               "path": "client/webauthn-client-flow/README.md",
               "contains": "# webauthn-client-flow"
+            },
+            {
+              "path": "swift/FLOW.md",
+              "contains": "## Backend contracts"
             }
           ],
-          "owner": "Swift SDK maintainers",
-          "targetPhase": "P3",
-          "tracking": "swift/API_PARITY.md#planned-native-parity-work",
-          "reviewBy": "2027-03-26",
+          "adaptation": "Kotlin typed options and raw response models become UTF-8 JSON Data at the Swift facade boundary.",
           "symbolCount": 3
         }
       ]

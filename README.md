@@ -167,6 +167,7 @@ For iOS 16+ on arm64 devices and simulators, follow the [native Swift guide](./s
 or try the [SwiftUI sample](./sample/swift-passkey/README.md). The local package needs a built
 XCFramework. Only use tags with a verified Swift manifest and matching release assets.
 Apps can inject a `PasskeyClient` in production and a `PasskeyClientProtocol` fake in tests.
+Add [`WebAuthnFlow`](swift/FLOW.md) to coordinate start, prompt and finish with your own backend.
 
 ### Kotlin and JVM
 
