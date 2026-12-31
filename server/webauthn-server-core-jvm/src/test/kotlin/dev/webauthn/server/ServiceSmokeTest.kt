@@ -28,11 +28,15 @@ import dev.webauthn.serialization.RegistrationResponsePayloadDto
 import dev.webauthn.serialization.WebAuthnDtoMapper
 import dev.webauthn.server.crypto.JvmRpIdHasher
 import dev.webauthn.server.crypto.JvmSignatureVerifier
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import java.security.MessageDigest
 import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class ServiceSmokeTest {
@@ -91,6 +95,46 @@ class ServiceSmokeTest {
     }
 
     @Test
+    fun overlappingRegistrationsCannotReplaceAnExistingCredential() = runBlocking {
+        val service = registrationService(object : CredentialStore by credentials {
+            override suspend fun save(credential: StoredCredential) {
+                yield() // Let the second finish reach the store before this write completes.
+                credentials.save(credential)
+            }
+        })
+        val other = account.copy(userName = "bob", userHandle = UserHandle.fromBytes(ByteArray(16) { 8 }))
+        val first = registrationResponse(service.start(account).challenge, 0x41)
+        val second = registrationResponse(service.start(other).challenge, 0x41)
+        val saved = async { service.finish(first) }
+        val duplicate = async { service.finish(second) }
+        assertTrue(saved.await() is ValidationResult.Valid)
+        val rejected = duplicate.await()
+        assertTrue(rejected is ValidationResult.Invalid)
+        assertEquals("credentialId", rejected.errors.single().field)
+        assertEquals(account.userHandle, credentials.findById(first.response.credentialId)?.userId)
+        assertTrue(credentials.findByUserId(other.userHandle).isEmpty())
+    }
+
+    @Test
+    fun cancelledCredentialWriteAllowsRetryWithAFreshChallenge() = runBlocking {
+        var first = true
+        val service = registrationService(object : CredentialStore by credentials {
+            override suspend fun save(credential: StoredCredential) {
+                if (first) {
+                    first = false
+                    throw CancellationException("Write cancelled")
+                }
+                credentials.save(credential)
+            }
+        })
+
+        val cancelled = registrationResponse(service.start(account).challenge, 0x41)
+        assertFailsWith<CancellationException> { service.finish(cancelled) }
+        val retry = registrationResponse(service.start(account).challenge, 0x41)
+        assertTrue(service.finish(retry) is ValidationResult.Valid)
+    }
+
+    @Test
     fun conditionalRegistrationCannotReplaceAnExistingCredential() = runBlocking {
         val first = registrations.start(account)
         val response = registrationResponse(first.challenge, 0x41)
@@ -139,9 +183,11 @@ class ServiceSmokeTest {
     private val credentials = InMemoryCredentialStore()
     private val users = InMemoryUserAccountStore()
     private var clock = 1_000L
-    private val registrations = RegistrationService(
+    private val registrations = registrationService(credentials)
+
+    private fun registrationService(store: CredentialStore) = RegistrationService(
         challengeStore = InMemoryChallengeStore(),
-        credentialStore = credentials,
+        credentialStore = store,
         userAccountStore = users,
         attestationVerifier = { ValidationResult.Valid(Unit) },
         rpIdHasher = JvmRpIdHasher(),

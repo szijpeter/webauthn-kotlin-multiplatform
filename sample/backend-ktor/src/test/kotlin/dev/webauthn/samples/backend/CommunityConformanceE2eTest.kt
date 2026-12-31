@@ -167,6 +167,25 @@ class CommunityConformanceE2eTest {
     }
 
     @Test
+    fun freshChallengeCannotReassignAnExistingCredential() = canary {
+        suspend fun options(name: String) = codec.decodeCreationOptions(
+            postJson("/attestation/options", """{"username":"$name"}""").bodyAsText(),
+        ).getOrThrow()
+
+        val bridge = FixtureRegistrationBridge(FIXTURE_ORIGIN)
+        suspend fun register(name: String): HttpStatusCode {
+            val response = bridge.createCredential(options(name))
+            val body = KotlinxKtorPasskeyContractCodec().encodeRegistrationFinish(Unit, response)
+            return postJson("/attestation/result", body).status
+        }
+
+        assertEquals(HttpStatusCode.OK, register("arthur"))
+        assertEquals(HttpStatusCode.BadRequest, register("ford"))
+        assertEquals(FIXTURE_CREDENTIAL_ID, options("arthur").excludeCredentials.single().id.value.encoded())
+        assertTrue(options("ford").excludeCredentials.isEmpty())
+    }
+
+    @Test
     fun passkeyFlowCanRunRegistrationThroughConformanceRouteOverrides() = canary {
         val backend = KotlinxKtorPasskeyBackend(
             httpClient = client,

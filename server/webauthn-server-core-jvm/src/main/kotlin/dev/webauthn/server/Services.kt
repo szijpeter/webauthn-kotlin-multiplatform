@@ -15,6 +15,7 @@ import dev.webauthn.crypto.RpIdHasher
 import dev.webauthn.crypto.SignatureVerifier
 import dev.webauthn.json.CollectedClientDataDecoder
 import dev.webauthn.model.AuthenticationResponse
+import dev.webauthn.model.CredentialId
 import dev.webauthn.model.ExperimentalWebAuthnL3Api
 import dev.webauthn.model.Origin
 import dev.webauthn.model.PublicKeyCredentialCreationOptions
@@ -29,6 +30,7 @@ import dev.webauthn.model.UserVerificationRequirement
 import dev.webauthn.model.UserHandle
 import dev.webauthn.model.ValidationResult
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Server-held continuation for a recently authenticated account. Return only [options] to the
@@ -53,6 +55,8 @@ public class RegistrationService(
         NoOpOriginMetadataProvider,
     private val nowEpochMs: () -> Long = { System.currentTimeMillis() },
 ) {
+    private val pendingCredentialIds = ConcurrentHashMap.newKeySet<CredentialId>()
+
     public suspend fun start(request: RegistrationStartRequest): PublicKeyCredentialCreationOptions =
         start(request, CeremonyType.REGISTRATION)
 
@@ -206,12 +210,23 @@ public class RegistrationService(
             }
         }
 
-        val credential = storedCredentialFromAttestedData(input)
-        if (conditional && credentialStore.findById(credential.credentialId) != null) {
+        if (!saveNewCredential(storedCredentialFromAttestedData(input))) {
             return failure("credentialId", "Credential is already registered")
         }
-        credentialStore.save(credential)
         return ValidationResult.Valid(response)
+    }
+
+    // WebAuthn §7.1 step 26. Two different challenges can finish while a store write is suspended.
+    private suspend fun saveNewCredential(credential: StoredCredential): Boolean {
+        val id = credential.credentialId
+        if (!pendingCredentialIds.add(id)) return false
+        try {
+            if (credentialStore.findById(id) != null) return false
+            credentialStore.save(credential)
+            return true
+        } finally {
+            pendingCredentialIds.remove(id)
+        }
     }
 }
 

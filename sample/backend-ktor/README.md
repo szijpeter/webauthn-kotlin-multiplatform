@@ -96,8 +96,8 @@ address. Use only test accounts.
    Contradictory values fail before registration.
 3. Send `POST /attestation/result` with the public-key credential, directly or inside the Ktor
    `response` envelope. Only this adapter can fill in a missing `rawId` from `id`. Success returns
-   `status=ok` and the credential ID. Invalid JSON, mismatched IDs, wrong origins and reused
-   challenges return HTTP 400 with `status=failed` and `errorMessage`.
+   `status=ok` and the credential ID. Invalid JSON, conflicting or registered IDs, wrong origins
+   and reused challenges return HTTP 400 with `status=failed` and `errorMessage`.
 
 Both routes use strict verification and separate in-memory users, challenges and keys. They cannot
 finish ordinary demo requests or enroll a passkey for demo sign-in. Android and iOS normally use

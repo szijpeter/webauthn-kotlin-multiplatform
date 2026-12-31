@@ -98,6 +98,9 @@ flowchart LR
 
 ## Pitfalls and limits
 
+- Both registration paths reject an existing credential ID, even with a fresh challenge for another account.
+  A single `RegistrationService` also rejects concurrent finishes for the same ID. When several services
+  share storage, enforce insert-only registration and uniqueness in the shared store as well.
 - Services depend on correctly implemented store semantics (challenge expiry, credential lookup, counter updates).
 - Registration and authentication keep shared fail-fast origin/session handling internally, so callers should expect matching origin-mismatch behavior across both ceremony types.
 - `RegistrationService.finish()` now returns a typed validation error when the user disappears between start and finish instead of throwing from the user store lookup.
