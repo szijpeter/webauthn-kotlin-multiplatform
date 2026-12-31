@@ -41,11 +41,17 @@ When reporting, include affected module(s), threat model assumptions, and whethe
 - Java/Kotlin CodeQL scanning is temporarily disabled while the current CodeQL CLI toolchain does not support Kotlin `2.3.10`.
 - Dependency risk is enforced on pull requests via `actions/dependency-review-action`.
 - CI checkout steps disable persisted Git credentials before Gradle executes repository code.
+- The Swift CI job has read-only repository access and validates the static XCFramework's slices, privacy
+  manifest, required-reason API boundary, build-path hygiene, public API baseline, and Kotlin/Swift semantic parity.
 - The privileged Diff Breakdown workflow pins executable action code to a full commit SHA and loads data-only configuration from the exact pull-request base commit. It never checks out or executes a pull-request head; untrusted pull-request content is consumed only as GitHub API metadata, with `contents: read` and `pull-requests: write` permissions.
 - Renovate manages dependency and GitHub Actions updates. To work around [Maven Central rate limits](https://github.com/szijpeter/webauthn-kotlin-multiplatform/issues/33), it temporarily checks Google's Maven Central mirror for the four KmmResult and Signum modules listed in [the Renovate configuration](.github/renovate.json). Gradle still resolves dependencies from the repositories in [settings.gradle.kts](settings.gradle.kts).
 - The sample backend defaults to strict attestation verification; use `WEBAUTHN_SAMPLE_ATTESTATION=NONE` only as an explicit local-development override.
 - Maven Central publication is a manual workflow and requires signing plus Central Portal credentials.
-- The Central publishing job runs with read-only repository contents and disables persisted Git credentials before executing Gradle. A separate `publish-and-release`-only job receives `contents:write` solely to create the matching GitHub release tag from curated changelog notes.
+- The Central publishing job runs with read-only repository contents and disables persisted Git credentials before executing Gradle. A separate GitHub-release job receives `contents:write` only after Central succeeds or after recovery verifies the original source, run attempt and successful Central publication step. It creates or verifies a detached release commit whose only tree change is the checksum-pinned Swift package manifest, reconciles the coordinated tag/release from immutable retained inputs, reads back exact assets, repairs only missing expected assets, and rejects conflicting or extra release state.
+
+The Swift finalizer checks the exact manifest bytes against the trusted renderer before writing.
+A fresh run rechecks for existing drafts with its write-scoped token. The consumer build runs in
+a separate read-only job. Recovery requires a successful coordinated publication in the original attempt.
 
 The documentation workflow validates diagram assets and packages an offline archive with source provenance. The archive requires no release write access.
 
