@@ -1,0 +1,1113 @@
+{
+  "schemaVersion": 1,
+  "swiftInterface": "swift/api/WebAuthn.swiftinterface",
+  "scope": {
+    "apiDumpGlob": "client/webauthn-client-*/api/*.klib.api",
+    "apiDumpPathsSha256": "83ea26263dd9f1a76db444424051e1f70bf0553157067c752cb69042e550015a",
+    "monitoredSymbolCount": 432,
+    "exclusions": [
+      {
+        "apiDump": "client/webauthn-client-compose/api/webauthn-client-compose.klib.api",
+        "rationale": "Compose lifecycle helpers are Kotlin UI integration APIs, not native Swift application contracts.",
+        "coveredBy": "Kotlin BCV, Compose sample tests, and the Compose client module documentation.",
+        "tests": [
+          {
+            "path": "sample/compose-passkey/src/commonTest/kotlin/dev/webauthn/samples/composepasskey/PasskeyDemoFlowIntegrationTest.kt",
+            "contains": "class PasskeyDemoFlowIntegrationTest"
+          }
+        ],
+        "documentation": [
+          {
+            "path": "client/webauthn-client-compose/README.md",
+            "contains": "# webauthn-client-compose"
+          }
+        ]
+      },
+      {
+        "apiDump": "client/webauthn-client-swift-bridge/api/webauthn-client-swift-bridge.klib.api",
+        "rationale": "The generated bridge is an internal implementation boundary rather than a supported consumer surface.",
+        "coveredBy": "Its KLIB baseline, bridge tests, XCFramework inspection, and the direct semantic parity contract.",
+        "tests": [
+          {
+            "path": "client/webauthn-client-swift-bridge/src/iosTest/kotlin/dev/webauthn/client/swift/SwiftPasskeyBridgeTest.kt",
+            "contains": "class SwiftPasskeyBridgeTest"
+          }
+        ],
+        "documentation": [
+          {
+            "path": "client/webauthn-client-swift-bridge/README.md",
+            "contains": "# webauthn-client-swift-bridge"
+          }
+        ]
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "webauthn-client-core",
+      "apiDump": "client/webauthn-client-core/api/webauthn-client-core.klib.api",
+      "capability": "Ceremony client, outcomes, errors, and capability reporting.",
+      "declarations": [
+        {
+          "kotlinRoot": "dev.webauthn.client/CapabilitySupport",
+          "disposition": "direct",
+          "rationale": "Swift exposes the same three support states as a native enum.",
+          "symbolsSha256": "2fd88ff4dc5fa88500da3d3c58fdaef52827729d3f49d5da049a3a8a94f352f4",
+          "swiftSymbols": [
+            "public enum CapabilitySupport : Swift.String, Swift.Codable, Swift.Sendable {"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-core/src/commonTest/kotlin/dev/webauthn/client/PasskeyClientTest.kt",
+              "contains": "class PasskeyClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-core/README.md",
+              "contains": "# webauthn-client-core"
+            }
+          ],
+          "symbolCount": 8
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/DefaultPasskeyClient",
+          "disposition": "adapted",
+          "rationale": "Consumers receive default behavior without importing Kotlin construction types. Swift uses default creation. The Kotlin overload also accepts typed mediation hints.",
+          "symbolsSha256": "4331295478619c87942e0a22b72ca5203a9bb7b3dcd68e4f2a6a2c4abd1804f5",
+          "swiftSymbols": [
+            "@_Concurrency.MainActor public init(presentationAnchorProvider: @escaping WebAuthn.PasskeyClient.PresentationAnchorProvider)"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-core/src/commonTest/kotlin/dev/webauthn/client/PasskeyClientTest.kt",
+              "contains": "class PasskeyClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-core/README.md",
+              "contains": "# webauthn-client-core"
+            }
+          ],
+          "adaptation": "The Swift initializer constructs the internal default Kotlin iOS client and bridge.",
+          "symbolCount": 6
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/PasskeyCapabilities",
+          "disposition": "direct",
+          "rationale": "Swift exposes the same capability snapshot and support lookup semantics.",
+          "symbolsSha256": "392ddb2780882b0d237a7eb7c676d25d20a80afad83340581908ea40ed2166f7",
+          "swiftSymbols": [
+            "public struct PasskeyCapabilities : Swift.Equatable, Swift.Sendable {"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-core/src/commonTest/kotlin/dev/webauthn/client/PasskeyClientTest.kt",
+              "contains": "class PasskeyClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-core/README.md",
+              "contains": "# webauthn-client-core"
+            }
+          ],
+          "symbolCount": 9
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/PasskeyCapability",
+          "disposition": "adapted",
+          "rationale": "The native value preserves capability kind and identifier, including unknown values.",
+          "symbolsSha256": "c917a4781ce3554e831fac1499711409bfae14cd90a7fbe8e83b253c514addfc",
+          "swiftSymbols": [
+            "public struct PasskeyCapability : Swift.Hashable, Swift.Codable, Swift.Sendable {"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-core/src/commonTest/kotlin/dev/webauthn/client/PasskeyClientTest.kt",
+              "contains": "class PasskeyClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-core/README.md",
+              "contains": "# webauthn-client-core"
+            }
+          ],
+          "adaptation": "The sealed Kotlin capability namespace becomes a Sendable Swift value with an explicit kind.",
+          "symbolCount": 19
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/PasskeyClient",
+          "disposition": "adapted",
+          "rationale": "Swift exposes the same ceremonies and capabilities through a MainActor-isolated native client. Swift uses default creation. The Kotlin overload also accepts typed mediation hints.",
+          "symbolsSha256": "4e7d393dd1228653ac19f491588ab633b3d7b2efc6a3d0f6504b585176f7ee60",
+          "swiftSymbols": [
+            "@_hasMissingDesignatedInitializers @_Concurrency.MainActor final public class PasskeyClient {"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-core/src/commonTest/kotlin/dev/webauthn/client/PasskeyClientTest.kt",
+              "contains": "class PasskeyClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-core/README.md",
+              "contains": "# webauthn-client-core"
+            }
+          ],
+          "adaptation": "Typed Kotlin options and results cross the native boundary as UTF-8 JSON Data and async throws.",
+          "symbolCount": 5
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/PasskeyClientError",
+          "disposition": "adapted",
+          "rationale": "Swift uses a native Error enum while preserving every Kotlin domain failure.",
+          "symbolsSha256": "89f8feaa8c326d4f96647d1630bf4e1f0c3e9648a855567bb3cf4533304d0bb9",
+          "swiftSymbols": [
+            "public enum PasskeyClientError : Swift.Error, Swift.Equatable, Foundation.LocalizedError, Swift.Sendable {"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-core/src/commonTest/kotlin/dev/webauthn/client/PasskeyClientTest.kt",
+              "contains": "class PasskeyClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-core/README.md",
+              "contains": "# webauthn-client-core"
+            }
+          ],
+          "adaptation": "Kotlin error subtypes map exhaustively to stable Swift error cases.",
+          "symbolCount": 48
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/PasskeyCreateOptions",
+          "disposition": "kotlin-specific",
+          "rationale": "Kotlin selects Default or Conditional on its typed overload. Swift JSON registration uses Default and reports conditional capability separately.",
+          "symbolsSha256": "a0377cd2907173709ca762820133f79ef4df7c17d07238b6ff6b44d9c925bdf8",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-core/src/commonTest/kotlin/dev/webauthn/client/DefaultPasskeyClientTest.kt",
+              "contains": "fun createCredential_passes_create_options_to_bridge"
+            },
+            {
+              "path": "tools/swift/test_check_parity.py",
+              "contains": "test_conditional_overload_is_checked_independently_of_order"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "swift/API_PARITY.md",
+              "contains": "Selecting conditional mediation"
+            }
+          ],
+          "symbolCount": 7
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/PasskeyPlatformBridge",
+          "disposition": "adapted",
+          "rationale": "The public Swift closure preserves late anchor resolution without exposing Kotlin platform types. Swift uses default creation. The Kotlin overload also accepts typed mediation hints.",
+          "symbolsSha256": "ec0736980a32012f2bdfe52da85852aacaec8af653e858eb99a4a55a9942b62c",
+          "swiftSymbols": [
+            "public typealias PresentationAnchorProvider = @_Concurrency.MainActor @Sendable () -> UIKit.UIWindow?"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-core/src/commonTest/kotlin/dev/webauthn/client/PasskeyClientTest.kt",
+              "contains": "class PasskeyClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-core/README.md",
+              "contains": "# webauthn-client-core"
+            }
+          ],
+          "adaptation": "The Kotlin platform bridge stays internal while Swift owns presentation-anchor lookup.",
+          "symbolCount": 6
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/PasskeyResult",
+          "disposition": "adapted",
+          "rationale": "Idiomatic async throws preserves the outcome and cancellation semantics without exporting a generic sealed result.",
+          "symbolsSha256": "f7dd3831087ce3834145de6fea19848a341f2f73393e8389cb88dcf8ed86cb77",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-core/src/commonTest/kotlin/dev/webauthn/client/PasskeyClientTest.kt",
+              "contains": "class PasskeyClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-core/README.md",
+              "contains": "# webauthn-client-core"
+            }
+          ],
+          "adaptation": "Kotlin success and failure values become Swift return values and thrown typed errors; cancellation remains CancellationError.",
+          "symbolCount": 19
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/PlatformCapability",
+          "disposition": "adapted",
+          "rationale": "The namespace prevents collisions with WebAuthn extension identifiers.",
+          "symbolsSha256": "f12a8bbe317b0e6fb44b6af9fc7ea9b15aa4631a821b40bd778414affc72dc72",
+          "swiftSymbols": [
+            "public enum PasskeyCapabilityKind : Swift.String, Swift.Codable, Swift.Sendable {",
+            "public static let conditionalCreate: WebAuthn.PasskeyCapability"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-core/src/commonTest/kotlin/dev/webauthn/client/PasskeyClientTest.kt",
+              "contains": "class PasskeyClientTest"
+            },
+            {
+              "path": "swift/Tests/WebAuthnTests/PasskeyClientTests.swift",
+              "contains": "func testConditionalCreateIsAnExplicitPlatformCapability"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-core/README.md",
+              "contains": "# webauthn-client-core"
+            }
+          ],
+          "adaptation": "Platform capability objects become values in the Swift platform capability namespace.",
+          "symbolCount": 18
+        }
+      ]
+    },
+    {
+      "name": "webauthn-client-flow",
+      "apiDump": "client/webauthn-client-flow/api/webauthn-client-flow.klib.api",
+      "capability": "Application-neutral registration and authentication orchestration.",
+      "declarations": [
+        {
+          "kotlinRoot": "dev.webauthn.client/AuthenticationBackend",
+          "disposition": "deferred",
+          "rationale": "A source-only native ceremony flow is planned so Swift applications can reuse orchestration without adopting transport or UI state.",
+          "symbolsSha256": "65c51b559d29f0fa9a2803ee94caade9e95ade648e892f7bb6858cfc84e2e98f",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-flow/src/commonTest/kotlin/dev/webauthn/client/PasskeyFlowTest.kt",
+              "contains": "class PasskeyFlowTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-flow/README.md",
+              "contains": "# webauthn-client-flow"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P3",
+          "tracking": "swift/API_PARITY.md#planned-native-parity-work",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 3
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/CeremonyFailure",
+          "disposition": "deferred",
+          "rationale": "A source-only native ceremony flow is planned so Swift applications can reuse orchestration without adopting transport or UI state.",
+          "symbolsSha256": "666546df88d9087b3eaf3b91bba442a51aecd7a3811d93eddd80a5dff85f2e23",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-flow/src/commonTest/kotlin/dev/webauthn/client/PasskeyFlowTest.kt",
+              "contains": "class PasskeyFlowTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-flow/README.md",
+              "contains": "# webauthn-client-flow"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P3",
+          "tracking": "swift/API_PARITY.md#planned-native-parity-work",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 14
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/CeremonyResult",
+          "disposition": "deferred",
+          "rationale": "A source-only native ceremony flow is planned so Swift applications can reuse orchestration without adopting transport or UI state.",
+          "symbolsSha256": "6a65b24e661198b8033e086d044f04daaaaf7aed28494beb16359b957babc17c",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-flow/src/commonTest/kotlin/dev/webauthn/client/PasskeyFlowTest.kt",
+              "contains": "class PasskeyFlowTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-flow/README.md",
+              "contains": "# webauthn-client-flow"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P3",
+          "tracking": "swift/API_PARITY.md#planned-native-parity-work",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 19
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/CeremonyStart",
+          "disposition": "deferred",
+          "rationale": "A source-only native ceremony flow is planned so Swift applications can reuse orchestration without adopting transport or UI state.",
+          "symbolsSha256": "0fcde77263f13f95d165e55c7a309e6da70c20352b4e05dff20fd97f0c199048",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-flow/src/commonTest/kotlin/dev/webauthn/client/PasskeyFlowTest.kt",
+              "contains": "class PasskeyFlowTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-flow/README.md",
+              "contains": "# webauthn-client-flow"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P3",
+          "tracking": "swift/API_PARITY.md#planned-native-parity-work",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 12
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/PasskeyFlow",
+          "disposition": "deferred",
+          "rationale": "A source-only native ceremony flow is planned so Swift applications can reuse orchestration without adopting transport or UI state. Swift uses default creation. The Kotlin overload also accepts typed mediation hints.",
+          "symbolsSha256": "e2f8070069931c3381f459dba842ff0722675d7010adc2de3643c02d299883f6",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-flow/src/commonTest/kotlin/dev/webauthn/client/PasskeyFlowTest.kt",
+              "contains": "class PasskeyFlowTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-flow/README.md",
+              "contains": "# webauthn-client-flow"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P3",
+          "tracking": "swift/API_PARITY.md#planned-native-parity-work",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 5
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/PasskeyPhase",
+          "disposition": "deferred",
+          "rationale": "A source-only native ceremony flow is planned so Swift applications can reuse orchestration without adopting transport or UI state.",
+          "symbolsSha256": "3d5e9878c5db069c3c6edb4386c04e1098c921d937d213f6aa12ed9325907e2b",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-flow/src/commonTest/kotlin/dev/webauthn/client/PasskeyFlowTest.kt",
+              "contains": "class PasskeyFlowTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-flow/README.md",
+              "contains": "# webauthn-client-flow"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P3",
+          "tracking": "swift/API_PARITY.md#planned-native-parity-work",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 8
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/RegistrationBackend",
+          "disposition": "deferred",
+          "rationale": "A source-only native ceremony flow is planned so Swift applications can reuse orchestration without adopting transport or UI state.",
+          "symbolsSha256": "69b1fe18520d6cfaae78799e40aa06f83bd43600ff08b7f6f24654fd7f580e00",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-flow/src/commonTest/kotlin/dev/webauthn/client/PasskeyFlowTest.kt",
+              "contains": "class PasskeyFlowTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-flow/README.md",
+              "contains": "# webauthn-client-flow"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P3",
+          "tracking": "swift/API_PARITY.md#planned-native-parity-work",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 3
+        }
+      ]
+    },
+    {
+      "name": "webauthn-client-json-core",
+      "apiDump": "client/webauthn-client-json-core/api/webauthn-client-json-core.klib.api",
+      "capability": "JSON ceremony adaptation over the typed passkey client.",
+      "declarations": [
+        {
+          "kotlinRoot": "dev.webauthn.client/DefaultJsonPasskeyClient",
+          "disposition": "adapted",
+          "rationale": "Swift receives the default normalized JSON behavior through its facade.",
+          "symbolsSha256": "14462714f8efe758cd5e282e3acd0d2b0140191630979db743020f94586ef908",
+          "swiftSymbols": [
+            "@_Concurrency.MainActor final public func getAssertion(optionsJSON: Foundation.Data) async throws -> Foundation.Data"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-json-core/src/commonTest/kotlin/dev/webauthn/client/JsonPasskeyClientTest.kt",
+              "contains": "class JsonPasskeyClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-json-core/README.md",
+              "contains": "# webauthn-client-json-core"
+            }
+          ],
+          "adaptation": "The internal bridge composes the default Kotlin JSON client.",
+          "symbolCount": 4
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/JsonPasskeyClient",
+          "disposition": "adapted",
+          "rationale": "The native Data boundary preserves the Kotlin JSON contract without exporting codec types.",
+          "symbolsSha256": "2126087ca9084f48a3315f91fce7546972bdf5aa79b2dfaa52df4b955b0a688a",
+          "swiftSymbols": [
+            "@_Concurrency.MainActor final public func createCredential(optionsJSON: Foundation.Data) async throws -> Foundation.Data"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-json-core/src/commonTest/kotlin/dev/webauthn/client/JsonPasskeyClientTest.kt",
+              "contains": "class JsonPasskeyClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-json-core/README.md",
+              "contains": "# webauthn-client-json-core"
+            }
+          ],
+          "adaptation": "Swift ceremony methods accept and return UTF-8 JSON Data.",
+          "symbolCount": 3
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client/withJsonSupport",
+          "disposition": "kotlin-specific",
+          "rationale": "Kotlin codec decoration is a Kotlin composition convenience; native callers use the stable Data boundary.",
+          "symbolsSha256": "93a34ea0aefd3621059450a35d1fc2245171c248cb1e3fa74aa6fa7137d9660d",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-json-core/src/commonTest/kotlin/dev/webauthn/client/JsonPasskeyClientTest.kt",
+              "contains": "class JsonPasskeyClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-json-core/README.md",
+              "contains": "# webauthn-client-json-core"
+            }
+          ],
+          "symbolCount": 1
+        }
+      ]
+    },
+    {
+      "name": "webauthn-client-defaults",
+      "apiDump": "client/webauthn-client-defaults/api/webauthn-client-defaults.klib.api",
+      "capability": "Default platform client and codec construction.",
+      "declarations": [
+        {
+          "kotlinRoot": "dev.webauthn.client.defaults/DefaultPasskeyClientConfiguration",
+          "disposition": "kotlin-specific",
+          "rationale": "The mutable Kotlin construction DSL and codec object are not part of the native Swift contract.",
+          "symbolsSha256": "07e20c4b3837096153e2155c4fb481b8d887f6129a787fb7eddb9e470a41ac13",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-defaults/src/commonTest/kotlin/dev/webauthn/client/defaults/DefaultPasskeyClientConfigurationTest.kt",
+              "contains": "class DefaultPasskeyClientConfigurationTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-defaults/README.md",
+              "contains": "# webauthn-client-defaults"
+            }
+          ],
+          "symbolCount": 5
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client.defaults/defaultPasskeyClient",
+          "disposition": "adapted",
+          "rationale": "The native construction path preserves the default Kotlin implementation without exporting its factory overloads.",
+          "symbolsSha256": "6571670ef0152788c4be053c9ef3bf37cc93575fb30ea3e262166522ef1f7a25",
+          "swiftSymbols": [
+            "@_Concurrency.MainActor convenience public init(presentationAnchor: UIKit.UIWindow)"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-defaults/src/commonTest/kotlin/dev/webauthn/client/defaults/DefaultPasskeyClientConfigurationTest.kt",
+              "contains": "class DefaultPasskeyClientConfigurationTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-defaults/README.md",
+              "contains": "# webauthn-client-defaults"
+            }
+          ],
+          "adaptation": "Swift initializers select the default iOS implementation and own presentation anchors natively.",
+          "symbolCount": 2
+        }
+      ]
+    },
+    {
+      "name": "webauthn-client-platform",
+      "apiDump": "client/webauthn-client-platform/api/webauthn-client-platform.klib.api",
+      "capability": "iOS passkey implementation and presentation-anchor ownership.",
+      "declarations": [
+        {
+          "kotlinRoot": "dev.webauthn.client.ios/IosPasskeyClient",
+          "disposition": "adapted",
+          "rationale": "AuthenticationServices behavior remains Kotlin-owned behind the public Swift facade. Swift uses default creation. The Kotlin overload also accepts typed mediation hints.",
+          "symbolsSha256": "99c5f6d2c5de26ccf3ad7ab720b66f147ccc5cebd99c340b80825b32d15e010c",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-platform/src/iosTest/kotlin/dev/webauthn/client/ios/IosPasskeyClientImplTest.kt",
+              "contains": "class IosPasskeyClientImplTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-platform/README.md",
+              "contains": "# webauthn-client-platform"
+            }
+          ],
+          "adaptation": "The internal binary bridge constructs and delegates to the Kotlin iOS client.",
+          "symbolCount": 6
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client.ios/MutablePasskeyPresentationAnchorProvider",
+          "disposition": "adapted",
+          "rationale": "Late anchor resolution covers mutable scene ownership without a public mutable Kotlin wrapper.",
+          "symbolsSha256": "1409532f23a1aa7e3fa4096e0089d54c281182b2b89a204e6253f10a61abec37",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-platform/src/iosTest/kotlin/dev/webauthn/client/ios/IosPasskeyClientImplTest.kt",
+              "contains": "class IosPasskeyClientImplTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-platform/README.md",
+              "contains": "# webauthn-client-platform"
+            }
+          ],
+          "adaptation": "The Swift client reevaluates its presentation-anchor closure and updates the internal provider for every operation.",
+          "symbolCount": 4
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client.ios/PasskeyPresentationAnchorProvider",
+          "disposition": "adapted",
+          "rationale": "The native closure matches the iOS anchor lifetime behavior without exporting a Kotlin interface.",
+          "symbolsSha256": "ba3d855046a1b7fcd36941350471485ee2eb03e2d4bcbe926570dcef42319a61",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-platform/src/iosTest/kotlin/dev/webauthn/client/ios/IosPasskeyClientImplTest.kt",
+              "contains": "class IosPasskeyClientImplTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-platform/README.md",
+              "contains": "# webauthn-client-platform"
+            }
+          ],
+          "adaptation": "A MainActor Sendable Swift closure supplies the current UIWindow immediately before each ceremony.",
+          "symbolCount": 2
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client.ios/StaticPasskeyPresentationAnchorProvider",
+          "disposition": "adapted",
+          "rationale": "The native initializer covers the static provider use case.",
+          "symbolsSha256": "96cced3ce9f399cefb95a97b19e0744b3bb2e7eb957d42fce94a65c2e5ff0515",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-platform/src/iosTest/kotlin/dev/webauthn/client/ios/IosPasskeyClientImplTest.kt",
+              "contains": "class IosPasskeyClientImplTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-platform/README.md",
+              "contains": "# webauthn-client-platform"
+            }
+          ],
+          "adaptation": "The fixed-window Swift convenience initializer supplies a stable presentation anchor.",
+          "symbolCount": 3
+        }
+      ]
+    },
+    {
+      "name": "webauthn-client-prf-crypto",
+      "apiDump": "client/webauthn-client-prf-crypto/api/webauthn-client-prf-crypto.klib.api",
+      "capability": "PRF authentication, key derivation, and session crypto.",
+      "declarations": [
+        {
+          "kotlinRoot": "dev.webauthn.client.prf/MissingPrfOutputException",
+          "disposition": "adapted",
+          "rationale": "Swift keeps PRF validation inside the existing public error model.",
+          "symbolsSha256": "fde69afe449dd71fee9821765bbe13ee562d7652b7b56c360ce85bdef161f3de",
+          "swiftSymbols": [
+            "case invalidOptions(message: Swift.String)",
+            "case bridgeContract(message: Swift.String)"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-prf-crypto/src/commonTest/kotlin/dev/webauthn/client/prf/PrfCryptoClientTest.kt",
+              "contains": "class PrfCryptoClientTest"
+            },
+            {
+              "path": "swift/Tests/WebAuthnTests/PrfCryptoClientTests.swift",
+              "contains": "func testSecondOutputMustMatchTheRequest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-prf-crypto/README.md",
+              "contains": "# webauthn-client-prf-crypto"
+            }
+          ],
+          "adaptation": "Missing PRF results are invalid options. A malformed success payload from the bridge violates the bridge contract.",
+          "symbolCount": 2
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client.prf/PrfAuthenticationResult",
+          "disposition": "adapted",
+          "rationale": "The Swift result preserves response JSON, both PRF outputs, and session ownership.",
+          "symbolsSha256": "65d67911c4d0797d19133824fd119152c79a1d347877780816aa94fb72ed40a1",
+          "swiftSymbols": [
+            "public struct PrfAuthenticationResult : Swift.Sendable {"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-prf-crypto/src/commonTest/kotlin/dev/webauthn/client/prf/PrfCryptoClientTest.kt",
+              "contains": "class PrfCryptoClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-prf-crypto/README.md",
+              "contains": "# webauthn-client-prf-crypto"
+            }
+          ],
+          "adaptation": "The Kotlin response and PRF values become Swift Data values plus a native crypto session.",
+          "symbolCount": 15
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client.prf/PrfCiphertext",
+          "disposition": "direct",
+          "rationale": "Swift exposes the same nonce, ciphertext, authentication tag, and optional associated data.",
+          "symbolsSha256": "eb672f3802ea81fb004b7834e5037709f4fe104da2595c04ce2b2998de9f40b2",
+          "swiftSymbols": [
+            "public struct PrfCiphertext : Swift.Equatable, Swift.Sendable {"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-prf-crypto/src/commonTest/kotlin/dev/webauthn/client/prf/PrfCryptoClientTest.kt",
+              "contains": "class PrfCryptoClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-prf-crypto/README.md",
+              "contains": "# webauthn-client-prf-crypto"
+            }
+          ],
+          "symbolCount": 18
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client.prf/PrfCrypto",
+          "disposition": "adapted",
+          "rationale": "The public native types expose the supported high-level PRF lifecycle while keeping crypto implementation centralized.",
+          "symbolsSha256": "27d1c308c1d7a499b9c75c0260a22d229fa00e539f395a381de247ad58c5255e",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-prf-crypto/src/commonTest/kotlin/dev/webauthn/client/prf/PrfCryptoClientTest.kt",
+              "contains": "class PrfCryptoClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-prf-crypto/README.md",
+              "contains": "# webauthn-client-prf-crypto"
+            }
+          ],
+          "adaptation": "Low-level Kotlin helpers remain behind the native client and actor instead of becoming free Swift functions.",
+          "symbolCount": 11
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client.prf/PrfCryptoClient",
+          "disposition": "adapted",
+          "rationale": "The high-level native API preserves salts, context, HKDF salt, output selection, and ceremony behavior.",
+          "symbolsSha256": "0b18d78e476163f2c029881f0220c71261df8b2577a95e25f8fd3a4d2006b5b1",
+          "swiftSymbols": [
+            "@_Concurrency.MainActor final public class PrfCryptoClient {"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-prf-crypto/src/commonTest/kotlin/dev/webauthn/client/prf/PrfCryptoClientTest.kt",
+              "contains": "class PrfCryptoClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-prf-crypto/README.md",
+              "contains": "# webauthn-client-prf-crypto"
+            }
+          ],
+          "adaptation": "The Swift client owns Data conversion while delegating PRF authentication and derivation to Kotlin.",
+          "symbolCount": 3
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client.prf/PrfCryptoSession",
+          "disposition": "direct",
+          "rationale": "The Swift actor exposes the same encrypt, decrypt, clear, context, fingerprint, and cleared-state lifecycle.",
+          "symbolsSha256": "c2d6c1e4be44d39689e4c35a8b30c049e70d816ce71fcda996013d9099d72701",
+          "swiftSymbols": [
+            "@_hasMissingDesignatedInitializers public actor PrfCryptoSession {"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-prf-crypto/src/commonTest/kotlin/dev/webauthn/client/prf/PrfCryptoClientTest.kt",
+              "contains": "class PrfCryptoClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-prf-crypto/README.md",
+              "contains": "# webauthn-client-prf-crypto"
+            }
+          ],
+          "symbolCount": 12
+        },
+        {
+          "kotlinRoot": "dev.webauthn.client.prf/PrfOutputSelection",
+          "disposition": "direct",
+          "rationale": "Swift exposes the same first or second authenticator-output choice.",
+          "symbolsSha256": "7e1b1828fce2500d10e592c12523d290eef1a59c448d71b57e2466b2fa00594b",
+          "swiftSymbols": [
+            "public enum PrfOutputSelection : Swift.String, Swift.Sendable {"
+          ],
+          "tests": [
+            {
+              "path": "client/webauthn-client-prf-crypto/src/commonTest/kotlin/dev/webauthn/client/prf/PrfCryptoClientTest.kt",
+              "contains": "class PrfCryptoClientTest"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-prf-crypto/README.md",
+              "contains": "# webauthn-client-prf-crypto"
+            }
+          ],
+          "symbolCount": 7
+        }
+      ]
+    },
+    {
+      "name": "webauthn-client-ktor",
+      "apiDump": "client/webauthn-client-ktor/api/webauthn-client-ktor.klib.api",
+      "capability": "Codec-neutral Ktor ceremony transport and route configuration.",
+      "declarations": [
+        {
+          "kotlinRoot": "dev.webauthn.network/KtorPasskeyBackend",
+          "disposition": "deferred",
+          "rationale": "Native transport remains application-owned until the documented consumer-evidence gate justifies an optional URLSession product.",
+          "symbolsSha256": "d684b60847dc1f8ec17eb0becf176c7d3d43830320ae1999ae695f92c8cc73aa",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-ktor/src/commonTest/kotlin/dev/webauthn/network/KtorPasskeyBackendTest.kt",
+              "contains": "class KtorPasskeyBackendTest"
+            },
+            {
+              "path": "sample/swift-passkey/WebAuthnSwiftDemoTests/PasskeyBackendTests.swift",
+              "contains": "class PasskeyBackendTests"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-ktor/README.md",
+              "contains": "# webauthn-client-ktor"
+            },
+            {
+              "path": "swift/API_PARITY.md",
+              "contains": "Transport review"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P4",
+          "tracking": "swift/API_PARITY.md#transport-review",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 4
+        },
+        {
+          "kotlinRoot": "dev.webauthn.network/KtorPasskeyContractCodec",
+          "disposition": "deferred",
+          "rationale": "Native transport remains application-owned until the documented consumer-evidence gate justifies an optional URLSession product.",
+          "symbolsSha256": "5398bcfe279a09d252398c7f0be07b060994335ca12309df11e7070286c09fc6",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-ktor/src/commonTest/kotlin/dev/webauthn/network/KtorPasskeyBackendTest.kt",
+              "contains": "class KtorPasskeyBackendTest"
+            },
+            {
+              "path": "sample/swift-passkey/WebAuthnSwiftDemoTests/PasskeyBackendTests.swift",
+              "contains": "class PasskeyBackendTests"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-ktor/README.md",
+              "contains": "# webauthn-client-ktor"
+            },
+            {
+              "path": "swift/API_PARITY.md",
+              "contains": "Transport review"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P4",
+          "tracking": "swift/API_PARITY.md#transport-review",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 10
+        },
+        {
+          "kotlinRoot": "dev.webauthn.network/KtorPasskeyRoutes",
+          "disposition": "deferred",
+          "rationale": "Native transport remains application-owned until the documented consumer-evidence gate justifies an optional URLSession product.",
+          "symbolsSha256": "6cd28fac5c3024c3199285e9d85ba57612bde02fabd0928ba569485c2ac81abe",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-ktor/src/commonTest/kotlin/dev/webauthn/network/KtorPasskeyBackendTest.kt",
+              "contains": "class KtorPasskeyBackendTest"
+            },
+            {
+              "path": "sample/swift-passkey/WebAuthnSwiftDemoTests/PasskeyBackendTests.swift",
+              "contains": "class PasskeyBackendTests"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-ktor/README.md",
+              "contains": "# webauthn-client-ktor"
+            },
+            {
+              "path": "swift/API_PARITY.md",
+              "contains": "Transport review"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P4",
+          "tracking": "swift/API_PARITY.md#transport-review",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 18
+        }
+      ]
+    },
+    {
+      "name": "webauthn-client-ktor-kotlinx",
+      "apiDump": "client/webauthn-client-ktor-kotlinx/api/webauthn-client-ktor-kotlinx.klib.api",
+      "capability": "Default Kotlinx serialization contract for the Ktor transport.",
+      "declarations": [
+        {
+          "kotlinRoot": "dev.webauthn.network.kotlinx/AuthenticationStartPayload",
+          "disposition": "deferred",
+          "rationale": "The concrete Kotlin transport contract is reviewed as input to the native transport decision, not mirrored by technology name.",
+          "symbolsSha256": "9dfaea3b42a51c0e19ffebeea76430b5061b5d654fe597b2c8fde96cf6fc9d54",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-ktor-kotlinx/src/commonTest/kotlin/dev/webauthn/network/kotlinx/KotlinxKtorPasskeyContractCodecTest.kt",
+              "contains": "class KotlinxKtorPasskeyContractCodecTest"
+            },
+            {
+              "path": "sample/swift-passkey/WebAuthnSwiftDemoTests/PasskeyBackendTests.swift",
+              "contains": "class PasskeyBackendTests"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-ktor-kotlinx/README.md",
+              "contains": "# webauthn-client-ktor-kotlinx"
+            },
+            {
+              "path": "swift/API_PARITY.md",
+              "contains": "Transport review"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P4",
+          "tracking": "swift/API_PARITY.md#transport-review",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 26
+        },
+        {
+          "kotlinRoot": "dev.webauthn.network.kotlinx/DefaultPasskeyFinishResult",
+          "disposition": "deferred",
+          "rationale": "The concrete Kotlin transport contract is reviewed as input to the native transport decision, not mirrored by technology name.",
+          "symbolsSha256": "54c3c38dc3e5fa222b50cad68332a40036a2c938145ca29b23c66c07bad01d9f",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-ktor-kotlinx/src/commonTest/kotlin/dev/webauthn/network/kotlinx/KotlinxKtorPasskeyContractCodecTest.kt",
+              "contains": "class KotlinxKtorPasskeyContractCodecTest"
+            },
+            {
+              "path": "sample/swift-passkey/WebAuthnSwiftDemoTests/PasskeyBackendTests.swift",
+              "contains": "class PasskeyBackendTests"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-ktor-kotlinx/README.md",
+              "contains": "# webauthn-client-ktor-kotlinx"
+            },
+            {
+              "path": "swift/API_PARITY.md",
+              "contains": "Transport review"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P4",
+          "tracking": "swift/API_PARITY.md#transport-review",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 14
+        },
+        {
+          "kotlinRoot": "dev.webauthn.network.kotlinx/KotlinxKtorPasskeyBackend",
+          "disposition": "deferred",
+          "rationale": "The concrete Kotlin transport contract is reviewed as input to the native transport decision, not mirrored by technology name.",
+          "symbolsSha256": "8f1fa3cbe22178bd9b576c0cc29bde15e352691b34067044be6e94cf5d196bab",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-ktor-kotlinx/src/commonTest/kotlin/dev/webauthn/network/kotlinx/KotlinxKtorPasskeyContractCodecTest.kt",
+              "contains": "class KotlinxKtorPasskeyContractCodecTest"
+            },
+            {
+              "path": "sample/swift-passkey/WebAuthnSwiftDemoTests/PasskeyBackendTests.swift",
+              "contains": "class PasskeyBackendTests"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-ktor-kotlinx/README.md",
+              "contains": "# webauthn-client-ktor-kotlinx"
+            },
+            {
+              "path": "swift/API_PARITY.md",
+              "contains": "Transport review"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P4",
+          "tracking": "swift/API_PARITY.md#transport-review",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 4
+        },
+        {
+          "kotlinRoot": "dev.webauthn.network.kotlinx/KotlinxKtorPasskeyContractCodec",
+          "disposition": "deferred",
+          "rationale": "The concrete Kotlin transport contract is reviewed as input to the native transport decision, not mirrored by technology name.",
+          "symbolsSha256": "56d0021a64dfefb80dea02fccc955ec6d5344e6ad65b34bda29bc5f07fbb64b7",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-ktor-kotlinx/src/commonTest/kotlin/dev/webauthn/network/kotlinx/KotlinxKtorPasskeyContractCodecTest.kt",
+              "contains": "class KotlinxKtorPasskeyContractCodecTest"
+            },
+            {
+              "path": "sample/swift-passkey/WebAuthnSwiftDemoTests/PasskeyBackendTests.swift",
+              "contains": "class PasskeyBackendTests"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-ktor-kotlinx/README.md",
+              "contains": "# webauthn-client-ktor-kotlinx"
+            },
+            {
+              "path": "swift/API_PARITY.md",
+              "contains": "Transport review"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P4",
+          "tracking": "swift/API_PARITY.md#transport-review",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 11
+        },
+        {
+          "kotlinRoot": "dev.webauthn.network.kotlinx/RegistrationStartPayload",
+          "disposition": "deferred",
+          "rationale": "The concrete Kotlin transport contract is reviewed as input to the native transport decision, not mirrored by technology name.",
+          "symbolsSha256": "01b40bf73b89ee06380c6aae95c7ef8eeb7ec4a395ffe4f88c847a5360dd99b6",
+          "swiftSymbols": [],
+          "tests": [
+            {
+              "path": "client/webauthn-client-ktor-kotlinx/src/commonTest/kotlin/dev/webauthn/network/kotlinx/KotlinxKtorPasskeyContractCodecTest.kt",
+              "contains": "class KotlinxKtorPasskeyContractCodecTest"
+            },
+            {
+              "path": "sample/swift-passkey/WebAuthnSwiftDemoTests/PasskeyBackendTests.swift",
+              "contains": "class PasskeyBackendTests"
+            }
+          ],
+          "documentation": [
+            {
+              "path": "client/webauthn-client-ktor-kotlinx/README.md",
+              "contains": "# webauthn-client-ktor-kotlinx"
+            },
+            {
+              "path": "swift/API_PARITY.md",
+              "contains": "Transport review"
+            }
+          ],
+          "owner": "Swift SDK maintainers",
+          "targetPhase": "P4",
+          "tracking": "swift/API_PARITY.md#transport-review",
+          "reviewBy": "2027-03-26",
+          "symbolCount": 38
+        }
+      ]
+    }
+  ]
+}

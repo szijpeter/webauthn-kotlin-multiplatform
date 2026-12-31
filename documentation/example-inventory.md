@@ -124,8 +124,8 @@ Managed blocks: **122**
 | server-webauthn-server-ktor-readme-kotlin-1 | server/webauthn-server-ktor/README.md:18 | How to use | kotlin | consumer | source | documentation/examples/src/jvmMain/kotlin/dev/webauthn/documentation/examples/KtorServerExample.kt#ktor-routes | compile |  |
 | server-webauthn-server-store-exposed-readme-kotlin-1 | server/webauthn-server-store-exposed/README.md:19 | How to use | kotlin | consumer | source | documentation/examples/src/jvmMain/kotlin/dev/webauthn/documentation/examples/ExposedStoreExample.kt#exposed-stores | compile |  |
 | spec-cache-readme-bash-1 | spec-cache/README.md:26 | Update | bash | contributor | markdown | Markdown block | syntax |  |
-| swift-api-parity-bash-1 | swift/API_PARITY.md:56 | Public API compatibility | bash | contributor | markdown | Markdown block | syntax |  |
-| swift-api-parity-bash-2 | swift/API_PARITY.md:86 | Local checks | bash | contributor | markdown | Markdown block | syntax |  |
+| swift-api-parity-bash-1 | swift/API_PARITY.md:91 | Public API compatibility | bash | contributor | markdown | Markdown block | syntax |  |
+| swift-api-parity-bash-2 | swift/API_PARITY.md:125 | Local checks | bash | contributor | markdown | Markdown block | syntax |  |
 | swift-readme-swift-1 | swift/README.md:33 | Create the client | swift | consumer | illustrative | Markdown illustration | illustrative | Host window lookup depends on application scene ownership |
 | swift-readme-swift-2 | swift/README.md:57 | Registration and authentication | swift | consumer | illustrative | Markdown illustration | illustrative | Backend methods are application-owned integration points |
 | swift-readme-swift-3 | swift/README.md:79 | Capabilities | swift | consumer | illustrative | Markdown illustration | illustrative | Capability branch omits application-specific fallback UI |
