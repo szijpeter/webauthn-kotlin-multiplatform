@@ -55,12 +55,11 @@ struct SessionContent: View {
                             .font(.subheadline).foregroundStyle(Color.demoSecondary)
                         Button(role: .destructive, action: onSignOut) {
                             Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
-                                .foregroundStyle(busy ? Color.demoSecondary.opacity(0.45) : Color.demoNegative)
+                                .foregroundStyle(Color.demoNegative)
                                 .frame(maxWidth: .infinity, minHeight: 32)
                         }
                         .buttonStyle(.bordered)
                         .tint(.demoNegative)
-                        .disabled(busy)
                         .accessibilityIdentifier("sign-out-button")
                     }
                 }
@@ -175,9 +174,9 @@ private struct PrfCryptoCard: View {
                         .accessibilityIdentifier("decrypted-text")
                 }
                 Button("Clear encryption session", role: .destructive, action: onClear)
-                    .foregroundStyle(busy || !hasSession ? Color.demoSecondary.opacity(0.45) : Color.demoNegative)
+                    .foregroundStyle(!busy && !hasSession ? Color.demoSecondary.opacity(0.45) : Color.demoNegative)
                     .frame(minHeight: 44)
-                    .disabled(busy || !hasSession)
+                    .disabled(!busy && !hasSession)
                     .accessibilityIdentifier("clear-session-button")
                 Text("This demo keeps the salt and key in memory. Removing your passkey makes its encrypted data unrecoverable.")
                     .font(.footnote).foregroundStyle(Color.demoSecondary)

@@ -92,13 +92,31 @@ class RestoreCredentialDemoControllerTest {
         assertEquals("Could not confirm restore key removal.", logs.entries.single().message)
     }
 
+    @Test
+    fun providerDetailsStayOutOfRestoreUiAndLogs() = runTest {
+        val client = FakeRestoreCredentialClient(
+            clearResult = PasskeyResult.Failure(PasskeyClientError.Platform("sensitive provider data")),
+        )
+        val logs = DebugLogStore()
+        val state = MutableStateFlow(MainUiState())
+        val actions = restoreActions(client, this, logs, state = state)
+
+        actions.clearRestoreCredential()
+        testScheduler.runCurrent()
+
+        assertTrue(state.value.restoreStatusMessage.contains("Restore operation failed"))
+        assertTrue("sensitive" !in state.value.restoreStatusMessage)
+        assertTrue(logs.entries.none { "sensitive" in it.message })
+    }
+
     private fun restoreActions(
         client: FakeRestoreCredentialClient,
         scope: CoroutineScope,
         logs: DebugLogStore,
         backend: RestoreFakeBackend = RestoreFakeBackend(),
+        state: MutableStateFlow<MainUiState> = MutableStateFlow(MainUiState()),
     ) = RestoreCredentialUiActions(
-        logs, RestoreCredentialDemoController(client, backend), MutableStateFlow(MainUiState()), scope, {},
+        logs, RestoreCredentialDemoController(client, backend), state, scope, {},
     )
 
     @Test

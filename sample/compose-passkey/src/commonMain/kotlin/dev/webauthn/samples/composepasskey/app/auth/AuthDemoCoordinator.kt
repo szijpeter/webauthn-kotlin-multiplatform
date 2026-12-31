@@ -3,6 +3,7 @@ package dev.webauthn.samples.composepasskey.app.auth
 import dev.webauthn.client.PasskeyResult
 import dev.webauthn.runtime.suspendCatchingNonCancellation
 import dev.webauthn.samples.composepasskey.data.logging.DebugLogStore
+import dev.webauthn.samples.composepasskey.data.network.endpointHost
 import dev.webauthn.samples.composepasskey.data.session.AppSessionStore
 import dev.webauthn.samples.composepasskey.domain.model.DebugLogLevel
 import dev.webauthn.samples.composepasskey.domain.passkey.DemoCeremonyState
@@ -23,35 +24,36 @@ internal class AuthDemoCoordinator(
 ) {
     val canRegister: StateFlow<Boolean> field = MutableStateFlow<Boolean>(true)
 
+    private val endpointHost = config.endpointBase.endpointHost() ?: "unavailable"
+
     private var previousState: DemoCeremonyState = DemoCeremonyState.Idle
 
     init {
         debugLogs.i(
             source = "app",
-            message = "Config endpoint=${config.endpointBase} rpId=${config.rpId} " +
-                "origin=${config.origin}",
+            message = "Config endpointHost=$endpointHost rpId=${config.rpId} " +
+                "originHost=${config.origin.endpointHost() ?: "unavailable"}",
         )
     }
 
     fun onRegisterClicked() {
         debugLogs.i(
             source = "action",
-            message = "Register tapped endpoint=${config.endpointBase} rpId=${config.rpId}",
+            message = "Register tapped endpointHost=$endpointHost rpId=${config.rpId}",
         )
     }
 
     fun onAutoCreateClicked() {
         debugLogs.i(
             source = "action",
-            message = "Password sign-in tapped endpoint=${config.endpointBase} " +
-                "rpId=${config.rpId}",
+            message = "Password sign-in tapped endpointHost=$endpointHost rpId=${config.rpId}",
         )
     }
 
     fun onSignInClicked() {
         debugLogs.i(
             source = "action",
-            message = "Sign In tapped endpoint=${config.endpointBase} rpId=${config.rpId}",
+            message = "Sign In tapped endpointHost=$endpointHost rpId=${config.rpId}",
         )
     }
 

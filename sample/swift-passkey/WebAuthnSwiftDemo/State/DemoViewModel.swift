@@ -12,7 +12,13 @@ final class DemoViewModel: ObservableObject {
     @Published private(set) var decryptedText: String?
     @Published private(set) var prfStatus = "Run Sign In + PRF to derive an in-memory AES session key."
     @Published private var activePrfOperation: UUID?
-    @Published var plaintext = "The answer is 42"
+    @Published private var message = "The answer is 42"
+    private var isForeground = true
+
+    var plaintext: String {
+        get { message }
+        set { if isForeground { message = newValue } }
+    }
 
     let config: DemoConfiguration
     let logs: DebugLogStore
@@ -59,7 +65,7 @@ final class DemoViewModel: ObservableObject {
     }
 
     private func runCeremony(_ action: DemoAction) async {
-        guard ceremonyActionsEnabled, route == .authentication, !Task.isCancelled else { return }
+        guard isForeground, ceremonyActionsEnabled, route == .authentication, !Task.isCancelled else { return }
         let id = UUID()
         activeCeremony = id
         defer {
@@ -123,8 +129,12 @@ final class DemoViewModel: ObservableObject {
         }
     }
 
+    private var canStartPRF: Bool {
+        isForeground && !prfBusy && activeCeremony == nil && !Task.isCancelled
+    }
+
     func signInWithPRF() async {
-        guard !prfBusy, activeCeremony == nil, !Task.isCancelled else { return }
+        guard canStartPRF else { return }
         guard supportsPRF else {
             applyPrfFailure("This device does not report PRF support.")
             return
@@ -138,38 +148,35 @@ final class DemoViewModel: ObservableObject {
 
         await detachSession()?.clear()
         guard activePrfOperation == operationID, !Task.isCancelled else { return }
-        var pending: (any DemoCryptoSession)?
         do {
             let salt = try saltStore.loadOrCreate(scope: "\(config.rpID):\(config.userHandle)")
             let options = try await backend.startAuthentication(config: config, prfSalt: salt)
             guard activePrfOperation == operationID else { return }
             try Task.checkCancellation()
             let authenticated = try await passkeys.authenticateWithPrf(optionsJSON: options, firstSalt: salt)
-            pending = authenticated.session
             guard activePrfOperation == operationID else {
                 await authenticated.session.clear()
                 return
             }
+            // Own the key for cleanup during verification. Only a verified result enables its use.
+            prfSession = authenticated.session
             try Task.checkCancellation()
             let outcome = try await backend.finishAuthentication(responseJSON: authenticated.responseJSON)
-            guard activePrfOperation == operationID else {
-                await authenticated.session.clear()
-                return
-            }
+            guard activePrfOperation == operationID else { return }
             try Task.checkCancellation()
             switch outcome {
             case .verified:
-                prfSession = authenticated.session
                 prfSessionState = .sessionReady
                 prfStatus = "PRF session ready. Caller-owned salt is available."
                 logs.info("prf", "PRF session ready after backend verification.")
             case .rejected:
-                await authenticated.session.clear()
+                await detachSession()?.clear()
                 guard activePrfOperation == operationID else { return }
-                applyPrfFailure("The backend rejected PRF sign-in.")
+                applyPrfFailure(DemoFailureKind.rejected.guidance)
             }
         } catch {
-            await pending?.clear()
+            guard activePrfOperation == operationID else { return }
+            await detachSession()?.clear()
             guard activePrfOperation == operationID else { return }
             if error is CancellationError || Task.isCancelled {
                 applyPrfFailure("PRF sign-in cancelled.")
@@ -180,7 +187,7 @@ final class DemoViewModel: ObservableObject {
     }
 
     func encrypt() async {
-        guard !prfBusy, activeCeremony == nil, !Task.isCancelled else { return }
+        guard canStartPRF else { return }
         guard let prfSession else {
             applyPrfFailure("No PRF session. Run Sign In + PRF first.")
             return
@@ -200,19 +207,20 @@ final class DemoViewModel: ObservableObject {
                 associatedData: Data("samples-swift-passkey".utf8)
             )
             guard activePrfOperation == operationID else { return }
+            try Task.checkCancellation()
             ciphertext = value
             decryptedText = nil
             prfSessionState = .ciphertextReady
             prfStatus = "Encrypted \(plaintext.count) chars to \(value.ciphertext.count) bytes."
             logs.info("prf", prfStatus)
         } catch {
-            guard activePrfOperation == operationID else { return }
-            applyPrfFailure("Encrypt failed: \(safeMessage(error))")
+            guard activePrfOperation == operationID, !Task.isCancelled else { return }
+            applyPrfFailure("Could not encrypt the message. Unlock a session and try again.")
         }
     }
 
     func decrypt() async {
-        guard !prfBusy, activeCeremony == nil, !Task.isCancelled else { return }
+        guard canStartPRF else { return }
         guard let prfSession else {
             applyPrfFailure("No PRF session. Run Sign In + PRF first.")
             return
@@ -229,6 +237,7 @@ final class DemoViewModel: ObservableObject {
         do {
             let plaintext = try await prfSession.decrypt(ciphertext)
             guard activePrfOperation == operationID else { return }
+            try Task.checkCancellation()
             guard let decoded = String(data: plaintext, encoding: .utf8) else {
                 throw DemoFailure(kind: .internalContract, message: "Decrypted bytes are not UTF-8.")
             }
@@ -236,17 +245,22 @@ final class DemoViewModel: ObservableObject {
             prfStatus = "Decrypt succeeded."
             logs.info("prf", prfStatus)
         } catch {
-            guard activePrfOperation == operationID else { return }
-            applyPrfFailure("Decrypt failed: \(safeMessage(error))")
+            guard activePrfOperation == operationID, !Task.isCancelled else { return }
+            applyPrfFailure("Could not decrypt the message. Check that you used the same passkey and saved data.")
         }
     }
 
     func clearPrfSession() async {
+        await invalidatePrfSession()?.clear()
+    }
+
+    private func invalidatePrfSession() -> (any DemoCryptoSession)? {
         activePrfOperation = nil
+        message = ""
         let previous = detachSession()
         prfStatus = "PRF session cleared."
         logs.info("session", prfStatus)
-        await previous?.clear()
+        return previous
     }
 
     private func detachSession() -> (any DemoCryptoSession)? {
@@ -258,11 +272,24 @@ final class DemoViewModel: ObservableObject {
         return previous
     }
 
+    func foregrounded() {
+        isForeground = true
+    }
+
+    // Invalidate synchronously so a queued callback cannot win the race with app suspension.
+    @discardableResult
+    func backgrounded() -> Task<Void, Never>? {
+        isForeground = false
+        activeCeremony = nil
+        ceremonyState = .idle
+        guard let previous = invalidatePrfSession() else { return nil }
+        return Task { await previous.clear() }
+    }
+
     func signOut() async {
         activeCeremony = nil
         ceremonyState = .idle
         route = .authentication
-        plaintext = ""
         logs.info("session", "Signed out")
         await clearPrfSession()
     }
@@ -312,7 +339,7 @@ final class DemoViewModel: ObservableObject {
             return "Network error \(error.errorCode)."
         }
         if let error = error as? PasskeyClientError {
-            return DemoFailure.platform(error).kind.label
+            return DemoFailure.platform(error).kind.guidance
         }
         return "The operation could not be completed."
     }

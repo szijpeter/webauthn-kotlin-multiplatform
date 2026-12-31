@@ -60,6 +60,13 @@ Enabling them binds the sample to loopback. Test registrations use server-config
 values, strict verification and independent in-memory state. User handles are random per account.
 See the [canary setup and limits](sample/backend-ktor/README.md#fido-server-registration-compatibility-canary).
 
+The [Compose](sample/compose-passkey/README.md#session-lifetime) and
+[Swift](sample/swift-passkey/README.md#session-lifetime) demos clear encryption state on sign-out,
+backgrounding and host disposal. A pending verification cannot reactivate a cleared key. Both demos
+omit `prf.results` from registration and authentication responses sent to the server. Keep
+unsafe HTTP body logging disabled in shared builds. Provider prompts and signed domain associations
+need separate device checks.
+
 The native Swift demo sends credentials directly to a configured HTTPS backend or a loopback
 HTTP endpoint. Its optional [controlled rejection](sample/backend-ktor/README.md#controlled-authentication-rejection)
 runs on a dedicated loopback server and cannot make an invalid assertion pass.

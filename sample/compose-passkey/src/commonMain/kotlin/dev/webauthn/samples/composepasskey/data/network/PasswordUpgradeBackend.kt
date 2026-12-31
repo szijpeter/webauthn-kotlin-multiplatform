@@ -8,6 +8,7 @@ import dev.webauthn.model.getOrThrow
 import dev.webauthn.network.kotlinx.DefaultPasskeyFinishResult
 import dev.webauthn.network.kotlinx.KotlinxKtorPasskeyContractCodec
 import dev.webauthn.samples.composepasskey.domain.passkey.PasskeyDemoConfig
+import dev.webauthn.samples.composepasskey.domain.passkey.withoutPrfResults
 import dev.webauthn.samples.composepasskey.domain.passkey.SavedPassword
 import io.ktor.client.HttpClient
 import io.ktor.client.request.basicAuth
@@ -50,7 +51,7 @@ internal class PasswordUpgradeBackend(
         val result = client.post("$base/finish") {
             bearerAuth(state)
             contentType(ContentType.Application.Json)
-            setBody(codec.encodeRegistrationFinish(Unit, response))
+            setBody(codec.encodeRegistrationFinish(Unit, response.withoutPrfResults()))
         }
         return result.status == HttpStatusCode.OK &&
             codec.decodeRegistrationFinish(result.bodyAsText()) == DefaultPasskeyFinishResult.Verified

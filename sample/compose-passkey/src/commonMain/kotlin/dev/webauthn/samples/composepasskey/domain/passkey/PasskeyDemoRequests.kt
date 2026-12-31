@@ -1,6 +1,9 @@
 package dev.webauthn.samples.composepasskey.domain.passkey
 
+import dev.webauthn.model.AuthenticationExtensionsClientOutputs
 import dev.webauthn.model.Base64UrlBytes
+import dev.webauthn.model.RawAuthenticationResponse
+import dev.webauthn.model.RawRegistrationResponse
 import dev.webauthn.model.UserHandle
 import dev.webauthn.model.ValidationResult
 import dev.webauthn.network.kotlinx.AuthenticationStartPayload
@@ -40,6 +43,13 @@ internal fun PasskeyDemoConfig.toAuthenticationStartPayload(
         },
     )
 }
+
+// Keep local key material out of every finish request, including optional HTTP body logs.
+private fun AuthenticationExtensionsClientOutputs.forServer() = copy(prf = prf?.copy(results = null))
+
+internal fun RawAuthenticationResponse.withoutPrfResults() = copy(extensions = extensions?.forServer())
+
+internal fun RawRegistrationResponse.withoutPrfResults() = copy(extensions = extensions?.forServer())
 
 private fun normalizedUserHandle(configured: String): String {
     val candidate = configured.trim()

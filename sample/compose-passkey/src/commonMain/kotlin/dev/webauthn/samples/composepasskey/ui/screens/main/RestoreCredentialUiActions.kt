@@ -24,6 +24,8 @@ internal class RestoreCredentialUiActions(
     private val setBusy: (Boolean) -> Unit,
 ) {
     private var running: Job? = null
+    val isRunning: Boolean
+        get() = running?.isActive == true
 
     val isAvailable: Boolean
         get() = controller.isAvailable

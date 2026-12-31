@@ -40,5 +40,21 @@ private struct LiveDemoRoot: View {
         )
     }
 
-    var body: some View { RootView(viewModel: viewModel) }
+    var body: some View {
+        RootView(viewModel: viewModel)
+            .onAppear {
+                if UIApplication.shared.applicationState == .background {
+                    viewModel.backgrounded()
+                } else {
+                    viewModel.foregrounded()
+                }
+            }
+            .onDisappear { viewModel.backgrounded() }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+                viewModel.foregrounded()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                viewModel.backgrounded()
+            }
+    }
 }

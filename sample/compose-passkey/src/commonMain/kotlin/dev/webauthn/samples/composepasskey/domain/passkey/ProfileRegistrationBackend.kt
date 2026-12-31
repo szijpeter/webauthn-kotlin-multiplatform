@@ -18,7 +18,7 @@ internal class ProfileRegistrationBackend(
     override suspend fun finish(
         state: PublicKeyCredentialCreationOptions,
         response: RawRegistrationResponse,
-    ): DemoCeremonyState = delegate.finish(Unit, response).toState(DemoPasskeyAction.REGISTER) {
+    ): DemoCeremonyState = delegate.finish(Unit, response.withoutPrfResults()).toState(DemoPasskeyAction.REGISTER) {
         DemoCeremonyState.Registered(state.rp.id, state.user)
     }
 }
