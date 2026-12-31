@@ -5,6 +5,7 @@ import dev.webauthn.samples.composepasskey.app.App
 import dev.webauthn.samples.composepasskey.domain.signals.IosBridgeCredentialSignalDemoClient
 import dev.webauthn.samples.composepasskey.domain.signals.IosCredentialSignalBridge
 import dev.webauthn.samples.composepasskey.domain.signals.UnsupportedCredentialSignalDemoClient
+import dev.webauthn.samples.composepasskey.ui.previews.SampleGallery
 
 fun MainViewController(
     credentialSignalBridge: IosCredentialSignalBridge? = null,
@@ -20,3 +21,8 @@ fun MainViewController(
             ?: UnsupportedCredentialSignalDemoClient(),
     )
 }
+
+// The iOS host exposes this rendering-only entry point in Debug builds only.
+fun GalleryViewController(scenario: String) = ComposeUIViewController(
+    configure = { enforceStrictPlistSanityCheck = false },
+) { SampleGallery(scenario) }

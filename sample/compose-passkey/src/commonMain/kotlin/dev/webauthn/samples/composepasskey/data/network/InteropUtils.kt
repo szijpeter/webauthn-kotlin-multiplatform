@@ -34,7 +34,7 @@ internal fun resolveDefaultOrigin(rpId: String, configuredOrigin: String): Strin
     return derived ?: candidate.ifEmpty { "https://localhost" }
 }
 
-private fun String.endpointHost(): String? {
+internal fun String.endpointHost(): String? {
     val trimmed = trim()
     if (trimmed.isEmpty()) return null
 
@@ -45,5 +45,5 @@ private fun String.endpointHost(): String? {
         .substringBefore('#')
     if (authority.isEmpty()) return null
 
-    return authority.substringBefore(':').ifBlank { null }
+    return authority.substringAfterLast('@').substringBefore(':').ifBlank { null }
 }

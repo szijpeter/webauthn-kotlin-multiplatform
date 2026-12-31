@@ -18,6 +18,7 @@ import dev.webauthn.samples.composepasskey.domain.model.DebugLogLevel
 import dev.webauthn.samples.composepasskey.domain.model.StatusTone
 import dev.webauthn.samples.composepasskey.domain.passkey.DemoCeremonyError
 import dev.webauthn.samples.composepasskey.domain.passkey.DemoCeremonyState
+import dev.webauthn.samples.composepasskey.data.network.endpointHost
 import dev.webauthn.samples.composepasskey.domain.passkey.DemoPasskeyAction
 import dev.webauthn.samples.composepasskey.domain.passkey.PasskeyDemoConfig
 import dev.webauthn.samples.composepasskey.domain.passkey.areCeremonyActionsEnabled
@@ -52,6 +53,12 @@ class PasskeyDemoStateTest {
         sessionStore = sessions,
         credentialSignalClient = signals,
     )
+
+    @Test
+    fun configurationShowsOnlyTheEndpointHost() {
+        assertEquals("rp.example", "https://demo@rp.example:1234/private?name=account#part".endpointHost())
+        assertEquals("127.0.0.1", "http://127.0.0.1:8080".endpointHost())
+    }
 
     @Test
     fun explicit_registration_does_not_require_conditional_create_support() {

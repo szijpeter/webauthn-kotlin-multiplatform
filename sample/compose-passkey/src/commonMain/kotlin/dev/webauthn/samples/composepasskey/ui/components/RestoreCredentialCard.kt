@@ -1,19 +1,17 @@
 package dev.webauthn.samples.composepasskey.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 
 @Composable
 internal fun RestoreCredentialCard(
@@ -26,64 +24,38 @@ internal fun RestoreCredentialCard(
     onGetRestoreCredential: () -> Unit,
     onClearRestoreCredential: () -> Unit,
 ) {
-    ElevatedCard(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text("Restore Credentials", style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = if (available) {
-                    "Creating replaces the app’s key. Backup needs a screen lock and backup enabled."
-                } else {
-                    "Restore Credentials are not available on this platform."
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Button(
-                    onClick = { onCreateRestoreCredential(true) },
-                    enabled = actionsEnabled && available && verified,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text("Create with backup")
-                }
-                FilledTonalButton(
-                    onClick = { onCreateRestoreCredential(false) },
-                    enabled = actionsEnabled && available && verified,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text("Device transfer only")
-                }
-            }
-            FilledTonalButton(
-                onClick = onGetRestoreCredential,
-                enabled = actionsEnabled && available && verified,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Test restore key")
-            }
-            FilledTonalButton(
-                onClick = onClearRestoreCredential,
-                enabled = actionsEnabled && available,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Clear Restore Key")
-            }
-            Text(
-                text = statusMessage,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    val canManage = available && actionsEnabled
+    DemoCard(modifier) {
+        Text(
+            "Restore Credentials",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            if (available) {
+                "Creating replaces the app’s key. Backup needs a screen lock and backup enabled."
+            } else {
+                "Restore Credentials are not available on this platform."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        DemoButton(
+            "Create with backup", Icons.Rounded.Backup, { onCreateRestoreCredential(true) },
+            modifier = Modifier.fillMaxWidth(), enabled = canManage && verified,
+        )
+        DemoButton(
+            "Device transfer only", Icons.Rounded.Smartphone, { onCreateRestoreCredential(false) },
+            modifier = Modifier.fillMaxWidth(), enabled = canManage && verified,
+        )
+        DemoButton(
+            "Test restore key", Icons.Rounded.Key, onGetRestoreCredential,
+            modifier = Modifier.fillMaxWidth(), enabled = canManage && verified,
+        )
+        DemoButton(
+            "Clear Restore Key", Icons.Rounded.DeleteOutline, onClearRestoreCredential,
+            modifier = Modifier.fillMaxWidth(), enabled = canManage, style = DemoButtonStyle.DESTRUCTIVE,
+        )
+        Text(statusMessage, style = MaterialTheme.typography.bodySmall)
     }
 }
