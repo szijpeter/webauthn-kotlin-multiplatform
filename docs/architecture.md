@@ -159,7 +159,9 @@ the core path. Target-labelled edges represent source-set-specific project depen
 For platform-specific behavior, see the reference integration and module
 READMEs. For runnable adoption paths, see the sample documentation.
 
-
+The internal `client:webauthn-client-swift-bridge` module adapts client-platform and the explicit
+JSON codec into a static XCFramework. Its primitive bridge contracts remain separate from the
+published Kotlin modules and are validated on iOS simulator and device architecture builds.
 
 ## JVM server stack
 

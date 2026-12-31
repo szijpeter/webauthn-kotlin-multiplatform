@@ -103,6 +103,11 @@ Policy:
 selects `webauthn-json-kotlinx` for Android convenience; consumers requiring dependency-pure codec
 replacement depend on `webauthn-client-platform` and provide their codec directly.
 
+The internal `webauthn-client-swift-bridge` selects `webauthn-json-kotlinx` explicitly. SKIE
+exports cancellable async calls to Swift. The bridge disables SKIE analytics and omits bundled
+dependency extensions that refer to private Kotlin types. These choices are confined to the Apple
+framework build and leave the published Kotlin dependency graph unchanged.
+
 ## Immutable Byte Contracts
 
 Public shared model contracts no longer expose raw `ByteArray` properties for value objects.

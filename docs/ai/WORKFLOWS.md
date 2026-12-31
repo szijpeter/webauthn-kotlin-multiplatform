@@ -137,3 +137,9 @@ options, client/backend mapping, verification, and malformed-request rejection a
 [sample routes](../../sample/backend-ktor/README.md#fido-server-registration-compatibility-canary).
 It also checks that demo and canary challenges stay separate. Assertions, physical authenticator
 prompts and certification require separate checks.
+
+## Swift Bridge Validation
+
+The `swift-bridge` CI job runs Kotlin/Native simulator tests, assembles the release XCFramework,
+and verifies every expected framework slice with `tools/swift/check-xcframework.sh`. Run these
+checks when changing the bridge or its compiler/SKIE baseline.
