@@ -36,6 +36,8 @@ Environment variables:
 - `WEBAUTHN_CONFORMANCE_RP_ID` (server-controlled RP ID, default `localhost`)
 - `WEBAUTHN_CONFORMANCE_RP_NAME` (server-controlled RP display name)
 - `WEBAUTHN_CONFORMANCE_ORIGIN` (server-controlled expected origin, default `https://localhost:${PORT}`)
+- `WEBAUTHN_SAMPLE_QUALIFICATION_REJECT_AUTHENTICATION_FINISH_ATTEMPT` (optional positive integer; forces
+  only the selected authentication-finish attempt to return a controlled `400` rejection)
 
 `IOS_APP_ID` resolution:
 
@@ -78,6 +80,18 @@ They take no account input, isolate challenges per login and keep restore keys i
 per verified account. Only the signed-in test flow is implemented. Clearing the device key leaves
 the server record intact. Logout invalidates the session and server restart clears all demo records.
 Production services need durable storage and explicit revocation and migration policies.
+
+## Controlled authentication rejection
+
+The qualification rejection setting exists only to exercise a client's backend-rejection state during a
+physical-device release check. It is disabled by default, rejects exactly one numbered authentication-finish
+attempt, and must never be enabled in production. A normal qualification sequence can set it to `3` so the
+first sign-in and PRF verification succeed before the final controlled rejection check.
+
+Enabling it binds the sample to loopback. Run a dedicated instance for this test. It counts
+all POSTs to the normal authentication finish path, including malformed requests, since startup.
+The selected request stops before verification. Discard its response and start a fresh ceremony.
+Other attempts still use the standard verifier. Restart without the setting when done.
 
 ## FIDO server registration compatibility canary
 

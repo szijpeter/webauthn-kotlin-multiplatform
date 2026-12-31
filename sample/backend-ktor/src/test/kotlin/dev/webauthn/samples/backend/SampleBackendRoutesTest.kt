@@ -35,6 +35,7 @@ import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
@@ -180,6 +181,34 @@ class SampleBackendRoutesTest {
     }
 
     @Test
+    fun registrationStartAcceptsSwiftSamplesEncodedDefaultUserHandle() = testApplication {
+        application {
+            installSampleBackend(
+                registrationService = registrationService(),
+                authenticationService = authenticationService(),
+                config = SampleBackendConfig(attestationPolicy = AttestationPolicy.None),
+            )
+        }
+
+        val response = client.post("/webauthn/registration/start") {
+            contentType(ContentType.Application.Json)
+            setBody(
+                """{
+                    "rpId":"example.test",
+                    "rpName":"Sample",
+                    "origin":"https://example.test",
+                    "userName":"Sample User",
+                    "userDisplayName":"Sample User",
+                    "userHandle":"NDI",
+                    "residentKey":"required"
+                }""".trimIndent(),
+            )
+        }
+
+        assertEquals(HttpStatusCode.OK, response.status)
+    }
+
+    @Test
     fun sampleBackendConfigDefaultsToAttestationStrictAndSupportsExplicitNone() {
         val defaultConfig = SampleBackendConfig.fromEnvironment(
             mapOf(
@@ -266,6 +295,69 @@ class SampleBackendRoutesTest {
         )
         assertEquals("TEAMID.com.example.app", partiallyConfiguredIosAppId.iosAppId)
         assertTrue(partiallyConfiguredIosAppId.iosAppIdWarning?.contains("both IOS_TEAM_ID and IOS_BUNDLE_ID") == true)
+    }
+
+    @Test
+    fun qualificationRejectionConfigIsExplicitAndStrictlyParsed() {
+        assertNull(SampleBackendConfig.fromEnvironment(emptyMap()).qualificationRejectAuthenticationFinishAttempt)
+        assertEquals(
+            3,
+            SampleBackendConfig.fromEnvironment(
+                mapOf(
+                    "WEBAUTHN_SAMPLE_QUALIFICATION_REJECT_AUTHENTICATION_FINISH_ATTEMPT" to "3",
+                ),
+            ).qualificationRejectAuthenticationFinishAttempt,
+        )
+        assertFailsWith<IllegalArgumentException> {
+            SampleBackendConfig.fromEnvironment(
+                mapOf(
+                    "WEBAUTHN_SAMPLE_QUALIFICATION_REJECT_AUTHENTICATION_FINISH_ATTEMPT" to "0",
+                ),
+            )
+        }
+        assertFailsWith<IllegalArgumentException> {
+            SampleBackendConfig.fromEnvironment(
+                mapOf(
+                    "WEBAUTHN_SAMPLE_QUALIFICATION_REJECT_AUTHENTICATION_FINISH_ATTEMPT" to "later",
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun qualificationFixtureRejectsOnlyConfiguredAuthenticationFinishAttempt() = testApplication {
+        application {
+            installSampleBackend(
+                registrationService = registrationService(),
+                authenticationService = authenticationService(),
+                config = SampleBackendConfig(
+                    attestationPolicy = AttestationPolicy.None,
+                    qualificationRejectAuthenticationFinishAttempt = 2,
+                ),
+            )
+        }
+
+        client.post("/webauthn/registration/finish") {
+            contentType(ContentType.Application.Json)
+            setBody("{}")
+        }
+        val first = client.post("/webauthn/authentication/finish") {
+            contentType(ContentType.Application.Json)
+            setBody("{}")
+        }
+        val second = client.post("/webauthn/authentication/finish") {
+            contentType(ContentType.Application.Json)
+            setBody("{}")
+        }
+
+        assertFalse(first.bodyAsText().contains("qualification: controlled authentication rejection"))
+        assertEquals(HttpStatusCode.BadRequest, second.status)
+        assertTrue(second.bodyAsText().contains("qualification: controlled authentication rejection"))
+        val third = client.post("/webauthn/authentication/finish") {
+            contentType(ContentType.Application.Json)
+            setBody("{}")
+        }
+        assertFalse(third.bodyAsText().contains("qualification: controlled authentication rejection"))
     }
 }
 

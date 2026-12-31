@@ -54,6 +54,10 @@ Enabling them binds the sample to loopback. Test registrations use server-config
 values, strict verification and independent in-memory state. User handles are random per account.
 See the [canary setup and limits](sample/backend-ktor/README.md#fido-server-registration-compatibility-canary).
 
+The native Swift demo sends credentials directly to a configured HTTPS backend or a loopback
+HTTP endpoint. Its optional [controlled rejection](sample/backend-ktor/README.md#controlled-authentication-rejection)
+runs on a dedicated loopback server and cannot make an invalid assertion pass.
+
 The Swift CI matrix checks the public API, simulator behavior and static XCFramework slices. Packaging
 checks require metadata, privacy declarations, licenses, and notices in every expected slice;
 these checks do not establish physical-device qualification.

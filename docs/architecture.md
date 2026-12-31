@@ -165,7 +165,8 @@ published Kotlin modules and are validated on iOS simulator and device architect
 
 Native iOS clients import `WebAuthn`. The Swift facade resolves the presentation window,
 preserves cancellation and maps bridge failures. The optional PRF session uses CryptoKit locally.
-Only the assertion goes to the relying party for verification.
+Only the assertion goes to the relying party for verification. The [SwiftUI sample](../sample/swift-passkey/README.md)
+opens its main screen and activates local PRF sessions only after Ktor accepts the response.
 
 ## JVM server stack
 
