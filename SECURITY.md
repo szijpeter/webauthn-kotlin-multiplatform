@@ -76,3 +76,13 @@ log the version and build. The Swift job verifies the package dependencies and b
 and SwiftUI consumers against the local package and the checksum-verified ZIP. Packaging checks require
 metadata, privacy declarations, licenses and notices in every slice. Physical-device qualification
 remains a release requirement.
+
+## Mobile sample test evidence
+
+The sample UI lanes run deterministic scenarios with read-only repository access and no production
+credentials. Failure screenshots and test results are retained for seven days. Android uploads only
+named failure PNGs, a JUnit summary of showcase outcomes and run metadata. Raw Gradle XML can
+include unrelated diagnostics and stays local. iOS exports named app screenshots and test
+outcomes. Keep raw result bundles, automatic recordings, logcat and device dumps local. Evidence collection
+must preserve the original test failure and avoid unrestricted HTTP bodies or device logs. Physical
+provider qualification uses a separately reviewed evidence record and is not run by these CI lanes.

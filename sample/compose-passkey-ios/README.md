@@ -2,6 +2,9 @@
 
 A ready-to-run iOS host app for the shared `sample:compose-passkey` Compose UI.
 
+The Debug scheme runs the [shared mobile UI tests](../mobile-ui-tests/README.md). Use an iOS 17+
+simulator for the test bundle. The app still targets iOS 16.
+
 Use this sample when you want to run the passkey demo on a connected iPhone from Xcode with minimal setup.
 
 ## What is included

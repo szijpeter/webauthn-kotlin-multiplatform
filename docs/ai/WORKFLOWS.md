@@ -155,4 +155,14 @@ The `swift` job runs `tools/swift/ci-check.sh`. It tests Kotlin and Swift, links
 slices, checks parity and compares both public interfaces. It validates the actual release manifest
 and builds separate UIKit and SwiftUI consumers against the checkout and the prepared ZIP.
 The [native demo](../../sample/swift-passkey/README.md) adds a pinned XcodeGen check, unit tests,
-a UI launch test and inspection of the built app settings. See [Swift API parity](../../swift/API_PARITY.md).
+shared UI tests and inspection of the built app settings. See [Swift API parity](../../swift/API_PARITY.md).
+
+## Mobile sample CI
+
+The Android emulator job runs the sample tests on API 35 with a 20-minute limit. The Compose
+iOS job allows 40 minutes for compilation and UI tests. The Swift job allows 45 minutes.
+Use the [mobile UI checks](../../sample/mobile-ui-tests/README.md) to reproduce them. Retain
+synthetic fixture evidence for seven days. Limit Android uploads to the JUnit summary, metadata and
+owned failure screenshots because the results directory also includes per-test logcat files.
+Both iOS jobs export named app PNGs and summaries. Raw result bundles can contain screen recordings
+and stay on the runner. Record hosted timing separately from local checks. Provider prompts require attended testing.

@@ -4,7 +4,7 @@
 This inventory is generated from the inline `doc-example` directives. It records every user-facing fenced
 example, its single source of truth, and its strongest automated or illustrative verification level.
 
-Managed blocks: **126**
+Managed blocks: **129**
 
 | ID | File | Purpose | Language | Audience | Owner | Source of truth | Verification | Exception |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -94,21 +94,24 @@ Managed blocks: **126**
 | sample-backend-ktor-readme-bash-1 | sample/backend-ktor/README.md:22 | Run | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-backend-ktor-readme-bash-3 | sample/backend-ktor/README.md:125 | FIDO server registration compatibility canary | bash | contributor | markdown | Markdown block | syntax |  |
 | sample-backend-ktor-readme-bash-2 | sample/backend-ktor/README.md:134 | ngrok helper | bash | consumer | markdown | Markdown block | syntax |  |
-| sample-compose-passkey-ios-readme-bash-1 | sample/compose-passkey-ios/README.md:21 | Quick run on a device with a free Apple account | bash | consumer | markdown | Markdown block | syntax |  |
-| sample-compose-passkey-ios-readme-bash-2 | sample/compose-passkey-ios/README.md:47 | Complete passkey path with Associated Domains | bash | consumer | markdown | Markdown block | syntax |  |
-| sample-compose-passkey-ios-readme-bash-3 | sample/compose-passkey-ios/README.md:117 | Maintaining this project | bash | contributor | markdown | Markdown block | syntax |  |
+| sample-compose-passkey-ios-readme-bash-1 | sample/compose-passkey-ios/README.md:24 | Quick run on a device with a free Apple account | bash | consumer | markdown | Markdown block | syntax |  |
+| sample-compose-passkey-ios-readme-bash-2 | sample/compose-passkey-ios/README.md:50 | Complete passkey path with Associated Domains | bash | consumer | markdown | Markdown block | syntax |  |
+| sample-compose-passkey-ios-readme-bash-3 | sample/compose-passkey-ios/README.md:120 | Maintaining this project | bash | contributor | markdown | Markdown block | syntax |  |
 | sample-compose-passkey-readiness-checklist-bash-1 | sample/compose-passkey/READINESS_CHECKLIST.md:10 | 1. Build and automated checks | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-compose-passkey-readiness-checklist-bash-2 | sample/compose-passkey/READINESS_CHECKLIST.md:31 | 2. Local sample backend | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-compose-passkey-readiness-checklist-bash-3 | sample/compose-passkey/READINESS_CHECKLIST.md:38 | 2. Local sample backend | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-compose-passkey-readiness-checklist-bash-4 | sample/compose-passkey/READINESS_CHECKLIST.md:66 | 3. Android manual flow (required) | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-compose-passkey-readiness-checklist-bash-5 | sample/compose-passkey/READINESS_CHECKLIST.md:83 | 3. Android manual flow (required) | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-compose-passkey-readiness-checklist-bash-6 | sample/compose-passkey/READINESS_CHECKLIST.md:106 | 5. Debug trace verification | bash | consumer | markdown | Markdown block | syntax |  |
-| sample-compose-passkey-readiness-checklist-bash-7 | sample/compose-passkey/READINESS_CHECKLIST.md:132 | 6. Optional emulator smoke run | bash | consumer | markdown | Markdown block | syntax |  |
+| sample-compose-passkey-readiness-checklist-bash-7 | sample/compose-passkey/READINESS_CHECKLIST.md:132 | 6. Executed emulator smoke run | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-compose-passkey-readme-bash-1 | sample/compose-passkey/README.md:75 | Run (Android) | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-compose-passkey-readme-bash-2 | sample/compose-passkey/README.md:82 | Run (Android) | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-compose-passkey-readme-bash-3 | sample/compose-passkey/README.md:101 | Run (Android) | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-compose-passkey-readme-bash-4 | sample/compose-passkey/README.md:110 | Run (Android) | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-compose-passkey-readme-kotlin-1 | sample/compose-passkey/README.md:170 | Auth route showcase | kotlin | consumer | sample | sample/compose-passkey/src/commonMain/kotlin/dev/webauthn/samples/composepasskey/ui/screens/auth/AuthRoute.kt#compose-sample-auth-route | sample-build |  |
+| sample-mobile-ui-android-1 | sample/mobile-ui-tests/README.md:15 | Run the checks | bash | contributor | markdown | Markdown block | syntax |  |
+| sample-mobile-ui-compose-ios-1 | sample/mobile-ui-tests/README.md:25 | Run the checks | bash | contributor | markdown | Markdown block | syntax |  |
+| sample-mobile-ui-swift-ios-1 | sample/mobile-ui-tests/README.md:33 | Run the checks | bash | contributor | markdown | Markdown block | syntax |  |
 | sample-passkey-cli-readme-bash-1 | sample/passkey-cli/README.md:24 | Prerequisites | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-passkey-cli-readme-bash-2 | sample/passkey-cli/README.md:36 | Commands | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-passkey-cli-readme-bash-3 | sample/passkey-cli/README.md:60 | Local Smoke Path (opt-in) | bash | consumer | markdown | Markdown block | syntax |  |

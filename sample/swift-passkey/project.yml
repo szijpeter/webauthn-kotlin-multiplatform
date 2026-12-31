@@ -91,7 +91,7 @@ targets:
     deploymentTarget: "17.0"
     platform: iOS
     sources:
-      - path: WebAuthnSwiftDemoUITests
+      - path: ../mobile-ui-tests/ShowcaseUITests.swift
     dependencies:
       - target: WebAuthnSwiftDemo
     settings:

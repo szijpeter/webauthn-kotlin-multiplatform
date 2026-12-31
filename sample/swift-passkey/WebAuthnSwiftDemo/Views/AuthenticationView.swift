@@ -25,7 +25,7 @@ struct AuthenticationContent: View {
         DemoPage { wide in
             DemoPanels(wide: wide) {
                 IntroCard(
-                    title: "Passkey authentication",
+                    title: "Use a passkey",
                     detail: "Register a passkey or sign in with an existing account."
                 )
                 StatusCard(status: status)
