@@ -2,6 +2,8 @@
 
 package dev.webauthn.samples.backend
 
+import dev.webauthn.model.Origin
+import dev.webauthn.model.RpId
 import dev.webauthn.server.AttestationPolicy
 import dev.webauthn.server.AuthenticationService
 import dev.webauthn.server.CredentialStore
@@ -64,8 +66,8 @@ public fun main(): Unit {
     )
 
     val password = System.getenv("WEBAUTHN_DEMO_PASSWORD")
-    // Keep the optional password exchange on loopback. Use an HTTPS tunnel for device tests.
-    val host = if (password.isNullOrBlank()) "0.0.0.0" else "127.0.0.1"
+    // Opt-in test routes stay on loopback. Use an HTTPS tunnel for device tests.
+    val host = if (password.isNullOrBlank() && config.communityConformance == null) "0.0.0.0" else "127.0.0.1"
     embeddedServer(Netty, host = host, port = config.port) {
         installSampleBackend(registrationService, authenticationService, config, password, credentialStore)
     }.start(wait = true)
@@ -92,6 +94,7 @@ public fun Application.installSampleBackend(
         }
     }
     installWebAuthnRoutes(registrationService, authenticationService)
+    config.communityConformance?.let { installCommunityConformanceRoutes(it) }
     routing {
         val restore = RestoreSessions(config)
         if (passkeys != null) restoreRoutes(restore, authenticationService, passkeys)
@@ -149,6 +152,12 @@ public fun Application.installSampleBackend(
                     appendLine("PORT=${config.port}")
                     appendLine("ANDROID_PACKAGE_NAME=${config.androidPackageName}")
                     appendLine("IOS_APP_ID=${config.iosAppId}")
+                    appendLine("WEBAUTHN_CONFORMANCE_ENABLED=${config.communityConformance != null}")
+                    config.communityConformance?.let {
+                        appendLine("WEBAUTHN_CONFORMANCE_RP_ID=${it.rpId.value}")
+                        appendLine("WEBAUTHN_CONFORMANCE_RP_NAME=${it.rpName}")
+                        appendLine("WEBAUTHN_CONFORMANCE_ORIGIN=${it.origin.value}")
+                    }
                     appendLine("AttestationPolicy=${config.attestationPolicy}")
                     config.iosAppIdWarning?.let { warning ->
                         appendLine("WARNING=$warning")
@@ -159,6 +168,10 @@ public fun Application.installSampleBackend(
                     appendLine("POST /webauthn/registration/finish")
                     appendLine("POST /webauthn/authentication/start")
                     appendLine("POST /webauthn/authentication/finish")
+                    if (config.communityConformance != null) {
+                        appendLine("POST /attestation/options")
+                        appendLine("POST /attestation/result")
+                    }
                     appendLine("GET  /health")
                     appendLine("GET  /.well-known/assetlinks.json")
                     appendLine("GET  /.well-known/apple-app-site-association")
@@ -180,6 +193,7 @@ public data class SampleBackendConfig(
     val attestationPolicy: AttestationPolicy = AttestationPolicy.Strict,
     val upgradeRpId: String = "localhost",
     val upgradeUser: String = DEFAULT_UPGRADE_USER,
+    val communityConformance: CommunityConformanceConfig? = null,
 ) {
     public companion object {
         public fun fromEnvironment(
@@ -196,6 +210,7 @@ public data class SampleBackendConfig(
                 "NONE" -> AttestationPolicy.None
                 else -> AttestationPolicy.Strict
             }
+            val enableCanary = environment["WEBAUTHN_CONFORMANCE_ENABLED"].equals("true", ignoreCase = true)
             return SampleBackendConfig(
                 port = configuredPort,
                 androidPackageName = configuredAndroidPackageName,
@@ -205,6 +220,16 @@ public data class SampleBackendConfig(
                 attestationPolicy = attestationPolicy,
                 upgradeRpId = environment["WEBAUTHN_DEMO_RP_ID"].orIfBlank("localhost"),
                 upgradeUser = environment["WEBAUTHN_DEMO_USER_NAME"].orIfBlank(DEFAULT_UPGRADE_USER),
+                communityConformance = if (enableCanary) {
+                    CommunityConformanceConfig(
+                        rpId = RpId.parseOrThrow(environment["WEBAUTHN_CONFORMANCE_RP_ID"].orIfBlank("localhost")),
+                        rpName = environment["WEBAUTHN_CONFORMANCE_RP_NAME"]
+                            .orIfBlank("WebAuthn Kotlin registration canary"),
+                        origin = Origin.parseOrThrow(
+                            environment["WEBAUTHN_CONFORMANCE_ORIGIN"].orIfBlank("https://localhost:$configuredPort"),
+                        ),
+                    )
+                } else null,
             )
         }
 

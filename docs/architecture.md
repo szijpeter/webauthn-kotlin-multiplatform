@@ -39,6 +39,10 @@ After explicit registration, the demo uses the verified ceremony's RP and profil
 [provider hint](../sample/compose-passkey/README.md#credential-signal-showcase) through Android
 Credential Manager or the iOS host's Swift bridge. Provider feedback never changes server acceptance.
 
+The opt-in [registration test routes](../sample/backend-ktor/README.md#fido-server-registration-compatibility-canary)
+use a separate registration service and stores. They adapt testing API and Ktor payloads at the
+HTTP boundary and use the same server verifier. Mobile sign-in continues to use the demo backend.
+
 This view shows where the library is used in a typical passkey application. The
 SDK is represented inside the client and backend descriptions rather than as a
 separate runtime system.
