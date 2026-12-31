@@ -36,14 +36,14 @@ Nodes: Client stack — Shared orchestration and platform bridges; JVM server st
   <source media="(prefers-color-scheme: dark)" srcset="assets/docs-architecture-1-desktop-dark.svg">
   <img alt="Reference integration. Application and platform responsibilities, with optional metadata explicitly marked." src="assets/docs-architecture-1-desktop-light.svg" width="960" loading="lazy">
 </picture><details><summary>Diagram text</summary><pre>Application and platform responsibilities, with optional metadata explicitly marked.
-Nodes: End user; Reference passkey application; Client application — webauthn-client-flow over client-core and an Android or iOS bridge; Relying-party backend — webauthn-server-core-jvm plus optional adapters; Credential store; Platform passkey API — Credential Manager or AuthenticationServices; Attestation metadata service — (optional).
-Client application webauthn-client-flow over client-core and an Android or iOS bridge belongs to Reference passkey application.
+Nodes: End user; Reference passkey application; Client application — Kotlin flow or Compose on Android and iOS, or the native Swift facade on iOS; Relying-party backend — webauthn-server-core-jvm plus optional adapters; Credential store; Platform passkey API — Credential Manager or AuthenticationServices; Attestation metadata service — (optional).
+Client application Kotlin flow or Compose on Android and iOS, or the native Swift facade on iOS belongs to Reference passkey application.
 Relying-party backend webauthn-server-core-jvm plus optional adapters belongs to Reference passkey application.
 Credential store belongs to Reference passkey application.
-1. End user → Client application webauthn-client-flow over client-core and an Android or iOS bridge: initiates registration or authentication.
-2. Client application webauthn-client-flow over client-core and an Android or iOS bridge → Relying-party backend webauthn-server-core-jvm plus optional adapters: requests ceremony options and submits credential responses.
-3. Relying-party backend webauthn-server-core-jvm plus optional adapters → Client application webauthn-client-flow over client-core and an Android or iOS bridge: returns ceremony options and verification results.
-4. Client application webauthn-client-flow over client-core and an Android or iOS bridge → Platform passkey API Credential Manager or AuthenticationServices: invokes the passkey ceremony.
+1. End user → Client application Kotlin flow or Compose on Android and iOS, or the native Swift facade on iOS: initiates registration or authentication.
+2. Client application Kotlin flow or Compose on Android and iOS, or the native Swift facade on iOS → Relying-party backend webauthn-server-core-jvm plus optional adapters: requests ceremony options and submits credential responses.
+3. Relying-party backend webauthn-server-core-jvm plus optional adapters → Client application Kotlin flow or Compose on Android and iOS, or the native Swift facade on iOS: returns ceremony options and verification results.
+4. Client application Kotlin flow or Compose on Android and iOS, or the native Swift facade on iOS → Platform passkey API Credential Manager or AuthenticationServices: invokes the passkey ceremony.
 5. Relying-party backend webauthn-server-core-jvm plus optional adapters → Credential store: stores registered credentials.
 6. Relying-party backend webauthn-server-core-jvm plus optional adapters → Attestation metadata service (optional): optionally obtains attestation metadata (dashed).</pre></details></section><section id="docs-architecture-2"><picture>
   <source media="(max-width: 720px) and (prefers-color-scheme: dark)" srcset="assets/docs-architecture-2-mobile-dark.svg">
@@ -66,7 +66,7 @@ Nodes: webauthn-crypto-api — Kotlin/JVM; webauthn-core; webauthn-json-kotlinx;
   <source media="(prefers-color-scheme: dark)" srcset="assets/docs-architecture-3-desktop-dark.svg">
   <img alt="Client stack. Each panel shows direct project dependencies. A module can appear in several panels." src="assets/docs-architecture-3-desktop-light.svg" width="960" loading="lazy">
 </picture><details><summary>Diagram text</summary><pre>Each panel shows direct project dependencies. A module can appear in several panels.
-Nodes: webauthn-client-compose; webauthn-client-platform — (androidMain and iosMain); webauthn-client-json-core; webauthn-client-prf-crypto — (optional); webauthn-client-defaults — (recommended composition); webauthn-client-ktor-kotlinx — (default JSON contract); webauthn-client-ktor — (codec-neutral transport); webauthn-client-flow; webauthn-client-core; webauthn-json-api; webauthn-json-kotlinx; webauthn-runtime-core; webauthn-model.
+Nodes: webauthn-client-compose; webauthn-client-platform — (androidMain and iosMain); webauthn-client-json-core; webauthn-client-prf-crypto — (optional); webauthn-client-defaults — (recommended composition); webauthn-client-ktor-kotlinx — (default JSON contract); webauthn-client-ktor — (codec-neutral transport); webauthn-client-flow; webauthn-client-core; webauthn-json-api; webauthn-json-kotlinx; webauthn-runtime-core; webauthn-model; WebAuthn Swift package; webauthn-client-swift-bridge — (internal XCFramework); CryptoKit — (PRF sessions).
 1. webauthn-client-compose → webauthn-client-core.
 2. webauthn-client-compose → webauthn-client-flow.
 3. webauthn-client-compose → webauthn-client-platform (androidMain and iosMain).
@@ -86,7 +86,13 @@ Nodes: webauthn-client-compose; webauthn-client-platform — (androidMain and io
 17. webauthn-client-flow → webauthn-client-core.
 18. webauthn-client-core → webauthn-runtime-core.
 19. webauthn-client-core → webauthn-model.
-20. webauthn-client-platform (androidMain and iosMain) → webauthn-runtime-core.</pre></details></section><section id="docs-architecture-4"><picture>
+20. webauthn-client-platform (androidMain and iosMain) → webauthn-runtime-core.
+21. WebAuthn Swift package → webauthn-client-swift-bridge (internal XCFramework).
+22. WebAuthn Swift package → CryptoKit (PRF sessions).
+23. webauthn-client-swift-bridge (internal XCFramework) → webauthn-client-platform (androidMain and iosMain).
+24. webauthn-client-swift-bridge (internal XCFramework) → webauthn-client-json-core.
+25. webauthn-client-swift-bridge (internal XCFramework) → webauthn-json-kotlinx.
+26. webauthn-client-swift-bridge (internal XCFramework) → webauthn-runtime-core.</pre></details></section><section id="docs-architecture-4"><picture>
   <source media="(max-width: 720px) and (prefers-color-scheme: dark)" srcset="assets/docs-architecture-4-mobile-dark.svg">
   <source media="(max-width: 720px)" srcset="assets/docs-architecture-4-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/docs-architecture-4-desktop-dark.svg">

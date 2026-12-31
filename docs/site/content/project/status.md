@@ -1,6 +1,6 @@
 # Status and compatibility
 
-**Last reviewed: 2026-08-24**
+**Last reviewed: 2026-08-31**
 
 The latest stable coordinated release is **@@STABLE_VERSION@@**. The project is pre-1.0: APIs are usable and tested, but source and binary compatibility can change between minor releases with documented migration guidance.
 
@@ -19,7 +19,10 @@ Do not infer device or production support from publication alone. Platform APIs,
 
 ## Version alignment
 
-Published artifacts use a coordinated version train. Use the BOM for JVM dependencies and keep explicit KMP dependency versions aligned. Snapshot builds track unreleased source and can differ from the latest stable API.
+Published artifacts use a coordinated version train. Use the BOM for JVM dependencies and keep explicit KMP
+dependency versions aligned. The [Swift guide](../mobile/swift.md) lists a version only when the
+tagged manifest and published XCFramework metadata agree. Snapshot builds can differ from the latest
+stable API. The Swift manifest on `main` uses a local build.
 
 ## Support policy
 

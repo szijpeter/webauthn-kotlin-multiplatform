@@ -6,7 +6,7 @@
   "nodes": [
     {"id": "USER", "label": "End user", "shape": "stadium", "parent": null, "container": false},
     {"id": "APPLICATION", "label": "Reference passkey application", "shape": "container", "parent": null, "container": true},
-    {"id": "CLIENT", "label": "Client application\nwebauthn-client-flow over client-core and an Android or iOS bridge", "shape": "rect", "parent": "APPLICATION", "container": false},
+    {"id": "CLIENT", "label": "Client application\nKotlin flow or Compose on Android and iOS, or the native Swift facade on iOS", "shape": "rect", "parent": "APPLICATION", "container": false},
     {"id": "BACKEND", "label": "Relying-party backend\nwebauthn-server-core-jvm plus optional adapters", "shape": "rect", "parent": "APPLICATION", "container": false},
     {"id": "STORE", "label": "Credential store", "shape": "cylinder", "parent": "APPLICATION", "container": false},
     {"id": "PLATFORM", "label": "Platform passkey API\nCredential Manager or AuthenticationServices", "shape": "rect", "parent": null, "container": false},

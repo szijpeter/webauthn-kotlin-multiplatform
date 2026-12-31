@@ -79,7 +79,7 @@ Not published:
 
 Swift distribution:
 
-- `WebAuthn` is a source facade released from versioned repository tags.
+- `WebAuthn` is a source facade designed for release from versioned repository tags; availability must not be claimed until a qualifying Swift tag and assets exist.
 - `webauthn-client-swift-bridge` is an internal static XCFramework and is never a direct consumer API.
 - `main` keeps a local-path development manifest; the release workflow creates or exactly reconciles a detached tag commit with the remote URL and checksum.
 - A Swift release requires recorded physical-iPhone qualification for the exact source commit and retains its prepared manifest, artifact, checksum, notes, and source metadata for recovery.
@@ -273,5 +273,5 @@ Stop and ask before continuing when:
 - Security policy: `SECURITY.md`
 - Public launch checklist: `docs/PUBLIC_LAUNCH_CHECKLIST.md`
 - Maven Central publishing guide: `docs/MAVEN_CENTRAL.md`
-- Swift package setup: `swift/API_PARITY.md#using-the-local-package`
+- Swift package guide: `swift/README.md`
 - Swift compatibility contract: `swift/API_PARITY.md`

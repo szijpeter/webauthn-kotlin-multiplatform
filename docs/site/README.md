@@ -6,7 +6,10 @@ The public site leads with Android, iOS, and Compose adoption, then completes th
 
 - `docs/site/content` contains curated public journeys and reference landing pages.
 - Published artifact pages are discovered from the repository's publishing plugins and require a module README.
-- Only the three selected end-to-end sample READMEs are staged.
+- The native Swift guide and four selected end-to-end sample READMEs are staged. An install version
+  requires a stable tag, the public client source, an exact release manifest and matching public
+  archive digest and checksum file. Offline builds fall back to local package instructions.
+  `tools/swift/ci-check.sh` type-checks the four host examples against the Release module.
 - `docs/ai`, spec caches/notes, Gradle state, build output, and arbitrary repository Markdown are excluded.
 - Relative links in relocated repository READMEs are rewritten to another staged page or a commit-pinned repository URL.
 - Registered diagrams are staged from `docs/diagrams` with local desktop/mobile and light/dark assets, accessible transcripts, and `srcset` validation. Follow the [diagram maintenance contract](../diagrams/README.md).

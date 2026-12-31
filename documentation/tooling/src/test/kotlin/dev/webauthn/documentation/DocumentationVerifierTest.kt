@@ -13,6 +13,27 @@ import kotlin.test.assertFailsWith
 
 class DocumentationVerifierTest {
     @Test
+    fun `generated content is outside both repository scans`() = withRepository { root ->
+        root.resolve("README.md").write(
+            """
+            <!-- doc-example: id=real; owner=markdown; verify=syntax; audience=contributor -->
+            ```bash
+            echo example
+            ```
+            """,
+        )
+        root.resolve("documentation/tooling/build/tmp/build.gradle.kts").write("maven-publish")
+        root.resolve("documentation/tooling/build/tmp/generated.md").write("```kotlin\nignored()\n```")
+        val verifier = DocumentationVerifier(root)
+        verifier.update()
+        verifier.check()
+
+        root.resolve("documentation/tooling/build.gradle.kts").write("maven-publish")
+        val failure = assertFailsWith<IllegalStateException> { verifier.check() }
+        assertContains(failure.message.orEmpty(), "documentation/tooling/build.gradle.kts")
+    }
+
+    @Test
     fun `update synchronizes source blocks and writes deterministic inventory`() = withRepository { root ->
         root.resolve("documentation/examples/src/commonMain/Sample.kt").write(
             """

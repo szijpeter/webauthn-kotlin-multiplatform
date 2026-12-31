@@ -73,6 +73,7 @@ common_arguments=(
     BUILD_LIBRARY_FOR_DISTRIBUTION=YES \
     build
 )
+python3 "$repo_root/tools/swift/check_doc_examples.py" "$derived_data"
 if [[ "${WEBAUTHN_SWIFT_CHECK_API_BASELINE:-true}" == "true" ]]; then
   "$repo_root/tools/swift/check-api.sh" "$derived_data"
 else

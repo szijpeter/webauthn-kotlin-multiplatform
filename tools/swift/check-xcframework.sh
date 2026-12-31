@@ -110,7 +110,7 @@ PY
   fi
   nm -u "$binary" > "$deployment_scan/symbols"
   if grep -E '(^|[[:space:]])(_mach_absolute_time|_stat|_fstat|_lstat|_statfs|_fstatfs|_getattrlist|_getattrlistbulk|_fgetattrlist|_CFPreferencesCopyAppValue|_OBJC_CLASS_\$_NSUserDefaults)$' "$deployment_scan/symbols" >/dev/null; then
-    echo "A required-reason API appeared; review and update PrivacyInfo.xcprivacy before release." >&2
+    echo "A reviewed required-reason API symbol appeared; inspect the complete Xcode privacy report and update PrivacyInfo.xcprivacy before release." >&2
     exit 1
   fi
 done
@@ -169,4 +169,4 @@ for sdk in iphoneos iphonesimulator; do
     "$swift_smoke"
 done
 
-echo "XCFramework structure, metadata, path hygiene, and Swift import/link checks passed."
+echo "XCFramework structure, declared metadata, selected required-reason symbols, path hygiene, and Swift import/link checks passed."

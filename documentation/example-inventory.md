@@ -4,7 +4,7 @@
 This inventory is generated from the inline `doc-example` directives. It records every user-facing fenced
 example, its single source of truth, and its strongest automated or illustrative verification level.
 
-Managed blocks: **118**
+Managed blocks: **122**
 
 | ID | File | Purpose | Language | Audience | Owner | Source of truth | Verification | Exception |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -21,12 +21,12 @@ Managed blocks: **118**
 | contributing-bash-2 | CONTRIBUTING.md:25 | Required Local Checks | bash | contributor | markdown | Markdown block | syntax |  |
 | contributing-bash-3 | CONTRIBUTING.md:32 | Required Local Checks | bash | contributor | markdown | Markdown block | syntax |  |
 | contributing-bash-4 | CONTRIBUTING.md:39 | Required Local Checks | bash | contributor | markdown | Markdown block | syntax |  |
-| readme-kotlin-1 | README.md:166 | Install | kotlin | consumer | configuration | documentation/consumer-smoke/repositories.gradle.kts#consumer-repositories | consumer-compile |  |
-| readme-kotlin-4 | README.md:182 | Recommended client setup | kotlin | consumer | configuration | documentation/consumer-smoke/defaults/build.gradle.kts.template#consumer-defaults-kmp-dependencies | consumer-compile |  |
-| readme-kotlin-2 | README.md:216 | Compose your stack | kotlin | consumer | configuration | documentation/consumer-smoke/client/build.gradle.kts.template#consumer-client-kmp-dependencies | consumer-compile |  |
-| readme-kotlin-3 | README.md:241 | Compose your stack | kotlin | consumer | configuration | documentation/consumer-smoke/server/build.gradle.kts.template#consumer-server-dependencies | consumer-compile |  |
-| readme-bash-1 | README.md:262 | Compose your stack | bash | maintainer | markdown | Markdown block | syntax |  |
-| readme-bash-2 | README.md:369 | Maintainer Workflow | bash | maintainer | markdown | Markdown block | syntax |  |
+| readme-kotlin-1 | README.md:176 | Kotlin and JVM | kotlin | consumer | configuration | documentation/consumer-smoke/repositories.gradle.kts#consumer-repositories | consumer-compile |  |
+| readme-kotlin-4 | README.md:192 | Recommended client setup | kotlin | consumer | configuration | documentation/consumer-smoke/defaults/build.gradle.kts.template#consumer-defaults-kmp-dependencies | consumer-compile |  |
+| readme-kotlin-2 | README.md:226 | Compose your stack | kotlin | consumer | configuration | documentation/consumer-smoke/client/build.gradle.kts.template#consumer-client-kmp-dependencies | consumer-compile |  |
+| readme-kotlin-3 | README.md:251 | Compose your stack | kotlin | consumer | configuration | documentation/consumer-smoke/server/build.gradle.kts.template#consumer-server-dependencies | consumer-compile |  |
+| readme-bash-1 | README.md:273 | Compose your stack | bash | maintainer | markdown | Markdown block | syntax |  |
+| readme-bash-2 | README.md:374 | Maintainer Workflow | bash | maintainer | markdown | Markdown block | syntax |  |
 | client-webauthn-client-compose-readme-kotlin-1 | client/webauthn-client-compose/README.md:23 | How to use | kotlin | consumer | illustrative | Markdown illustration | illustrative | Snippet is intentionally abbreviated for the Compose integration guide |
 | client-webauthn-client-compose-readme-kotlin-2 | client/webauthn-client-compose/README.md:47 | How to use | kotlin | consumer | illustrative | Markdown illustration | illustrative | Snippet focuses on ownership and omits host-specific dependency injection |
 | client-webauthn-client-defaults-readme-kotlin-1 | client/webauthn-client-defaults/README.md:26 | Android | kotlin | consumer | source | documentation/examples/src/androidMain/kotlin/dev/webauthn/documentation/examples/DefaultAndroidClientExample.kt#default-android-client | platform-compile |  |
@@ -71,10 +71,10 @@ Managed blocks: **118**
 | diagram-maintenance-gradle | docs/diagrams/README.md:49 | Author and update | bash | contributor | markdown | Markdown block | syntax |  |
 | architecture-visuals-export | docs/experiments/architecture-visuals/README.md:86 | Reproduce and validate | bash | contributor | markdown | Markdown block | syntax |  |
 | architecture-visuals-mermaid | docs/experiments/architecture-visuals/README.md:95 | Reproduce and validate | bash | contributor | markdown | Markdown block | syntax |  |
-| site-maintenance-bash-1 | docs/site/README.md:22 | Commands | bash | contributor | markdown | Markdown block | syntax |  |
-| site-maintenance-bash-2 | docs/site/README.md:29 | Commands | bash | contributor | markdown | Markdown block | syntax |  |
-| site-maintenance-bash-3 | docs/site/README.md:36 | Commands | bash | contributor | markdown | Markdown block | syntax |  |
-| site-maintenance-bash-4 | docs/site/README.md:43 | Commands | bash | contributor | markdown | Markdown block | syntax |  |
+| site-maintenance-bash-1 | docs/site/README.md:25 | Commands | bash | contributor | markdown | Markdown block | syntax |  |
+| site-maintenance-bash-2 | docs/site/README.md:32 | Commands | bash | contributor | markdown | Markdown block | syntax |  |
+| site-maintenance-bash-3 | docs/site/README.md:39 | Commands | bash | contributor | markdown | Markdown block | syntax |  |
+| site-maintenance-bash-4 | docs/site/README.md:46 | Commands | bash | contributor | markdown | Markdown block | syntax |  |
 | site-backend-kotlin-1 | docs/site/content/backend/index.md:10 | 1. Add the coordinated server stack | kotlin | consumer | configuration | documentation/consumer-smoke/server/build.gradle.kts.template#consumer-server-dependencies | consumer-compile |  |
 | site-backend-kotlin-2 | docs/site/content/backend/index.md:29 | 3. Install the default routes | kotlin | consumer | source | documentation/examples/src/jvmMain/kotlin/dev/webauthn/documentation/examples/KtorServerExample.kt#ktor-routes | compile |  |
 | site-compose-kotlin-1 | docs/site/content/mobile/compose.md:43 | Minimal state wiring | kotlin | consumer | sample | sample/compose-passkey/src/commonMain/kotlin/dev/webauthn/samples/composepasskey/ui/screens/auth/AuthRoute.kt#compose-sample-auth-route | sample-build |  |
@@ -126,3 +126,7 @@ Managed blocks: **118**
 | spec-cache-readme-bash-1 | spec-cache/README.md:26 | Update | bash | contributor | markdown | Markdown block | syntax |  |
 | swift-api-parity-bash-1 | swift/API_PARITY.md:56 | Public API compatibility | bash | contributor | markdown | Markdown block | syntax |  |
 | swift-api-parity-bash-2 | swift/API_PARITY.md:86 | Local checks | bash | contributor | markdown | Markdown block | syntax |  |
+| swift-readme-swift-1 | swift/README.md:33 | Create the client | swift | consumer | illustrative | Markdown illustration | illustrative | Host window lookup depends on application scene ownership |
+| swift-readme-swift-2 | swift/README.md:57 | Registration and authentication | swift | consumer | illustrative | Markdown illustration | illustrative | Backend methods are application-owned integration points |
+| swift-readme-swift-3 | swift/README.md:79 | Capabilities | swift | consumer | illustrative | Markdown illustration | illustrative | Capability branch omits application-specific fallback UI |
+| swift-readme-swift-4 | swift/README.md:99 | PRF-derived application crypto | swift | consumer | illustrative | Markdown illustration | illustrative | Backend and secret values are application-owned integration points |

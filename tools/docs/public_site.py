@@ -13,8 +13,10 @@ import re
 import shutil
 import subprocess
 import sys
+from http.client import HTTPException
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
+from urllib.request import Request, urlopen
 
 import diagrams
 
@@ -28,6 +30,9 @@ REPORT_ROOT = BUILD_ROOT / "reports"
 AUTHOR_ROOT = ROOT / "docs" / "site" / "content"
 ASSET_ROOT = ROOT / "docs" / "site" / "assets"
 REPOSITORY_URL = "https://github.com/szijpeter/webauthn-kotlin-multiplatform"
+REPOSITORY_API_URL = "https://api.github.com/repos/szijpeter/webauthn-kotlin-multiplatform"
+SWIFT_ARCHIVE_NAME = "WebAuthnBridge.xcframework.zip"
+SWIFT_CHECKSUM_NAME = f"{SWIFT_ARCHIVE_NAME}.sha256"
 PAGES_PREFIX = "/webauthn-kotlin-multiplatform/"
 PUBLISHED_AREAS = ("client", "core", "server", "platform")
 FORBIDDEN_SOURCE_PREFIXES = (
@@ -37,9 +42,11 @@ FORBIDDEN_SOURCE_PREFIXES = (
     ".gradle/",
     "build/",
 )
-SAMPLE_PAGES = {
+REPOSITORY_PAGES = {
+    "swift/README.md": "mobile/swift.md",
     "sample/compose-passkey/README.md": "guides/samples/compose-passkey.md",
     "sample/compose-passkey-ios/README.md": "guides/samples/compose-passkey-ios.md",
+    "sample/swift-passkey/README.md": "guides/samples/swift-passkey.md",
     "sample/backend-ktor/README.md": "guides/samples/backend-ktor.md",
 }
 LINK_PATTERN = re.compile(
@@ -51,6 +58,11 @@ DOKKA_MEMBER_ANCHOR_PATTERN = re.compile(
     r'<a data-name="[^"]+" anchor-label="[^"]+" id="(?P<fragment>[^"]+)"[^>]*></a>',
 )
 DOKKA_SELF_LINK_PATTERN = re.compile(r'href="index\.html#(?P<fragment>[^"]+)"')
+
+SWIFT_RELEASE_SECTION_PATTERN = re.compile(
+    r"<!-- public-site:swift-release:start -->.*?<!-- public-site:swift-release:end -->",
+    re.DOTALL,
+)
 EXPECTED_ANDROID_SUPPORT = {
     "androidMinSdk": "26",
     "androidCompileSdk": "37",
@@ -58,6 +70,7 @@ EXPECTED_ANDROID_SUPPORT = {
     "androidPrfCompileSdk": "37",
     "sampleMinSdk": "30",
 }
+_AUTO_SWIFT_RELEASE = object()
 
 
 def run(*args: str) -> str:
@@ -80,6 +93,162 @@ def latest_stable_version() -> str:
     if not versions:
         return "unreleased"
     return max(versions)[1]
+
+
+SWIFT_TAG = re.compile(r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}")
+
+
+def swift_release_manifest_checksum(tag: str, manifest: bytes) -> str | None:
+    match = re.search(rb'checksum: "([0-9a-f]{64})"', manifest)
+    if not match or not SWIFT_TAG.fullmatch(tag):
+        return None
+    checksum = match[1].decode()
+    # Use only the checkout's renderer. Never execute code from a candidate tag.
+    expected = subprocess.check_output([
+        ROOT / "tools/swift/render-release-package.sh", tag[1:], checksum, "-",
+    ])
+    return checksum if manifest == expected else None
+
+
+def _github_json(url: str) -> dict[str, object]:
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "webauthn-kotlin-multiplatform-docs",
+        "X-GitHub-Api-Version": "2026-03-10",
+    }
+    request = Request(url, headers=headers)
+    with urlopen(request, timeout=15) as response:
+        payload = json.load(response)
+    if not isinstance(payload, dict):
+        raise ValueError("GitHub release response is not an object")
+    return payload
+
+
+def _github_bytes(url: str) -> bytes:
+    request = Request(url, headers={"User-Agent": "webauthn-kotlin-multiplatform-docs"})
+    with urlopen(request, timeout=15) as response:
+        return response.read(66)  # 64 hex digits, newline and one byte to detect trailing data.
+
+
+def github_release_has_swift_assets(
+    tag: str,
+    checksum: str,
+    *,
+    fetch_json=_github_json,
+    fetch_bytes=_github_bytes,
+) -> bool:
+    try:
+        release = fetch_json(f"{REPOSITORY_API_URL}/releases/tags/{quote(tag, safe='')}")
+        if (
+            release.get("tag_name") != tag
+            or release.get("draft") is not False
+            or release.get("prerelease") is not False
+        ):
+            return False
+        raw_assets = release.get("assets")
+        if not isinstance(raw_assets, list) or len(raw_assets) != 2:
+            return False
+        assets = {
+            asset.get("name"): asset
+            for asset in raw_assets
+            if isinstance(asset, dict) and isinstance(asset.get("name"), str)
+        }
+        if set(assets) != {SWIFT_ARCHIVE_NAME, SWIFT_CHECKSUM_NAME}:
+            return False
+
+        expected_archive_url = (
+            f"{REPOSITORY_URL}/releases/download/{tag}/{SWIFT_ARCHIVE_NAME}"
+        )
+        expected_urls = {
+            SWIFT_ARCHIVE_NAME: expected_archive_url,
+            SWIFT_CHECKSUM_NAME: f"{expected_archive_url}.sha256",
+        }
+        for name, expected_url in expected_urls.items():
+            asset = assets[name]
+            size = asset.get("size")
+            if (
+                asset.get("state") != "uploaded"
+                or asset.get("browser_download_url") != expected_url
+                or not isinstance(size, int)
+                or isinstance(size, bool)
+                or size <= 0
+            ):
+                return False
+
+        archive_digest = assets[SWIFT_ARCHIVE_NAME].get("digest")
+        if archive_digest != f"sha256:{checksum}" or assets[SWIFT_CHECKSUM_NAME]["size"] != 65:
+            return False
+        return fetch_bytes(expected_urls[SWIFT_CHECKSUM_NAME]) == f"{checksum}\n".encode()
+    except (HTTPException, OSError, TypeError, ValueError):
+        return False
+
+
+def tagged_swift_manifest(tag: str) -> bytes | None:
+    ref = f"refs/tags/{tag}"
+    try:
+        subprocess.run(
+            ["git", "cat-file", "-e", f"{ref}:swift/Sources/WebAuthn/PasskeyClient.swift"],
+            cwd=ROOT, stderr=subprocess.DEVNULL, check=True,
+        )
+        return subprocess.check_output(
+            ["git", "show", f"{ref}:Package.swift"], cwd=ROOT, stderr=subprocess.DEVNULL,
+        )
+    except subprocess.CalledProcessError:
+        return None
+
+
+@functools.cache
+def latest_swift_release_version() -> str | None:
+    tags = run("git", "tag", "--list", "--sort=-version:refname", "v[0-9]*")
+    for tag in tags.splitlines():
+        if not SWIFT_TAG.fullmatch(tag):
+            continue
+        manifest = tagged_swift_manifest(tag)
+        if manifest is None:
+            continue
+        checksum = swift_release_manifest_checksum(tag, manifest)
+        if checksum is not None and github_release_has_swift_assets(tag, checksum):
+            return tag
+    return None
+
+
+def render_swift_release_section(
+    text: str,
+    tag: str | None | object = _AUTO_SWIFT_RELEASE,
+) -> str:
+    if SWIFT_RELEASE_SECTION_PATTERN.search(text) is None:
+        raise ValueError("swift/README.md lacks the public Swift release section markers")
+    resolved_tag = latest_swift_release_version() if tag is _AUTO_SWIFT_RELEASE else tag
+    if resolved_tag is not None and (not isinstance(resolved_tag, str) or not SWIFT_TAG.fullmatch(resolved_tag)):
+        raise ValueError("Expected a stable Swift release tag or None")
+    if resolved_tag is None:
+        replacement = """<!-- public-site:swift-release:start -->
+## Release status
+
+**This build could not verify a native Swift release.** Use the local build above for development.
+Kotlin-only tags lack the Swift binary. A missing tag or an unavailable GitHub response also prevents
+verification.
+<!-- public-site:swift-release:end -->"""
+    else:
+        version = resolved_tag.removeprefix("v")
+        replacement = f"""<!-- public-site:swift-release:start -->
+## Install
+
+The latest native Swift release verified for this build is **{resolved_tag}**. Add the repository URL
+as a Swift package dependency, select the `WebAuthn` product and pin the exact version.
+
+```swift
+.package(
+    url: "{REPOSITORY_URL}.git",
+    exact: "{version}"
+)
+```
+
+The qualifying published release contains the expected XCFramework and checksum assets, and its tag contains a
+Swift 6 manifest that identifies them exactly. Branch-based consumption is unsupported because `main` uses a
+local development artifact.
+<!-- public-site:swift-release:end -->"""
+    return SWIFT_RELEASE_SECTION_PATTERN.sub(replacement, text, count=1)
 
 
 def relative_to_root(path: Path) -> str:
@@ -130,7 +299,7 @@ def authored_pages() -> list[tuple[Path, Path]]:
 def source_map() -> dict[Path, Path]:
     mapping = {source.resolve(): output for source, output in authored_pages()}
     mapping.update({source.resolve(): output for source, output in published_modules()})
-    for source, output in SAMPLE_PAGES.items():
+    for source, output in REPOSITORY_PAGES.items():
         mapping[(ROOT / source).resolve()] = Path(output)
     return mapping
 
@@ -182,6 +351,8 @@ def write_page(source: Path, output: Path, mapping: dict[Path, Path], rewrite: b
     if repository_path.startswith(FORBIDDEN_SOURCE_PREFIXES):
         raise ValueError(f"Forbidden public-site source: {repository_path}")
     text = replace_tokens(source.read_text())
+    if repository_path == "swift/README.md":
+        text = render_swift_release_section(text)
     if rewrite:
         text = rewrite_links(text, source, output, mapping)
     text = diagrams.site_embeds(text, output.as_posix())
@@ -368,7 +539,7 @@ def stage() -> None:
         write_page(source, output, mapping, rewrite=True)
         staged.append({"source": relative_to_root(source), "output": output.as_posix()})
 
-    for source_name, output_name in SAMPLE_PAGES.items():
+    for source_name, output_name in REPOSITORY_PAGES.items():
         source = ROOT / source_name
         output = Path(output_name)
         write_page(source, output, mapping, rewrite=True)
@@ -381,6 +552,7 @@ def stage() -> None:
     report = {
         "sourceRef": source_ref(),
         "stableVersion": latest_stable_version(),
+        "swiftReleaseVersion": latest_swift_release_version() or "unverified",
         "authoredPages": len(authored_pages()),
         "publishedModules": len(modules),
         "stagedSources": staged,

@@ -20,7 +20,9 @@ on:
       - 'sample/**'
       - 'server/**'
       - 'settings.gradle.kts'
+      - 'swift/**'
       - 'tools/docs/**'
+      - 'tools/swift/**'
   push:
     branches: [main]
     paths:
@@ -41,7 +43,9 @@ on:
       - 'sample/**'
       - 'server/**'
       - 'settings.gradle.kts'
+      - 'swift/**'
       - 'tools/docs/**'
+      - 'tools/swift/**'
   workflow_dispatch:
     inputs:
       deploy:
