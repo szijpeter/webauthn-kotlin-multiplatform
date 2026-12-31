@@ -48,6 +48,7 @@ targets:
 
   WebAuthnSwiftDemoTests:
     type: bundle.unit-test
+    deploymentTarget: "17.0"
     platform: iOS
     sources:
       - path: WebAuthnSwiftDemoTests
@@ -59,6 +60,7 @@ targets:
 
   WebAuthnPackageTests:
     type: bundle.unit-test
+    deploymentTarget: "17.0"
     platform: iOS
     sources:
       - path: ../../swift/Tests/WebAuthnTests
@@ -71,6 +73,7 @@ targets:
 
   WebAuthnFlowPackageTests:
     type: bundle.unit-test
+    deploymentTarget: "17.0"
     platform: iOS
     sources:
       - path: ../../swift/Tests/WebAuthnFlowTests
@@ -101,6 +104,7 @@ schemes:
         WebAuthnSwiftDemo: all
         WebAuthnSwiftDemoTests: [test]
         WebAuthnPackageTests: [test]
+        WebAuthnFlowPackageTests: [test]
         WebAuthnSwiftDemoUITests: [test]
     run:
       config: Debug

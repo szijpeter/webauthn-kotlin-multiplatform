@@ -116,8 +116,8 @@ Managed blocks: **126**
 | sample-passkey-cli-readme-bash-5 | sample/passkey-cli/README.md:74 | Local Smoke Path (opt-in) | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-passkey-cli-readme-bash-6 | sample/passkey-cli/README.md:81 | Local Smoke Path (opt-in) | bash | consumer | markdown | Markdown block | syntax |  |
 | sample-passkey-cli-readme-bash-7 | sample/passkey-cli/README.md:88 | Local Smoke Path (opt-in) | bash | consumer | markdown | Markdown block | syntax |  |
-| sample-swift-passkey-bash-1 | sample/swift-passkey/README.md:27 | Generate and open | bash | contributor | markdown | Markdown block | syntax |  |
-| sample-swift-passkey-bash-2 | sample/swift-passkey/README.md:94 | Tests | bash | contributor | markdown | Markdown block | syntax |  |
+| sample-swift-passkey-bash-1 | sample/swift-passkey/README.md:28 | Generate and open | bash | contributor | markdown | Markdown block | syntax |  |
+| sample-swift-passkey-bash-2 | sample/swift-passkey/README.md:95 | Tests | bash | contributor | markdown | Markdown block | syntax |  |
 | server-webauthn-attestation-mds-readme-kotlin-1 | server/webauthn-attestation-mds/README.md:18 | How to use | kotlin | consumer | source | documentation/examples/src/jvmMain/kotlin/dev/webauthn/documentation/examples/MdsExample.kt#mds-trust-source | compile |  |
 | server-webauthn-server-core-jvm-readme-kotlin-1 | server/webauthn-server-core-jvm/README.md:22 | How to use | kotlin | consumer | source | documentation/examples/src/jvmMain/kotlin/dev/webauthn/documentation/examples/ServerCoreExample.kt#server-core-services | compile |  |
 | server-webauthn-server-jvm-crypto-readme-kotlin-1 | server/webauthn-server-jvm-crypto/README.md:19 | How to use | kotlin | consumer | source | documentation/examples/src/jvmMain/kotlin/dev/webauthn/documentation/examples/ServerCryptoExample.kt#server-jvm-crypto | compile |  |

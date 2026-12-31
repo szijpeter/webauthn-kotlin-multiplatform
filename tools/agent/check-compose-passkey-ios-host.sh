@@ -9,6 +9,8 @@ if ! command -v xcodebuild >/dev/null 2>&1; then
     exit 0
 fi
 
+DEVELOPER_DIR="${DEVELOPER_DIR:-$(python3 "$ROOT_DIR/tools/swift/select_xcode.py")}"
+export DEVELOPER_DIR
 destination="generic/platform=iOS Simulator"
 
 # Avoid host-wide include path pollution (for example CPATH pointing to MacOSX SDK)

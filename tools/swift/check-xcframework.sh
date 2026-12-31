@@ -2,6 +2,8 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+DEVELOPER_DIR="${DEVELOPER_DIR:-$(python3 "$repo_root/tools/swift/select_xcode.py")}"
+export DEVELOPER_DIR
 xcframework="${1:-$repo_root/client/webauthn-client-swift-bridge/build/XCFrameworks/release/WebAuthnBridge.xcframework}"
 if [[ ! -d "$xcframework" ]]; then
   echo "Missing XCFramework: $xcframework" >&2
@@ -109,7 +111,7 @@ PY
     exit 1
   fi
   nm -u "$binary" > "$deployment_scan/symbols"
-  if grep -E '(^|[[:space:]])(_mach_absolute_time|_stat|_fstat|_lstat|_statfs|_fstatfs|_getattrlist|_getattrlistbulk|_fgetattrlist|_CFPreferencesCopyAppValue|_OBJC_CLASS_\$_NSUserDefaults)$' "$deployment_scan/symbols" >/dev/null; then
+  if grep -E '(^|[[:space:]])(_mach_absolute_time|_stat|_fstat|_lstat|_statfs|_fstatfs|_getattrlist|_getattrlistbulk|_fgetattrlist|_CFPreferencesCopyAppValue|_OBJC_CLASS_[$]_NSUserDefaults)$' "$deployment_scan/symbols" >/dev/null; then
     echo "A reviewed required-reason API symbol appeared; inspect the complete Xcode privacy report and update PrivacyInfo.xcprivacy before release." >&2
     exit 1
   fi

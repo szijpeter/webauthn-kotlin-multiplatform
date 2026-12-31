@@ -15,6 +15,20 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "78747DE90656E582043E30FA"
+               BuildableName = "WebAuthnFlowPackageTests.xctest"
+               BlueprintName = "WebAuthnFlowPackageTests"
+               ReferencedContainer = "container:WebAuthnSwiftDemo.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "FEDB7C1C17C03144BF405BB5"
                BuildableName = "WebAuthnPackageTests.xctest"
                BlueprintName = "WebAuthnPackageTests"

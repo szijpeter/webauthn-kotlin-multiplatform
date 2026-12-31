@@ -21,7 +21,8 @@ live association response, iCloud Keychain state, or physical-device ceremony.
 
 ## Generate and open
 
-Use macOS with Xcode 16.4 or later, the repository JDK and XcodeGen 2.45.3.
+Use macOS with the latest stable Xcode, the repository JDK and XcodeGen 2.45.3.
+The app and Swift products support iOS 16. The unit-test bundles target iOS 17 to match XCTest.
 
 <!-- doc-example: id=sample-swift-passkey-bash-1; owner=markdown; verify=syntax; audience=contributor -->
 ```bash

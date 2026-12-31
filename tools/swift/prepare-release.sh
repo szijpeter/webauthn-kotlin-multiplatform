@@ -13,6 +13,8 @@ fi
 version="$1"
 output_dir="$2"
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+DEVELOPER_DIR="${DEVELOPER_DIR:-$(python3 "$repo_root/tools/swift/select_xcode.py")}"
+export DEVELOPER_DIR
 python3 "$repo_root/tools/swift/release_version.py" "$version"
 source_xcframework="$repo_root/client/webauthn-client-swift-bridge/build/XCFrameworks/release/WebAuthnBridge.xcframework"
 temporary="$(mktemp -d "${TMPDIR:-/tmp}/webauthn-swift-release.XXXXXX")"
@@ -61,6 +63,7 @@ manifest_validation_root="$temporary/ManifestValidation"
 mkdir -p "$manifest_validation_root"
 cp "$output_dir/Package.swift" "$manifest_validation_root/Package.swift"
 ln -s "$repo_root/swift" "$manifest_validation_root/swift"
-(cd "$manifest_validation_root" && swift package dump-package >/dev/null)
+python3 "$repo_root/tools/swift/check-package-layout.py" \
+  "$repo_root" "$manifest_validation_root" "$version" "$checksum"
 
 echo "Prepared Swift release artifact and manifest for v$version."

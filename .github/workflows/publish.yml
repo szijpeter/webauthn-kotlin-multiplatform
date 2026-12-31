@@ -43,28 +43,19 @@ jobs:
     if: github.ref == 'refs/heads/main'
     outputs:
       resolved_version: ${{ steps.resolve_version.outputs.resolved_version }}
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 75
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      WEBAUTHN_EXPECTED_XCODE_VERSION: '26.6'
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Select latest stable Xcode
+        run: python3 tools/swift/select_xcode.py
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v6
-
-      - name: Assert release Xcode
-        run: |
-          ACTUAL_XCODE_VERSION="$(xcodebuild -version | awk 'NR == 1 { print $2 }')"
-          test "$ACTUAL_XCODE_VERSION" = "$WEBAUTHN_EXPECTED_XCODE_VERSION" || {
-            echo "Expected Xcode $WEBAUTHN_EXPECTED_XCODE_VERSION, found $ACTUAL_XCODE_VERSION."
-            exit 1
-          }
 
       - name: Resolve and guard release inputs
         id: resolve_version
@@ -235,15 +226,14 @@ jobs:
     permissions:
       actions: read
       contents: write
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      WEBAUTHN_EXPECTED_XCODE_VERSION: '26.6'
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Select latest stable Xcode
+        run: python3 tools/swift/select_xcode.py
       - uses: actions/download-artifact@v8
         with:
           name: swift-package-release
@@ -267,15 +257,14 @@ jobs:
     needs: [publish, github-release]
     permissions:
       contents: read
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 25
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      WEBAUTHN_EXPECTED_XCODE_VERSION: '26.6'
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Select latest stable Xcode
+        run: python3 tools/swift/select_xcode.py
       - name: Install pinned XcodeGen
         run: |
           tools/swift/install-xcodegen.sh "$RUNNER_TEMP/xcodegen"
