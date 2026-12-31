@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Diagram Design adaptation. MIT License
+Copyright (c) 2025 Cathryn Lavery
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="1015" viewBox="0 0 400 1015" role="img" aria-labelledby="platform-bom-readme-1-mobile-light-title platform-bom-readme-1-mobile-light-desc" data-diagram="platform-bom-readme-1">
+<title id="platform-bom-readme-1-mobile-light-title">Version alignment with the BOM</title>
+<desc id="platform-bom-readme-1-mobile-light-desc">A JVM or Android app imports the BOM and selects its modules. The BOM aligns their versions.
+Nodes: Your app; webauthn-bom; Server modules; Client modules; Crypto modules; Transport and adapters.
+1. Your app → webauthn-bom.
+2. webauthn-bom → Server modules.
+3. webauthn-bom → Client modules.
+4. webauthn-bom → Crypto modules.
+5. webauthn-bom → Transport and adapters.</desc>
+<defs><style>svg{--paper:#ffffff;--ink:#293545;--muted:#667386;--line:#d8dee7;--panel:#f3f5f7;--accent:#316da8;--soft:#e8f0f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}text{font-kerning:normal}</style>
+<marker id="platform-bom-readme-1-mobile-light-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 1 L 7 4 L 0 7 Z" fill="#667386"/></marker></defs>
+<rect width="100%" height="100%" rx="16" fill="var(--paper)"/>
+<text x="24.00" y="34.00" font-size="11" fill="var(--accent)" font-weight="650" text-anchor="start" >WEBAUTHN · ARCHITECTURE</text>
+<text x="24.00" y="65.00" font-size="23" fill="var(--ink)" font-weight="700" text-anchor="start" >Version alignment with the BOM</text>
+<text x="24.00" y="96.00" font-size="14" fill="var(--muted)" font-weight="400" text-anchor="start" >A JVM or Android app imports the BOM</text>
+<text x="24.00" y="116.00" font-size="14" fill="var(--muted)" font-weight="400" text-anchor="start" >and selects its modules. The BOM</text>
+<text x="24.00" y="136.00" font-size="14" fill="var(--muted)" font-weight="400" text-anchor="start" >aligns their versions.</text>
+<rect x="24.00" y="179.00" width="352.00" height="148.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="205.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >01</text>
+<g data-node="APP">
+<text x="40.00" y="231.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >Your app</text>
+</g>
+<path d="M 49 263 L 49 285" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#platform-bom-readme-1-mobile-light-arrow)" data-edge="e1" data-from="APP" data-to="BOM"/>
+<g data-node="BOM">
+<text x="40.00" y="311.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-bom</text>
+</g>
+<rect x="24.00" y="343.00" width="352.00" height="148.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="369.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >02</text>
+<g data-node="BOM">
+<text x="40.00" y="395.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-bom</text>
+</g>
+<path d="M 49 427 L 49 449" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#platform-bom-readme-1-mobile-light-arrow)" data-edge="e2" data-from="BOM" data-to="SERVER"/>
+<g data-node="SERVER">
+<text x="40.00" y="475.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >Server modules</text>
+</g>
+<rect x="24.00" y="507.00" width="352.00" height="148.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="533.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >03</text>
+<g data-node="BOM">
+<text x="40.00" y="559.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-bom</text>
+</g>
+<path d="M 49 591 L 49 613" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#platform-bom-readme-1-mobile-light-arrow)" data-edge="e3" data-from="BOM" data-to="CLIENT"/>
+<g data-node="CLIENT">
+<text x="40.00" y="639.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >Client modules</text>
+</g>
+<rect x="24.00" y="671.00" width="352.00" height="148.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="697.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >04</text>
+<g data-node="BOM">
+<text x="40.00" y="723.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-bom</text>
+</g>
+<path d="M 49 755 L 49 777" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#platform-bom-readme-1-mobile-light-arrow)" data-edge="e4" data-from="BOM" data-to="CRYPTO"/>
+<g data-node="CRYPTO">
+<text x="40.00" y="803.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >Crypto modules</text>
+</g>
+<rect x="24.00" y="835.00" width="352.00" height="148.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="861.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >05</text>
+<g data-node="BOM">
+<text x="40.00" y="887.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-bom</text>
+</g>
+<path d="M 49 919 L 49 941" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#platform-bom-readme-1-mobile-light-arrow)" data-edge="e5" data-from="BOM" data-to="ADAPTERS"/>
+<g data-node="ADAPTERS">
+<text x="40.00" y="967.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >Transport and adapters</text>
+</g>
+</svg>

@@ -148,19 +148,29 @@ fun iosPasskeyClient(anchorProvider: PasskeyPresentationAnchorProvider): Passkey
 
 ## How it fits
 
-<!-- doc-example: id=client-webauthn-client-platform-readme-mermaid-1; owner=illustrative; verify=illustrative; audience=consumer; reason=Diagram is rendered by the Markdown host -->
-```mermaid
-flowchart LR
-    UI["Android or iOS UI"] --> CORE["webauthn-client-core raw client"]
-    CORE --> ANDROID["AndroidPasskeyClient"]
-    CORE --> SIGNALS["AndroidCredentialSignalClient"]
-    CORE --> RESTORE["AndroidRestoreCredentialClient"]
-    CORE --> IOS["IosPasskeyClient"]
-    ANDROID --> CM["Credential Manager"]
-    SIGNALS --> CM
-    RESTORE --> CM
-    IOS --> AS["Authentication Services"]
-```
+<!-- diagram: client-webauthn-client-platform-readme-1 -->
+<a href="../../docs/diagrams/assets/client-webauthn-client-platform-readme-1-desktop-light.svg">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/diagrams/assets/client-webauthn-client-platform-readme-1-desktop-dark.svg">
+  <img alt="client-platform · How it fits. The app calls the Android restore and signal clients directly. The iOS demo sends signals through its Swift host." src="../../docs/diagrams/assets/client-webauthn-client-platform-readme-1-desktop-light.svg" width="640" loading="lazy">
+</picture>
+</a>
+<details>
+<summary>Diagram text: client-platform · How it fits</summary>
+<p>Phone view: <a href="../../docs/diagrams/assets/client-webauthn-client-platform-readme-1-mobile-light.svg">light</a> · <a href="../../docs/diagrams/assets/client-webauthn-client-platform-readme-1-mobile-dark.svg">dark</a>.</p>
+<p>The app calls the Android restore and signal clients directly. The iOS demo sends signals through its Swift host.</p>
+<p>Nodes: Android or iOS UI; webauthn-client-core raw client; AndroidPasskeyClient; IosPasskeyClient; Credential Manager; Authentication Services; AndroidCredentialSignalClient; AndroidRestoreCredentialClient.</p>
+<p>1. Android or iOS UI → webauthn-client-core raw client.</p>
+<p>2. webauthn-client-core raw client → AndroidPasskeyClient.</p>
+<p>3. webauthn-client-core raw client → IosPasskeyClient.</p>
+<p>4. AndroidPasskeyClient → Credential Manager.</p>
+<p>5. IosPasskeyClient → Authentication Services.</p>
+<p>6. Android or iOS UI → AndroidCredentialSignalClient.</p>
+<p>7. Android or iOS UI → AndroidRestoreCredentialClient.</p>
+<p>8. AndroidCredentialSignalClient → Credential Manager.</p>
+<p>9. AndroidRestoreCredentialClient → Credential Manager.</p>
+</details>
+<!-- /diagram -->
 
 ## Pitfalls and limits
 

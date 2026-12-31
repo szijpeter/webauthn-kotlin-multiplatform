@@ -34,15 +34,25 @@ dependencies {
 
 ## Fit in the system
 
-<!-- doc-example: id=platform-bom-readme-mermaid-1; owner=illustrative; verify=illustrative; audience=consumer; reason=Diagram is rendered by the Markdown host -->
-```mermaid
-flowchart LR
-    APP["Your app"] --> BOM["webauthn-bom"]
-    BOM --> SERVER["Server modules"]
-    BOM --> CLIENT["Client modules"]
-    BOM --> CRYPTO["Crypto modules"]
-    BOM --> ADAPTERS["Transport and adapters"]
-```
+<!-- diagram: platform-bom-readme-1 -->
+<a href="../../docs/diagrams/assets/platform-bom-readme-1-desktop-light.svg">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/diagrams/assets/platform-bom-readme-1-desktop-dark.svg">
+  <img alt="Version alignment with the BOM. A JVM or Android app imports the BOM and selects its modules. The BOM aligns their versions." src="../../docs/diagrams/assets/platform-bom-readme-1-desktop-light.svg" width="640" loading="lazy">
+</picture>
+</a>
+<details>
+<summary>Diagram text: Version alignment with the BOM</summary>
+<p>Phone view: <a href="../../docs/diagrams/assets/platform-bom-readme-1-mobile-light.svg">light</a> · <a href="../../docs/diagrams/assets/platform-bom-readme-1-mobile-dark.svg">dark</a>.</p>
+<p>A JVM or Android app imports the BOM and selects its modules. The BOM aligns their versions.</p>
+<p>Nodes: Your app; webauthn-bom; Server modules; Client modules; Crypto modules; Transport and adapters.</p>
+<p>1. Your app → webauthn-bom.</p>
+<p>2. webauthn-bom → Server modules.</p>
+<p>3. webauthn-bom → Client modules.</p>
+<p>4. webauthn-bom → Crypto modules.</p>
+<p>5. webauthn-bom → Transport and adapters.</p>
+</details>
+<!-- /diagram -->
 
 ## Pitfalls and limits
 

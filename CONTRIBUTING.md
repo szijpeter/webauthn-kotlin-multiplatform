@@ -52,7 +52,9 @@ Update the relevant docs in the same change when you touch:
 - client/server integration guidance
 - release sequencing during the first public release effort
 
-Use Mermaid for new or updated architecture/flow diagrams.
+Maintain architecture and flow diagrams in the [diagram catalog](docs/diagrams/README.md).
+Edit the source and layout, run `./gradlew docsUpdate`, then run `./gradlew docsDiagramsCheck`.
+Review both widths and themes before committing the generated files.
 
 The public documentation site is authored under `docs/site/content`, stages public module/sample
 READMEs through an explicit allowlist, and adds the aggregated Dokka reference at build time. Read

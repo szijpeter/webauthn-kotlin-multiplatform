@@ -17,6 +17,7 @@ Use this checklist when moving from private to public operation.
    - `tools/agent/verify-harness-sync.sh`
    - `tools/agent/quality-gate.sh --mode strict --scope full --block true`
    - `./gradlew apiCheck --stacktrace`
+   - `./gradlew docsDiagramsCheck --stacktrace` and visual review of both widths/themes in the documentation workflow artifact
    - `./gradlew publishToMavenLocal --stacktrace`
    - `bash tools/agent/check-published-consumer-smoke.sh`
 6. Demo/sample runtime security defaults are explicit (sample backend attestation mode defaults to `STRICT`; relaxed `NONE` mode is opt-in only).

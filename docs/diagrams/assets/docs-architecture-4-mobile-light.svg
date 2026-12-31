@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Diagram Design adaptation. MIT License
+Copyright (c) 2025 Cathryn Lavery
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="2235" viewBox="0 0 400 2235" role="img" aria-labelledby="docs-architecture-4-mobile-light-title docs-architecture-4-mobile-light-desc" data-diagram="docs-architecture-4">
+<title id="docs-architecture-4-mobile-light-title">JVM server stack</title>
+<desc id="docs-architecture-4-mobile-light-desc">The HTTP, storage and metadata adapters are optional. Shared foundation and cryptography group related modules.
+Nodes: webauthn-server-ktor — (optional adapter); webauthn-server-store-exposed — (optional adapter); webauthn-attestation-mds — (optional adapter); webauthn-server-core-jvm; webauthn-protocol; webauthn-server-jvm-crypto; Shared foundation; Cryptography boundary.
+1. webauthn-server-ktor (optional adapter) → webauthn-server-core-jvm.
+2. webauthn-server-store-exposed (optional adapter) → webauthn-server-core-jvm.
+3. webauthn-server-store-exposed (optional adapter) → Shared foundation.
+4. webauthn-server-store-exposed (optional adapter) → Cryptography boundary.
+5. webauthn-attestation-mds (optional adapter) → Cryptography boundary.
+6. webauthn-server-core-jvm → Shared foundation.
+7. webauthn-server-core-jvm → webauthn-protocol.
+8. webauthn-server-core-jvm → Cryptography boundary.
+9. webauthn-server-jvm-crypto → Shared foundation.
+10. webauthn-server-jvm-crypto → Cryptography boundary.
+11. webauthn-server-ktor (optional adapter) → Shared foundation.</desc>
+<defs><style>svg{--paper:#ffffff;--ink:#293545;--muted:#667386;--line:#d8dee7;--panel:#f3f5f7;--accent:#316da8;--soft:#e8f0f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}text{font-kerning:normal}</style>
+<marker id="docs-architecture-4-mobile-light-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 1 L 7 4 L 0 7 Z" fill="#667386"/></marker></defs>
+<rect width="100%" height="100%" rx="16" fill="var(--paper)"/>
+<text x="24.00" y="34.00" font-size="11" fill="var(--accent)" font-weight="650" text-anchor="start" >WEBAUTHN · ARCHITECTURE</text>
+<text x="24.00" y="65.00" font-size="23" fill="var(--ink)" font-weight="700" text-anchor="start" >JVM server stack</text>
+<text x="24.00" y="96.00" font-size="14" fill="var(--muted)" font-weight="400" text-anchor="start" >The HTTP, storage and metadata</text>
+<text x="24.00" y="116.00" font-size="14" fill="var(--muted)" font-weight="400" text-anchor="start" >adapters are optional. Shared</text>
+<text x="24.00" y="136.00" font-size="14" fill="var(--muted)" font-weight="400" text-anchor="start" >foundation and cryptography group</text>
+<text x="24.00" y="156.00" font-size="14" fill="var(--muted)" font-weight="400" text-anchor="start" >related modules.</text>
+<rect x="24.00" y="199.00" width="352.00" height="172.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="225.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >01</text>
+<g data-node="KTOR">
+<text x="40.00" y="251.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-server-ktor</text>
+<text x="40.00" y="275.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >(optional adapter)</text>
+</g>
+<path d="M 49 307 L 49 329" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-4-mobile-light-arrow)" data-edge="e1" data-from="KTOR" data-to="SERVER_CORE"/>
+<g data-node="SERVER_CORE">
+<text x="40.00" y="355.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-server-core-jvm</text>
+</g>
+<rect x="24.00" y="387.00" width="352.00" height="196.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="413.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >02</text>
+<g data-node="STORE">
+<text x="40.00" y="439.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-server-store-</text>
+<text x="40.00" y="463.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >exposed</text>
+<text x="40.00" y="487.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >(optional adapter)</text>
+</g>
+<path d="M 49 519 L 49 541" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-4-mobile-light-arrow)" data-edge="e2" data-from="STORE" data-to="SERVER_CORE"/>
+<g data-node="SERVER_CORE">
+<text x="40.00" y="567.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-server-core-jvm</text>
+</g>
+<rect x="24.00" y="599.00" width="352.00" height="196.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="625.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >03</text>
+<g data-node="STORE">
+<text x="40.00" y="651.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-server-store-</text>
+<text x="40.00" y="675.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >exposed</text>
+<text x="40.00" y="699.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >(optional adapter)</text>
+</g>
+<path d="M 49 731 L 49 753" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-4-mobile-light-arrow)" data-edge="e3" data-from="STORE" data-to="FOUNDATION"/>
+<g data-node="FOUNDATION">
+<text x="40.00" y="779.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >Shared foundation</text>
+</g>
+<rect x="24.00" y="811.00" width="352.00" height="196.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="837.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >04</text>
+<g data-node="STORE">
+<text x="40.00" y="863.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-server-store-</text>
+<text x="40.00" y="887.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >exposed</text>
+<text x="40.00" y="911.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >(optional adapter)</text>
+</g>
+<path d="M 49 943 L 49 965" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-4-mobile-light-arrow)" data-edge="e4" data-from="STORE" data-to="CRYPTO"/>
+<g data-node="CRYPTO">
+<text x="40.00" y="991.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >Cryptography boundary</text>
+</g>
+<rect x="24.00" y="1023.00" width="352.00" height="172.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="1049.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >05</text>
+<g data-node="MDS">
+<text x="40.00" y="1075.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-attestation-mds</text>
+<text x="40.00" y="1099.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >(optional adapter)</text>
+</g>
+<path d="M 49 1131 L 49 1153" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-4-mobile-light-arrow)" data-edge="e5" data-from="MDS" data-to="CRYPTO"/>
+<g data-node="CRYPTO">
+<text x="40.00" y="1179.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >Cryptography boundary</text>
+</g>
+<rect x="24.00" y="1211.00" width="352.00" height="148.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="1237.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >06</text>
+<g data-node="SERVER_CORE">
+<text x="40.00" y="1263.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-server-core-jvm</text>
+</g>
+<path d="M 49 1295 L 49 1317" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-4-mobile-light-arrow)" data-edge="e6" data-from="SERVER_CORE" data-to="FOUNDATION"/>
+<g data-node="FOUNDATION">
+<text x="40.00" y="1343.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >Shared foundation</text>
+</g>
+<rect x="24.00" y="1375.00" width="352.00" height="148.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="1401.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >07</text>
+<g data-node="SERVER_CORE">
+<text x="40.00" y="1427.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-server-core-jvm</text>
+</g>
+<path d="M 49 1459 L 49 1481" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-4-mobile-light-arrow)" data-edge="e7" data-from="SERVER_CORE" data-to="PROTOCOL"/>
+<g data-node="PROTOCOL">
+<text x="40.00" y="1507.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-protocol</text>
+</g>
+<rect x="24.00" y="1539.00" width="352.00" height="148.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="1565.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >08</text>
+<g data-node="SERVER_CORE">
+<text x="40.00" y="1591.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-server-core-jvm</text>
+</g>
+<path d="M 49 1623 L 49 1645" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-4-mobile-light-arrow)" data-edge="e8" data-from="SERVER_CORE" data-to="CRYPTO"/>
+<g data-node="CRYPTO">
+<text x="40.00" y="1671.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >Cryptography boundary</text>
+</g>
+<rect x="24.00" y="1703.00" width="352.00" height="148.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="1729.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >09</text>
+<g data-node="JVM_CRYPTO">
+<text x="40.00" y="1755.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-server-jvm-crypto</text>
+</g>
+<path d="M 49 1787 L 49 1809" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-4-mobile-light-arrow)" data-edge="e9" data-from="JVM_CRYPTO" data-to="FOUNDATION"/>
+<g data-node="FOUNDATION">
+<text x="40.00" y="1835.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >Shared foundation</text>
+</g>
+<rect x="24.00" y="1867.00" width="352.00" height="148.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="1893.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >10</text>
+<g data-node="JVM_CRYPTO">
+<text x="40.00" y="1919.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-server-jvm-crypto</text>
+</g>
+<path d="M 49 1951 L 49 1973" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-4-mobile-light-arrow)" data-edge="e10" data-from="JVM_CRYPTO" data-to="CRYPTO"/>
+<g data-node="CRYPTO">
+<text x="40.00" y="1999.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >Cryptography boundary</text>
+</g>
+<rect x="24.00" y="2031.00" width="352.00" height="172.00" rx="10" fill="var(--panel)" stroke="var(--line)" />
+<text x="40.00" y="2057.00" font-size="12" fill="var(--accent)" font-weight="700" text-anchor="start" >11</text>
+<g data-node="KTOR">
+<text x="40.00" y="2083.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >webauthn-server-ktor</text>
+<text x="40.00" y="2107.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >(optional adapter)</text>
+</g>
+<path d="M 49 2139 L 49 2161" fill="none" stroke="var(--muted)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#docs-architecture-4-mobile-light-arrow)" data-edge="e11" data-from="KTOR" data-to="FOUNDATION"/>
+<g data-node="FOUNDATION">
+<text x="40.00" y="2187.00" font-size="18" fill="var(--ink)" font-weight="650" text-anchor="start" >Shared foundation</text>
+</g>
+</svg>

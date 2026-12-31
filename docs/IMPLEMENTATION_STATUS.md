@@ -2,7 +2,7 @@
 
 This document tracks what is implemented today and the current maturity by module.
 
-Last updated: 2026-09-07
+Last updated: 2026-12-29
 
 ## Status Legend
 
@@ -15,6 +15,9 @@ remain subject to the repository's coordinated pre-1.0 compatibility policy.
 
 ## Overall Snapshot
 
+- GitHub and the public site share the [diagram catalog](diagrams/README.md). The 31 diagrams
+  have light and dark desktop and phone views, along with text descriptions. Documentation CI
+  includes an offline gallery and its sources with the site preview.
 - Android and iOS 18+ clients support conditional creation. The [demo](../sample/compose-passkey/README.md#sign-in-with-saved-password)
   covers password login, conditional registration and subsequent sign-in. Live upgrade eligibility
   depends on a saved password, the provider and verified app association.
