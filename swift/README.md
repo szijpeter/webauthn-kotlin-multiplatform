@@ -46,6 +46,27 @@ func makeClient(for scene: UIWindowScene) -> PasskeyClient {
 Use the convenience `PasskeyClient(presentationAnchor:)` initializer only when the window identity is truly
 stable for the client's lifetime.
 
+## Testing application code
+
+Use `any PasskeyClientProtocol` for registration, sign-in and capability checks. The protocol is
+`Sendable` and runs on the main actor. Pass a `PasskeyClient` in production and a
+[deterministic fake](Tests/WebAuthnTests/PasskeyClientProtocolTests.swift) in tests.
+
+<!-- doc-example: id=swift-readme-swift-5; owner=illustrative; verify=illustrative; audience=consumer; reason=The surrounding application chooses its own dependency-injection and fake strategy -->
+```swift
+@MainActor
+func register(
+    using client: any PasskeyClientProtocol,
+    optionsJSON: Data
+) async throws -> Data {
+    try await client.createCredential(optionsJSON: optionsJSON)
+}
+```
+
+`PrfCryptoClient` takes the concrete `PasskeyClient`. For PRF tests, the
+[demo service](../sample/swift-passkey/WebAuthnSwiftDemo/Services/PasskeyService.swift)
+extends the basic protocol with a separate operation that returns a session the app can fake.
+
 ## Registration and authentication
 
 Call the client on the main actor. Here `backend` starts each ceremony with fresh UTF-8 WebAuthn
