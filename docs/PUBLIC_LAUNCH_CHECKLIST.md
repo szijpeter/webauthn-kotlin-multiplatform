@@ -38,6 +38,7 @@ Use this checklist when moving from private to public operation.
 6. Ensure Renovate is active for Gradle and GitHub Actions updates.
 7. Enable private vulnerability reporting.
 8. Confirm GitHub Actions repository settings are least privilege.
+   - Check that the [Diff Breakdown event policy](ai/WORKFLOWS.md#diff-breakdown-workflow) targets only `.github/workflows/diff-breakdown.yml` and allows both `pull_request_target` and `workflow_dispatch`. Verify that a new PR gets one breakdown comment for its current head.
 9. Configure Maven Central and signing secrets before attempting a live publish.
 
 ## Post-Launch Verification

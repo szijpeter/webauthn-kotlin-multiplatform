@@ -74,6 +74,16 @@ requests. It pins the reusable action to an immutable commit, loads configuratio
 from the exact pull-request base commit, never checks out or executes the
 pull-request head, and renders file metadata obtained through the GitHub API.
 
+GitHub [blocks `pull_request_target` by default in public repositories](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target).
+Under **Settings → Actions → Policies**, keep the **Allow Diff Breakdown PR comments**
+policy active. Target only `.github/workflows/diff-breakdown.yml` and allow
+`pull_request_target` for automatic comments and `workflow_dispatch` for manual refreshes.
+
+If a run ends in `startup_failure` with zero jobs, check the run summary for an
+event restriction. After restoring the policy, open or update a PR and verify
+that the automatic run succeeds and the bot's comment shows the current head SHA.
+A manual refresh alone does not test the PR trigger.
+
 ## Docs-Only Workflow
 
 For docs-only changes, `tools/agent/quality-gate.sh` intentionally skips heavy compile/test tasks. Update the temporary release execution-map doc as well when release scope or sequencing changes, and keep documentation trace expectations satisfied for any touched public module docs.
