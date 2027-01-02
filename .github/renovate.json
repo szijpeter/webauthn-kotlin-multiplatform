@@ -11,10 +11,7 @@
   "labels": [
     "dependencies"
   ],
-  "schedule": [
-    "before 5am on monday"
-  ],
-  "timezone": "Etc/UTC",
+  "configMigration": true,
   "prConcurrentLimit": 8,
   "prHourlyLimit": 2,
   "ignoreUnstable": true,
@@ -23,19 +20,34 @@
   "platformAutomerge": true,
   "packageRules": [
     {
-      "description": "Use Google's Maven Central mirror for lookups affected by rate limiting (see #33).",
+      "description": "Resolve AndroidX and the Android Gradle Plugin directly from Google Maven.",
       "matchManagers": ["gradle"],
       "matchDatasources": ["maven"],
-      "matchPackageNames": [
-        "at.asitplus:kmmresult",
-        "at.asitplus.signum:supreme-jvm",
-        "at.asitplus.signum:indispensable-cosef-jvm",
-        "at.asitplus.signum:indispensable-josef-jvm"
-      ],
+      "matchRegistryUrls": ["https://repo.maven.apache.org/maven2"],
+      "matchPackageNames": ["androidx.*:*", "com.android.*:*"],
+      "registryUrls": ["https://dl.google.com/android/maven2/"]
+    },
+    {
+      "description": "Use Google's Maven Central mirror for Gradle libraries in both catalogs and build scripts (#33).",
+      "matchManagers": ["gradle"],
+      "matchDatasources": ["maven"],
+      "matchRegistryUrls": ["https://repo.maven.apache.org/maven2"],
+      "matchPackageNames": ["!androidx.*:*", "!com.android.*:*", "!*.gradle.plugin"],
       "registryUrls": ["https://maven-central.storage-download.googleapis.com/maven2/"]
     },
     {
-      "description": "Ported from Dependabot: Ignore specific incompatible datetime version",
+      "description": "Check non-Android plugin markers on the mirror and the Gradle Plugin Portal, which can redirect to Central.",
+      "matchManagers": ["gradle"],
+      "matchDatasources": ["maven"],
+      "matchRegistryUrls": ["https://repo.maven.apache.org/maven2"],
+      "matchPackageNames": ["*.gradle.plugin", "!androidx.*:*", "!com.android.*:*"],
+      "registryUrls": [
+        "https://maven-central.storage-download.googleapis.com/maven2/",
+        "https://plugins.gradle.org/m2/"
+      ]
+    },
+    {
+      "description": "Exclude the incompatible kotlinx-datetime release.",
       "matchPackageNames": ["org.jetbrains.kotlinx:kotlinx-datetime"],
       "allowedVersions": "!/^0\\.7\\.1-0\\.6\\.x-compat$/"
     }
