@@ -1,5 +1,25 @@
 # Dependency Decisions
 
+## Renovate lookups
+
+[Renovate](../.github/renovate.json) can open PRs on any hosted run, up to two per
+hour and eight concurrently. It can also propose configuration migrations by PR.
+These migrations update obsolete settings. Mend manages its [Maven Central proxy
+rollout](https://github.com/renovatebot/renovate/discussions/48599) separately.
+
+One failed Central lookup can [block unrelated grouped updates](https://github.com/renovatebot/renovate/pull/47640),
+including updates that share a Gradle version reference. The [lookup rules](../SECURITY.md#automated-security-checks)
+cover both the version catalog and inline dependencies. The Gradle Plugin Portal
+redirects some markers, including the binary compatibility validator, to Central.
+Renovate checks the mirror as well so those redirects can fail without losing the
+marker. Maven lookups query every configured registry, so adding Central as a
+second source would still send requests there on every uncached lookup.
+
+1. Run `renovate-config-validator --strict --no-global .github/renovate.json` from the repository root.
+2. With the Renovate CLI, run `LOG_LEVEL=debug RENOVATE_FORCE='{"enabledManagers":["gradle"]}' renovate --platform=local --dry-run=lookup`. Check the lookup warnings and proposed versions even if the command exits successfully. When introducing a new repository or a Google Maven-only group outside `androidx.*` and `com.android.*`, check its effective registry before merging.
+3. After merging, check [the dependency dashboard](https://github.com/szijpeter/webauthn-kotlin-multiplatform/issues/33) on the next hosted run. Confirm that lookups succeed and pending groups progress to PRs or an explicit rate limit. A local run cannot confirm Mend's network path.
+4. Once the hosted logs confirm Mend's proxy is active for this repository, test the default registries again before removing the mirror rules. Check the validator marker separately because it can reach Central through a redirect.
+
 ## Android Gradle Plugin 9.5
 
 The build uses AGP 9.5.0 with Gradle 9.8.2 and Kotlin 2.4.21. Android apps use
